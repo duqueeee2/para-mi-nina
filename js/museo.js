@@ -136,10 +136,12 @@
   let LOW = false, TEX_MAX = 768, hallGroup = null, crect = null, rayTargets = null, hoverPos = null;
   let plock = false, mapTimer = 0, winMat = null, qAcc = 0, qN = 0, qWarm = 3, qSinceUp = 99;
   const Q = { max: 1, min: 0.55, cur: 1 };
-  const wallMatCache = {}, decalCache = {};
+  const wallMatCache = {}, decalCache = {}, mv = { f: 0, s: 0 };
 
   // ---------- Utilidades ----------
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  // zona muerta + curva suave del joystick (más control al empujar poquito)
+  const joyCurve = v => Math.abs(v) < 0.12 ? 0 : Math.sign(v) * Math.pow((Math.abs(v) - 0.12) / 0.88, 1.35);
   function loadThree() {
     if (window.THREE) return Promise.resolve();
     if (THREE_LOADING) return THREE_LOADING;
@@ -499,7 +501,7 @@
     p.matte = new THREE.Mesh(planeGeo, basic(0xfffaf2)); p.matte.position.z = 0.052; g.add(p.matte);
     p.frame = new THREE.Mesh(boxGeo, lambert(th.frame)); p.frame.position.z = 0; g.add(p.frame);   // marco = 1 sola malla
     p.shadow = new THREE.Mesh(planeGeo, sharedDecal(0x000000, 0.35, false)); p.shadow.position.z = -WALL_GAP + 0.015; g.add(p.shadow);
-    p.wash = new THREE.Mesh(planeGeo, sharedDecal(th.glow, LOW ? 0.26 : 0.38, true)); p.wash.position.z = -WALL_GAP + 0.02; g.add(p.wash);
+    p.wash = new THREE.Mesh(planeGeo, sharedDecal(th.glow, 0.38, true)); p.wash.position.z = -WALL_GAP + 0.02; p.wash.visible = !LOW; g.add(p.wash);
     p.hl = new THREE.Mesh(planeGeo, decalMat(0xff7ab2, 0, true)); p.hl.position.z = -WALL_GAP + 0.025; p.hl.visible = false; g.add(p.hl);
     if (!LOW) {
       p.pool = new THREE.Mesh(planeGeo, sharedDecal(th.glow, 0.32, true));
@@ -548,15 +550,17 @@
     if (p.item.type === 'video') return loadVideoPoster(p);
     const img = new Image();
     img.decoding = 'async';
-    img.onload = () => {
+    const finish = () => {
       if (p.state !== 'loading') return;
       const s = Math.min(1, TEX_MAX / Math.max(img.naturalWidth, img.naturalHeight));
       const w = Math.max(2, Math.round(img.naturalWidth * s)), h = Math.max(2, Math.round(img.naturalHeight * s));
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       c.getContext('2d').drawImage(img, 0, 0, w, h);
       const tex = new THREE.CanvasTexture(c); tex.anisotropy = aniso;
+      if (LOW) { tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; }
       p.state = 'ready'; setPaintingTexture(p, tex, w / h);
     };
+    img.onload = () => { if (img.decode) img.decode().then(finish, finish); else finish(); };
     img.onerror = () => { p.state = 'error'; };
     img.src = p.item.src;
   }
@@ -579,6 +583,7 @@
       const r = Math.min(c.width, c.height) * 0.07;
       g.fillStyle = '#fff'; g.beginPath(); g.moveTo(c.width / 2 - r * .6, c.height / 2 - r); g.lineTo(c.width / 2 + r, c.height / 2); g.lineTo(c.width / 2 - r * .6, c.height / 2 + r); g.fill();
       const tex = new THREE.CanvasTexture(c); tex.anisotropy = aniso;
+      if (LOW) { tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; }
       p.state = 'ready'; setPaintingTexture(p, tex, c.width / c.height); end(true);
     });
     v.addEventListener('error', () => end(false));
@@ -660,9 +665,10 @@
     boxGeo = new THREE.BoxGeometry(1, 1, 1);
     planeGeo = new THREE.PlaneGeometry(1, 1);
     LOW = isTouch; TEX_MAX = isTouch ? 512 : 768;
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouch, powerPreference: 'high-performance' });
-    Q.max = Math.min(window.devicePixelRatio || 1, isTouch ? 1.5 : 1.75);
-    Q.cur = isTouch ? Math.min(Q.max, 1.25) : Q.max;
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouch, precision: isTouch ? 'mediump' : 'highp', powerPreference: 'high-performance' });
+    Q.max = Math.min(window.devicePixelRatio || 1, isTouch ? 1.25 : 1.75);
+    Q.cur = isTouch ? Math.min(Q.max, 1.0) : Q.max;
+    if (isTouch) Q.min = 0.6;
     renderer.setPixelRatio(Q.cur);
     aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1);
     scene = new THREE.Scene();
@@ -777,7 +783,7 @@
     // bancas y plantas del hall
     [[-8, 8], [8, 8]].forEach(p => makePlant(hall, p[0], p[1], f0));
     [[-8, -8], [8, -8]].forEach(p => makeVase(hall, p[0], p[1], f0));
-    addFloaters(hall, ['🌸', '💗', '🤍', '✨'], (LOW ? 9 : 16), HALL * 1.9, -HALL * 0.95, HALL * 0.95, WH, 0.34, 0.25);
+    addFloaters(hall, ['🌸', '💗', '🤍', '✨'], (LOW ? 6 : 16), HALL * 1.9, -HALL * 0.95, HALL * 0.95, WH, 0.34, 0.25);
   }
 
   function buildRoom(id, album, idx) {
@@ -854,7 +860,7 @@
     } else {
       [[hw - 1, 1.2], [-hw + 1, D - 1.2], [hw - 1, D - 1.2]].forEach(p => makePlant(g, p[0], p[1], f));
     }
-    addFloaters(g, theme.floaters, Math.min(LOW ? 10 : 16, 6 + Math.round(D / 4)), ROOM_W - 1, 0.5, D - 0.5, WH, id === 'mas_momentos' ? 0.5 : 0.34, 0.22);
+    addFloaters(g, theme.floaters, Math.min(LOW ? 6 : 16, 5 + Math.round(D / 4)), ROOM_W - 1, 0.5, D - 0.5, WH, id === 'mas_momentos' ? 0.5 : 0.34, 0.22);
     room.rect = { x1: -hw, x2: hw, z1: 0, z2: D };
   }
 
@@ -981,7 +987,7 @@
   function showRoomCard(room) {
     ui.card.innerHTML = '<small>' + room.label + ' · ' + room.sub + '</small><h4>' + room.title + '</h4><p>' + room.desc + '</p>';
     ui.card.classList.add('show');
-    clearTimeout(cardTimer); cardTimer = setTimeout(() => ui.card.classList.remove('show'), 9000);
+    clearTimeout(cardTimer); cardTimer = setTimeout(() => ui.card.classList.remove('show'), LOW ? 5500 : 9000);
   }
 
   // ---------- Entradas (mouse / touch / teclado) ----------
@@ -1005,7 +1011,7 @@
         const dx = e.clientX - look.lx, dy = e.clientY - look.ly;
         look.lx = e.clientX; look.ly = e.clientY;
         if (Math.hypot(e.clientX - look.sx, e.clientY - look.sy) > 7) look.moved = true;
-        const sens = e.pointerType === 'mouse' ? 0.0042 : 0.0052;
+        const sens = e.pointerType === 'mouse' ? 0.0042 : 0.0046;
         if (!locked) { view.yaw += dx * sens; view.pitch = clamp(view.pitch + dy * sens, -1.0, 1.0); }
       } else if (e.pointerType === 'mouse' && look.id === null && !plock) {
         hoverPos = { x: e.clientX, y: e.clientY };   // se procesa 1 vez por frame
@@ -1118,7 +1124,10 @@
     return { x: pos.x, z: pos.z, nx: n.x, nz: n.z };
   }
   function viewSpot(p) {
-    const fr = paintingFrame(p), dist = p.big ? 4.2 : 3.6;
+    const fr = paintingFrame(p);
+    const vf = camera.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
+    const need = Math.max((p.w + 1.0) / (2 * Math.tan(hf / 2)), (p.h + 1.8) / (2 * Math.tan(vf / 2)));
+    const dist = clamp(Math.max(p.big ? 4.2 : 3.6, need), 3.2, 6.3);
     return { x: fr.x + fr.nx * dist, z: fr.z + fr.nz * dist, yaw: Math.atan2(fr.nx, fr.nz) };
   }
   function angDiff(a, b) { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; }
@@ -1167,7 +1176,11 @@
     const w = root.clientWidth, h = root.clientHeight;
     if (w < 2 || h < 2) return;
     applyRatio();
-    camera.aspect = w / h; camera.fov = w / h < 1 ? 78 : 66; camera.updateProjectionMatrix();
+    const asp = w / h;
+    camera.aspect = asp;
+    // en pantalla vertical el FOV vertical debe crecer para tener ~72° de campo horizontal
+    camera.fov = asp >= 1 ? 66 : clamp(2 * Math.atan(Math.tan(36 * Math.PI / 180) / asp) * 180 / Math.PI, 66, 96);
+    camera.updateProjectionMatrix();
     crect = canvas.getBoundingClientRect();
   }
   // Resolución adaptable: si el equipo va lento baja la nitidez un poco; si sobra, la vuelve a subir
@@ -1231,12 +1244,15 @@
       view.yaw = tween.y0 + tween.dy * e; view.pitch = tween.p0 + (tween.p1 - tween.p0) * e;
       if (k >= 1) { const d = tween.done; tween = null; locked = false; if (d) d(); }
     } else {
-      let f = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - joy.y;
-      let s = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0) + joy.x;
+      let f = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - joyCurve(joy.y);
+      let s = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0) + joyCurve(joy.x);
       if (keys.has('arrowleft')) view.yaw += 1.8 * dt;
       if (keys.has('arrowright')) view.yaw -= 1.8 * dt;
-      const m = Math.hypot(f, s); if (m > 1) { f /= m; s /= m; }
-      const spd = 3.8 * (keys.has('shift') ? 1.6 : 1);
+      { const g = Math.hypot(f, s); if (g > 1) { f /= g; s /= g; } }
+      const k = Math.min(1, dt * 11); mv.f += (f - mv.f) * k; mv.s += (s - mv.s) * k;   // aceleración suave
+      f = mv.f; s = mv.s;
+      const m = Math.hypot(f, s);
+      const spd = (isTouch ? 3.2 : 3.8) * (keys.has('shift') ? 1.6 : 1);
       if (m > 0.02) {
         view.x += (-Math.sin(view.yaw) * f + Math.cos(view.yaw) * s) * spd * dt;
         view.z += (-Math.cos(view.yaw) * f - Math.sin(view.yaw) * s) * spd * dt;
@@ -1244,7 +1260,7 @@
       }
       resolve();
     }
-    camera.position.set(view.x, EYE + Math.sin(view.bob) * 0.022, view.z);
+    camera.position.set(view.x, EYE + Math.sin(view.bob) * (LOW ? 0.01 : 0.022), view.z);
     camera.rotation.set(view.pitch, view.yaw, 0);
 
     // animaciones (la escena es estática: solo actualizamos matrices de lo que se mueve)
@@ -1277,7 +1293,7 @@
     }
     // mira (retícula) + visibilidad de salas
     lookTimer += dt;
-    if (lookTimer > 0.15) {
+    if (lookTimer > (LOW ? 0.3 : 0.15)) {
       lookTimer = 0; updateVisibility();
       const h = castCenter();
       lookTarget = (h && h.d <= REACH) ? h : null;
@@ -1286,15 +1302,15 @@
     }
     // carga perezosa de fotos (solo salas visibles, de a poquitas para no trabar)
     loadTimer += dt;
-    if (loadTimer > 0.4) {
+    if (loadTimer > (LOW ? 0.7 : 0.4)) {
       loadTimer = 0; let started = 0;
       for (let i = 0; i < paintings.length; i++) {
         const p = paintings[i], fr = p.fr || (p.fr = paintingFrame(p)), d = Math.hypot(fr.x - view.x, fr.z - view.z), vis = p.room.group.visible;
-        if (p.state === 'idle' && vis && d < 24 && started < 2) { loadPainting(p); started++; }
+        if (p.state === 'idle' && vis && d < 24 && started < (LOW ? 1 : 2)) { loadPainting(p); started++; }
         else if (p.state === 'ready' && (d > 40 || (!vis && d > 26)) && p !== detailPainting) releasePainting(p);
       }
     }
-    mapTimer += dt; if (mapTimer > 0.1) { mapTimer = 0; drawMap(); }
+    mapTimer += dt; if (mapTimer > (LOW ? 0.2 : 0.1)) { mapTimer = 0; drawMap(); }
     renderer.render(scene, camera);
   }
 
@@ -1339,7 +1355,7 @@
     if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (er) { /* nada */ } }
     plock = false; hoverPos = null; root.classList.remove('plock');
     paintings.forEach(p => { p.hoverT = 0; releasePainting(p); });   // libera memoria de las fotos al salir
-    keys.clear(); joy.x = joy.y = 0; look.id = null; tween = null; locked = false;
+    keys.clear(); joy.x = joy.y = 0; mv.f = mv.s = 0; look.id = null; tween = null; locked = false;
     root.classList.remove('open', 'playing');
     document.body.style.overflow = '';
     currentRoom = -2;
