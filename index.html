@@ -309,6 +309,89 @@
 @media (prefers-reduced-motion:reduce){
   .ds-folder,.ds-body,.ds-folder.open .ds-hearts span,.ds-content.show{animation:none}
 }
+
+/* ===== 💌 Carta final decorada ===== */
+#secret .letter{
+  position:relative;overflow:hidden;padding:52px 30px 38px;
+  background:repeating-linear-gradient(180deg,transparent 0 33px,#f0d3de66 33px 34px),#fff9fc;
+  box-shadow:0 0 0 3px #ff9ac3,0 0 0 10px #ff9ac333,0 24px 70px #ff5f9e35;
+}
+#secret .letter::before,#secret .letter::after{
+  content:"💗";position:absolute;top:12px;font-size:1.4rem;animation:ltrBeat 2.4s ease-in-out infinite;
+}
+#secret .letter::before{left:16px}
+#secret .letter::after{right:16px;content:"🤎";animation-delay:-1.2s}
+@keyframes ltrBeat{50%{transform:scale(1.3)}}
+#secret .letter p{font-family:Lora,serif;font-size:1.02rem;line-height:1.9;color:#4a3340;margin:0 0 14px}
+#secret .ltr-title{
+  font:700 clamp(2.6rem,9vw,3.6rem)/1.1 "Dancing Script",cursive;color:#c2336f;text-align:center;margin:0 0 18px;
+  text-shadow:0 3px 14px #ff9ac366;
+}
+#secret .letter .signature{font-family:"Dancing Script",cursive;font-size:2rem;color:#c2336f}
+
+/* separador */
+.ltr-divider{display:flex;align-items:center;gap:12px;margin:30px 0 22px;color:#e07aa5;font-size:1.1rem}
+.ltr-divider::before,.ltr-divider::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#ff9ac3,transparent)}
+
+/* sello 100 días */
+.ltr-100{
+  text-align:center;margin:0 auto 24px;padding:20px 16px 18px;border-radius:22px;max-width:360px;
+  background:radial-gradient(circle at 50% 0%,#ffe3f0,#fff0f6 70%);
+  border:2px dashed #ff9ac3;position:relative;
+}
+.ltr-100 strong{
+  display:block;font:700 5rem/1 "Dancing Script",cursive;
+  background:linear-gradient(135deg,#ff4f93,#c2336f,#ff9ac3);-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:ltrBeat 2.6s ease-in-out infinite;
+}
+.ltr-100 span{display:block;font:600 .74rem Poppins,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#a1235f;margin-top:2px}
+.ltr-100 em{position:absolute;font-style:normal;font-size:1.3rem}
+.ltr-100 em:nth-of-type(1){top:-12px;left:14px;transform:rotate(-14deg)}
+.ltr-100 em:nth-of-type(2){top:-12px;right:14px;transform:rotate(14deg)}
+.ltr-100 em:nth-of-type(3){bottom:-12px;left:50%;margin-left:-.6rem}
+
+/* texto nuevo */
+.ltr-new p:first-of-type::first-letter{
+  font:700 3.4rem/.8 "Dancing Script",cursive;color:#c2336f;float:left;padding:6px 8px 0 0;
+}
+.ltr-new .ltr-hl{background:linear-gradient(180deg,transparent 58%,#ffd1e6 58%);padding:0 2px}
+.ltr-quote{
+  margin:20px 0;padding:14px 18px;border-left:4px solid #ff9ac3;border-radius:0 14px 14px 0;
+  background:#ffeef6;font:italic 1.05rem/1.7 Lora,serif;color:#8a2552;
+}
+
+/* cierre */
+.ltr-end{
+  text-align:center;margin:26px 0 4px;font:700 clamp(2.4rem,9vw,3.2rem)/1.1 "Dancing Script",cursive;color:#d44280;
+  text-shadow:0 4px 18px #ff9ac366;
+}
+.ltr-end small{display:block;font-size:1.6rem;letter-spacing:10px;margin-top:6px;animation:ltrBeat 2s ease-in-out infinite}
+
+/* corazones flotando */
+.ltr-float{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ltr-float i{position:absolute;bottom:-30px;font-style:normal;opacity:0;animation:ltrUp 9s ease-in infinite}
+@keyframes ltrUp{0%{opacity:0;transform:translateY(0) rotate(0)}15%{opacity:.7}100%{opacity:0;transform:translateY(-520px) rotate(25deg)}}
+.ltr-float i:nth-child(1){left:6%;animation-delay:0s;font-size:1.1rem}
+.ltr-float i:nth-child(2){left:24%;animation-delay:2.4s;font-size:1.4rem}
+.ltr-float i:nth-child(3){left:46%;animation-delay:5s;font-size:1rem}
+.ltr-float i:nth-child(4){left:68%;animation-delay:1.2s;font-size:1.3rem}
+.ltr-float i:nth-child(5){left:86%;animation-delay:3.6s;font-size:1.1rem}
+.ltr-float i:nth-child(6){left:56%;animation-delay:6.5s;font-size:1.5rem}
+#secret .letter > *:not(.ltr-float){position:relative;z-index:1}
+
+/* aparición escalonada al abrir */
+#secret.open .ltr-new > *{opacity:0;animation:ltrIn .9s ease forwards}
+#secret.open .ltr-new > *:nth-child(1){animation-delay:.2s}
+#secret.open .ltr-new > *:nth-child(2){animation-delay:.6s}
+#secret.open .ltr-new > *:nth-child(3){animation-delay:1s}
+#secret.open .ltr-new > *:nth-child(4){animation-delay:1.4s}
+#secret.open .ltr-new > *:nth-child(5){animation-delay:1.8s}
+@keyframes ltrIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media(max-width:480px){#secret .letter{padding:48px 18px 30px}.ltr-100 strong{font-size:4.2rem}}
+@media(prefers-reduced-motion:reduce){
+  #secret .letter::before,#secret .letter::after,.ltr-100 strong,.ltr-end small,.ltr-float i{animation:none!important}
+  #secret.open .ltr-new > *{animation-duration:.01s;animation-delay:0s}
+}
 </style>
 </head>
 <body>
@@ -682,7 +765,8 @@
 
     <div class="secret" id="secret">
       <div class="letter">
-        <h2 style="color:#30232b;font-size:3rem">Para mi niña ❤️</h2>
+        <div class="ltr-float" aria-hidden="true"><i>💗</i><i>🤎</i><i>💖</i><i>🌸</i><i>💗</i><i>🤍</i></div>
+        <h2 class="ltr-title">Para mi niña ❤️</h2>
         <p>Mi niña,</p>
         <p>
           No sé si una página puede explicar todo lo que siento,
@@ -711,6 +795,29 @@
          Porque hay algo en ti que hace especiales hasta los momentos más sencillos. Estar contigo, escucharte hablar de cualquier cosa, abrazarte, tomarte de la mano o solo compartir contigo para mi son regalos que la vida me da.
         </p>
         <p><b>Te amo mucho, mi niña linda.</b> ❤️</p>
+
+        <div class="ltr-divider" aria-hidden="true">💗</div>
+
+        <div class="ltr-100">
+          <em>🌸</em><em>🌸</em><em>🤎</em>
+          <strong>100</strong>
+          <span>días siendo novios</span>
+        </div>
+
+        <div class="ltr-new">
+          <p>
+            Hace cien días que empezamos oficialmente a ser novios, amor, y para mí parece que apenas hace unas semanas nos estamos conociendo. El tiempo ha pasado demasiado rápido, y pensar en todo lo que hemos vivido desde entonces me hace muy feliz. Hemos llegado hasta este punto y puedo decir que <span class="ltr-hl">soy el hombre más feliz del mundo estando a tu lado.</span>
+          </p>
+          <p>
+            Hemos tenido momentos muy buenos y también momentos bastante malos. Hemos peleado demasiado, pero también hemos sabido arreglar las cosas. Nos hemos pedido perdón muchas veces y nos hemos dicho muchísimos te amo. Pero lo único que sé es que, en cualquier situación y en cualquier momento, <span class="ltr-hl">quiero estar a tu lado.</span>
+          </p>
+          <div class="ltr-quote">Tú eres el amor de mi vida. Cada día me sigo enamorando más de ti.</div>
+          <p>
+            Aunque a veces te estrese y en momentos esté aguevado y no sea tan fácil aguantarme. Aun así, tienes paciencia conmigo. Eres la mejor mi vida y aunque ya te lo haya dicho muchas veces no sabes lo feliz que me hace tenerte en mi vida.
+          </p>
+          <div class="ltr-end">Te amo demasiado.<small>💗 🤎 💗</small></div>
+        </div>
+
         <div class="signature">Con amor,<br>tu osito.</div>
       </div>
     </div>
