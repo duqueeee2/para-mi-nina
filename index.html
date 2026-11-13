@@ -577,7 +577,10 @@
       </div>
 
       <!-- 1) ESCRIBIR -->
-      <div class="cp-view" id="cpWrite">
+      <!-- 0) CARGANDO -->
+      <div class="cp-view" id="cpLoading"><p class="cp-lead">Un momento… ⏳</p></div>
+
+      <div class="cp-view" id="cpWrite" hidden>
         <h3 class="cp-h">Escribe tu mensaje</h3>
 
         <label class="cp-label" for="cpTitleIn">Título <small>(opcional)</small></label>
@@ -605,13 +608,13 @@
 
         <p class="cp-error" id="cpMsg" role="alert" hidden></p>
         <button type="button" class="cp-seal" id="cpSeal">🔒 Sellar mi cápsula</button>
-        <p class="cp-note">Una vez sellada no se puede cambiar ni leer hasta la fecha elegida. Se guarda en este dispositivo.</p>
+        <p class="cp-note">Una vez sellada no se puede cambiar ni leer hasta la fecha elegida. Queda guardada en la nube y se abre igual para los dos 🤎</p>
       </div>
 
       <!-- 2) SELLADA -->
       <div class="cp-view" id="cpLocked" hidden>
         <h3 class="cp-h">Tu cápsula está sellada 🔒</h3>
-        <p class="cp-lead">Dentro hay <b id="cpInside"></b>. Nadie puede verla ni cambiarla hasta que llegue el momento.</p>
+        <p class="cp-lead">Dentro hay <b id="cpInside"></b>. Nadie puede verla ni cambiarla hasta que llegue el momento, y ese día se abrirá para los dos 🤎</p>
         <div class="cp-count-grid">
           <div><strong id="cpDays">0</strong><small>días</small></div>
           <div><strong id="cpHours">0</strong><small>horas</small></div>
@@ -621,6 +624,13 @@
         <div class="cp-bar"><i id="cpBar"></i></div>
         <p class="cp-when">Se abrirá el <b id="cpOpenOn"></b></p>
         <p class="cp-note">Sellada el <span id="cpCreatedOn"></span></p>
+      </div>
+
+      <!-- Sin conexión -->
+      <div class="cp-view" id="cpOffline" hidden>
+        <h3 class="cp-h">No pude conectar la cápsula 😔</h3>
+        <p class="cp-lead">Revisa tu internet y vuelve a cargar la página.</p>
+        <button type="button" class="cp-seal cp-seal-sm" onclick="location.reload()">Reintentar</button>
       </div>
 
       <!-- 3) LISTA PARA ABRIR -->
@@ -652,7 +662,7 @@
     <div class="cp-modal-icon">🔒</div>
     <h3>¿Sellar tu cápsula?</h3>
     <p id="cpConfSummary"></p>
-    <p class="cp-warn">Solo tienes <b>una oportunidad</b>. Después de sellarla no podrás editarla, borrarla ni leerla hasta esa fecha.</p>
+    <p class="cp-warn">Solo hay <b>una oportunidad</b>. Después de sellarla queda bloqueada para siempre: no se puede editar, borrar ni leer hasta esa fecha.</p>
     <div class="cp-modal-btns">
       <button type="button" class="cp-btn-ghost" id="cpConfNo">Todavía no</button>
       <button type="button" class="cp-seal cp-seal-sm" id="cpConfYes">Sí, sellar 🤎</button>

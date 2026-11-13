@@ -10,10 +10,11 @@
   // ✏️ Cambia lo que quieras aquí
   const CONFIG = {
     minMinutos: 2,            // mínimo de tiempo antes de poder abrirla
+    api: '/api/capsula',      // ruta de la función del servidor (no la cambies)
     horaApertura: 8,          // hora por defecto (8 = 8:00 a. m.) en las fechas especiales
     maxFotos: 8,
     maxAudios: 3,
-    maxMBAudio: 25,
+    maxMBAudio: 5,   
     maxSegGrabacion: 300,     // 5 minutos
     maxCaracteres: 6000,
     fechasEspeciales: [       // botones rápidos (siempre eligen la próxima vez que llega esa fecha)
@@ -23,29 +24,22 @@
     ]
   };
 
+  Object.assign(CONFIG, window.CAPSULA_CONFIG || {});
   const $ = id => document.getElementById(id);
   if (!$('capsula')) return;
 
-  const META_KEY = 'capsulaMeta', DRAFT_KEY = 'capsulaBorrador', DB_NAME = 'capsulaTiempoDB', STORE = 'cap', REC_KEY = 'main';
+  const DRAFT_KEY = 'capsulaBorrador', SEEN_KEY = 'capsulaVista';
   const card = $('cpCard');
-  const views = {write:$('cpWrite'), locked:$('cpLocked'), ready:$('cpReady'), opened:$('cpOpened')};
+  const views = {loading:$('cpLoading'), write:$('cpWrite'), locked:$('cpLocked'), ready:$('cpReady'), opened:$('cpOpened'), offline:$('cpOffline')};
 
-  // Para PROBAR: abre la página con  ?reiniciarCapsula=1  y se borra todo (úsalo solo tú)
-  if (/[?&]reiniciarCapsula=1/.test(location.search)) {
-    try { localStorage.removeItem(META_KEY); localStorage.removeItem(DRAFT_KEY); indexedDB.deleteDatabase(DB_NAME); } catch(e){}
-    history.replaceState(null, '', location.pathname + location.hash);
+  // ---------- Servidor (Netlify Function). La hora la manda el servidor ----------
+  let skew = 0, state = null;
+  const nowS = () => Date.now() + skew;
+  async function api(path, opt){
+    const r = await fetch(CONFIG.api + (path || ''), Object.assign({cache:'no-store'}, opt || {}));
+    let data = null; try { data = await r.json(); } catch(e){}
+    return {ok:r.ok, status:r.status, data};
   }
-
-  // ---------- Base de datos (guarda fotos y audios) ----------
-  const openDB = () => new Promise((res, rej) => {
-    const r = indexedDB.open(DB_NAME, 1);
-    r.onupgradeneeded = () => r.result.createObjectStore(STORE);
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
-  });
-  const dbGet = async () => { const d = await openDB(); return new Promise((res, rej) => { const q = d.transaction(STORE).objectStore(STORE).get(REC_KEY); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); };
-  const dbPut = async v => { const d = await openDB(); return new Promise((res, rej) => { const t = d.transaction(STORE, 'readwrite'); t.objectStore(STORE).put(v, REC_KEY); t.oncomplete = () => res(); t.onerror = t.onabort = () => rej(t.error); }); };
-  const getMeta = () => { try { return JSON.parse(localStorage.getItem(META_KEY)); } catch(e){ return null; } };
-  const setMeta = m => localStorage.setItem(META_KEY, JSON.stringify(m));
 
   // ---------- Utilidades ----------
   const fmt = ms => new Date(ms).toLocaleString('es-CO', {dateStyle:'full', timeStyle:'short'});
@@ -56,7 +50,7 @@
   function show(name){
     Object.keys(views).forEach(k => views[k].hidden = k !== name);
     card.classList.remove('is-write','is-locked','is-ready','is-open');
-    card.classList.add({write:'is-write', locked:'is-locked', ready:'is-ready', opened:'is-open'}[name]);
+    card.classList.add({loading:'is-write', write:'is-write', offline:'is-write', locked:'is-locked', ready:'is-ready', opened:'is-open'}[name]);
   }
   function burst(){
     const b = document.createElement('div'); b.className = 'cp-burst';
@@ -84,7 +78,7 @@
   function err(t){ el.msg.textContent = t; el.msg.hidden = !t; if (t) el.msg.scrollIntoView({behavior:'smooth', block:'center'}); }
 
   // ---------- Fecha ----------
-  const minDate = () => new Date(Date.now() + CONFIG.minMinutos*60000);
+  const minDate = () => new Date(nowS() + CONFIG.minMinutos*60000);
   function refreshDateInfo(){
     el.date.min = toInput(minDate());
     if (!el.date.value) { el.info.textContent = 'Elige una fecha y hora para abrir tu cápsula.'; return; }
@@ -198,21 +192,31 @@
   $('cpConfNo').onclick = () => confirmBox.hidden = true;
   confirmBox.addEventListener('click', e => { if (e.target === confirmBox) confirmBox.hidden = true; });
   $('cpConfYes').onclick = async () => {
-    const btn = $('cpConfYes'); btn.disabled = true;
+    const btn = $('cpConfYes'), label = btn.textContent; btn.disabled = true;
     try {
-      const openAt = new Date(el.date.value).getTime(), createdAt = Date.now();
-      const text = el.text.value.trim();
-      await dbPut({v:1, title:el.title.value.trim(), text, openAt, createdAt, openedAt:null, files:draft.map(f => ({kind:f.kind, name:f.name, type:f.type, blob:f.blob}))});
-      if (!(await dbGet())) throw new Error('verify');
-      setMeta({openAt, createdAt, openedAt:null, inside:{carta:!!text, fotos:count('image'), audios:count('audio')}});
+      const ids = [];
+      for (let i = 0; i < draft.length; i++) {
+        const f = draft[i]; btn.textContent = `Subiendo ${i+1}/${draft.length}…`;
+        const r = await api(`/file?kind=${f.kind}&name=${encodeURIComponent(f.name)}`, {method:'POST', headers:{'content-type': f.type || 'application/octet-stream'}, body:f.blob});
+        if (r.status === 409) throw {sealed:true};
+        if (!r.ok) throw new Error(r.status === 413 ? 'Un archivo pesa demasiado (máximo ' + CONFIG.maxMBAudio + ' MB)' : 'file');
+        ids.push(r.data.id);
+      }
+      btn.textContent = 'Sellando…';
+      const r = await api('', {method:'POST', headers:{'content-type':'application/json'},
+        body:JSON.stringify({title:el.title.value.trim(), text:el.text.value.trim(), openAt:new Date(el.date.value).getTime(), files:ids})});
+      if (r.status === 409) throw {sealed:true};
+      if (!r.ok) throw new Error('seal');
+      skew = r.data.now - Date.now();
       try { localStorage.removeItem(DRAFT_KEY); } catch(e){}
-      confirmBox.hidden = true; btn.disabled = false;
+      confirmBox.hidden = true;
       card.classList.add('is-sealing'); burst(); card.scrollIntoView({behavior:'smooth', block:'start'});
       setTimeout(() => { card.classList.remove('is-sealing'); render(); }, 1700);
     } catch(e) {
-      console.error(e); btn.disabled = false; confirmBox.hidden = true;
-      err('No se pudo guardar la cápsula en este navegador (¿modo privado?). No se selló nada, inténtalo de nuevo 😔');
-    }
+      confirmBox.hidden = true;
+      if (e && e.sealed) { err('Esta cápsula ya fue sellada, no se puede escribir otra 🔒'); render(); }
+      else err((e && e.message && e.message.length > 6 && e.message !== 'file' && e.message !== 'seal') ? e.message : 'No se pudo guardar la cápsula. No se selló nada, inténtalo de nuevo 😔');
+    } finally { btn.disabled = false; btn.textContent = label; }
   };
 
   // ---------- Cuenta regresiva ----------
@@ -225,50 +229,49 @@
   function runLocked(m){
     $('cpInside').textContent = insideText(m); $('cpOpenOn').textContent = fmt(m.openAt); $('cpCreatedOn').textContent = fmtDay(m.createdAt);
     const upd = () => {
-      let left = m.openAt - Date.now();
-      if (left <= 0) { clearInterval(tick); render(); return; }
+      const left = m.openAt - nowS();
+      if (left <= 0) { clearInterval(tick); setTimeout(render, 800); return; }
       const s = Math.floor(left/1000);
       $('cpDays').textContent = Math.floor(s/86400); $('cpHours').textContent = pad(Math.floor(s%86400/3600)); $('cpMins').textContent = pad(Math.floor(s%3600/60)); $('cpSecs').textContent = pad(s%60);
-      $('cpBar').style.width = Math.min(100, (Date.now()-m.createdAt) / (m.openAt-m.createdAt) * 100) + '%';
+      $('cpBar').style.width = Math.min(100, (nowS()-m.createdAt) / (m.openAt-m.createdAt) * 100) + '%';
     };
     clearInterval(tick); upd(); tick = setInterval(upd, 1000);
   }
 
   // ---------- Abrir ----------
-  $('cpOpenBtn').onclick = async () => {
-    const m = getMeta(); if (!m) return;
-    m.openedAt = m.openedAt || Date.now(); setMeta(m);
-    burst(); setTimeout(render, 600);
+  $('cpOpenBtn').onclick = () => {
+    try { localStorage.setItem(SEEN_KEY, String(state.createdAt)); } catch(e){}
+    burst(); setTimeout(() => renderOpened(state), 600);
   };
-  async function renderOpened(m){
-    let rec = null; try { rec = await dbGet(); } catch(e){}
+  function renderOpened(m){
     show('opened');
     const t = $('cpLetterText'), g = $('cpGallery'), a = $('cpAudios'); t.innerHTML = g.innerHTML = a.innerHTML = '';
-    if (!rec) { $('cpLetterTitle').textContent = 'Tu cápsula 🤎'; $('cpLetterMeta').textContent = ''; t.innerHTML = '<p>Se abrió, pero este navegador ya no tiene guardado el contenido (puede que se hayan borrado los datos del sitio).</p>'; return; }
-    $('cpLetterTitle').textContent = rec.title || 'Para mí, desde el pasado 🤎';
-    $('cpLetterMeta').textContent = `Escrita el ${fmtDay(rec.createdAt)} · abierta el ${fmtDay(m.openedAt || Date.now())}`;
-    (rec.text || '').split(/\n{2,}/).forEach(par => { if (!par.trim()) return; const p = document.createElement('p'); p.textContent = par.trim(); t.appendChild(p); });
-    (rec.files || []).forEach(f => {
-      const url = URL.createObjectURL(f.blob);
+    $('cpLetterTitle').textContent = m.title || 'Una cápsula del tiempo 🤎';
+    $('cpLetterMeta').textContent = `Escrita el ${fmtDay(m.createdAt)} · abierta el ${fmtDay(m.openAt)}`;
+    (m.text || '').split(/\n{2,}/).forEach(par => { if (!par.trim()) return; const p = document.createElement('p'); p.textContent = par.trim(); t.appendChild(p); });
+    (m.files || []).forEach(f => {
+      const url = CONFIG.api + '/file/' + f.id;
       if (f.kind === 'image') {
         const d = document.createElement('div'); d.className = 'cp-photo'; d.innerHTML = `<img src="${url}" alt="">`;
         d.onclick = () => { $('cpLbImg').src = url; $('cpLightbox').hidden = false; }; g.appendChild(d);
       } else {
         const d = document.createElement('div'); d.className = 'cp-audio'; const s = document.createElement('span'); s.textContent = '🎵 ' + f.name;
-        const au = document.createElement('audio'); au.controls = true; au.src = url; d.append(s, au); a.appendChild(d);
+        const au = document.createElement('audio'); au.controls = true; au.preload = 'none'; au.src = url; d.append(s, au); a.appendChild(d);
       }
     });
   }
   $('cpLbClose').onclick = () => $('cpLightbox').hidden = true;
   $('cpLightbox').onclick = e => { if (e.target.id === 'cpLightbox') $('cpLightbox').hidden = true; };
 
-  // ---------- Estado inicial ----------
-  function render(){
-    const m = getMeta();
-    if (!m) { show('write'); refreshDateInfo(); return; }
-    if (Date.now() < m.openAt) { show('locked'); runLocked(m); return; }
-    if (!m.openedAt) { show('ready'); return; }
-    renderOpened(m);
+  // ---------- Estado inicial (lo decide el servidor) ----------
+  async function render(){
+    let r; try { r = await api(); if (!r.ok || !r.data) throw 0; } catch(e) { show('offline'); return; }
+    const s = state = r.data; skew = s.now - Date.now();
+    if (!s.sealed) { show('write'); refreshDateInfo(); return; }
+    if (!s.opened) { show('locked'); runLocked(s); return; }
+    let seen = null; try { seen = localStorage.getItem(SEEN_KEY); } catch(e){}
+    if (seen !== String(s.createdAt)) { show('ready'); return; }
+    renderOpened(s);
   }
   render();
 })();
