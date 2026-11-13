@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para mi niña ❤️</title>
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/museo.css">
+<link rel="stylesheet" href="css/capsula.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+/* ===== Sección: Feliz Día (3 meses) ===== */
+.ta-dia{
+  --cacao:#5a3426;
+  --cafe:#8b5a44;
+  --caramelo:#c98f6b;
+  --crema:#fff7f1;
+  --rosa:#f4a6b8;
+  --tinta:#4a2c22;
+}
+.ta-dia .ta-title{
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(3rem,11vw,5rem);
+  line-height:1;
+  margin-bottom:6px;
+  color:#ffe3d2;
+  text-shadow:0 4px 24px #c98f6b66;
+}
+.ta-dia .ta-sub{
+  font-family:'Lora',serif;font-style:italic;
+  color:#f3d9ca;margin-bottom:26px;
+}
+
+.ta-stage{
+  position:relative;
+  max-width:640px;margin:0 auto;
+  padding:54px 18px 44px;
+  border-radius:30px;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 20% 0%,#7a4633 0%,transparent 55%),
+    radial-gradient(circle at 90% 100%,#6a3a4c 0%,transparent 50%),
+    linear-gradient(180deg,#3a2019,#2a1612);
+  border:1px solid #c98f6b66;
+  box-shadow:0 0 0 6px #c98f6b1f,0 24px 60px #000a,inset 0 0 60px #0006;
+}
+
+/* Pétalos y corazones cayendo */
+.ta-fall{position:absolute;inset:0;pointer-events:none;z-index:0}
+.ta-fall span{
+  position:absolute;top:-8%;
+  animation:taFall linear infinite;
+  filter:drop-shadow(0 2px 4px #0006);
+}
+@keyframes taFall{
+  0%{top:-8%;transform:translateX(0) rotate(0);opacity:0}
+  8%{opacity:.95}
+  50%{transform:translateX(18px) rotate(160deg)}
+  100%{top:104%;transform:translateX(-14px) rotate(340deg);opacity:.9}
+}
+
+/* Flores de las esquinas */
+.ta-flower{
+  position:absolute;z-index:1;pointer-events:none;
+  transform-origin:50% 90%;
+  animation:taSway 5s ease-in-out infinite;
+  filter:drop-shadow(0 4px 8px #0007);
+}
+.ta-flower.f1{top:8px;left:8px;font-size:2.6rem;--r:-14deg}
+.ta-flower.f2{top:6px;right:10px;font-size:2.4rem;--r:12deg;animation-delay:-1.2s}
+.ta-flower.f3{bottom:8px;left:10px;font-size:2.5rem;--r:10deg;animation-delay:-2.4s}
+.ta-flower.f4{bottom:6px;right:8px;font-size:2.7rem;--r:-10deg;animation-delay:-3.4s}
+.ta-flower.f5{top:44%;left:-4px;font-size:1.9rem;--r:-8deg;animation-delay:-.6s}
+.ta-flower.f6{top:40%;right:-2px;font-size:1.9rem;--r:8deg;animation-delay:-1.8s}
+@keyframes taSway{
+  0%,100%{transform:rotate(var(--r))}
+  50%{transform:rotate(calc(var(--r) * -1)) translateY(-4px)}
+}
+
+.ta-inner{position:relative;z-index:2}
+
+/* ===== Sobre ===== */
+.ta-hint{
+  font-family:'Dancing Script',cursive;font-size:1.5rem;color:#ffd9c4;
+  margin-bottom:18px;animation:taPulse 2.2s ease-in-out infinite;
+}
+@keyframes taPulse{50%{transform:scale(1.06);opacity:.8}}
+
+.ta-envelope{pointer-events:none;
+  position:relative;display:block;
+  width:min(300px,82%);height:200px;margin:0 auto;
+  border:0;background:none;cursor:pointer;padding:0;
+  perspective:900px;
+  transition:opacity .6s ease,transform .6s ease,max-height .7s ease,margin .7s ease;
+  max-height:240px;
+  animation:taFloat 3.2s ease-in-out infinite;
+}
+.ta-envelope:focus-visible{outline:3px solid #ffd9c4;outline-offset:8px;border-radius:12px}
+@keyframes taFloat{50%{transform:translateY(-8px)}}
+.ta-env-body{
+  position:absolute;inset:0;border-radius:10px;
+  background:linear-gradient(160deg,#a8705a,#7a4633);
+  box-shadow:0 14px 30px #0008;
+}
+.ta-env-front{
+  position:absolute;inset:0;border-radius:10px;
+  background:
+    linear-gradient(to bottom right,transparent 49.5%,#00000022 50%) bottom left/50% 55% no-repeat,
+    linear-gradient(to bottom left,transparent 49.5%,#00000022 50%) bottom right/50% 55% no-repeat,
+    linear-gradient(160deg,#b8806a,#8b5a44);
+  clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);
+}
+.ta-env-flap{
+  position:absolute;left:0;right:0;top:0;height:56%;
+  background:linear-gradient(180deg,#c98f6b,#9a6350);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  transform-origin:top center;
+  transition:transform .8s cubic-bezier(.5,0,.2,1),z-index 0s .4s;
+  z-index:3;
+  border-radius:10px 10px 0 0;
+}
+.ta-env-seal{
+  position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
+  font-size:2rem;z-index:4;
+  filter:drop-shadow(0 3px 6px #0008);
+  animation:taBeat 1.4s ease-in-out infinite;
+  transition:opacity .3s;
+}
+@keyframes taBeat{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.22)}}
+.ta-stage.open .ta-env-flap{transform:rotateX(180deg);z-index:0}
+.ta-stage.open .ta-env-seal{opacity:0}
+.ta-stage.gone .ta-envelope{opacity:0;max-height:0;margin:0 auto;transform:scale(.8);pointer-events:none;animation:none}
+.ta-stage.gone .ta-hint{display:none}
+
+/* ===== Carta ===== */
+.ta-letter{
+  max-height:0;opacity:0;overflow:hidden;
+  transition:max-height 1.6s ease,opacity .9s ease;
+}
+.ta-stage.gone .ta-letter{max-height:3200px;opacity:1}
+
+.ta-paper{
+  position:relative;
+  background:
+    repeating-linear-gradient(180deg,transparent 0 31px,#e6cdbd55 31px 32px),
+    var(--crema);
+  color:var(--tinta);
+  text-align:left;
+  border-radius:16px;
+  padding:34px 24px 28px;
+  box-shadow:0 0 0 3px #c98f6b,0 0 0 8px #c98f6b33,0 18px 40px #0009;
+  font-family:'Lora',serif;
+  font-size:1.02rem;line-height:1.85;
+}
+.ta-paper::before,.ta-paper::after{
+  content:"🤎";position:absolute;font-size:1.3rem;
+  animation:taBeat2 2.4s ease-in-out infinite;
+}
+.ta-paper::before{top:10px;left:12px}
+.ta-paper::after{top:10px;right:12px;animation-delay:-1.2s}
+@keyframes taBeat2{50%{transform:scale(1.3)}}
+
+.ta-paper .ta-greet{
+  font-family:'Dancing Script',cursive;font-weight:700;
+  font-size:2.3rem;line-height:1.2;color:var(--cacao);
+  text-align:center;margin-bottom:14px;
+}
+.ta-paper p{margin:0 0 14px;color:var(--tinta);max-width:none}
+.ta-paper .ta-strong{
+  font-family:'Dancing Script',cursive;font-weight:700;
+  font-size:1.9rem;line-height:1.3;color:#a0453f;text-align:center;margin:18px 0 6px;
+}
+.ta-paper .ta-oneline{text-align:center;font-style:italic;color:var(--cafe)}
+.ta-paper .ta-sign{
+  font-family:'Dancing Script',cursive;font-weight:700;font-size:1.7rem;
+  text-align:right;color:var(--cacao);margin-top:18px;line-height:1.3;
+}
+
+/* Las líneas aparecen una por una al abrir */
+.ta-line{opacity:0;transform:translateY(14px)}
+.ta-stage.gone .ta-line{
+  animation:taLine .9s ease forwards;
+  animation-delay:calc(var(--i) * .55s + .4s);
+}
+@keyframes taLine{to{opacity:1;transform:none}}
+
+/* Ramo final */
+.ta-bouquet{
+  margin-top:22px;font-size:2rem;letter-spacing:6px;text-align:center;
+  display:flex;justify-content:center;gap:6px;flex-wrap:wrap;
+}
+.ta-bouquet span{display:inline-block;animation:taBounce 2.4s ease-in-out infinite}
+.ta-bouquet span:nth-child(2){animation-delay:.2s}
+.ta-bouquet span:nth-child(3){animation-delay:.4s}
+.ta-bouquet span:nth-child(4){animation-delay:.6s}
+.ta-bouquet span:nth-child(5){animation-delay:.8s}
+.ta-bouquet span:nth-child(6){animation-delay:1s}
+@keyframes taBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px) rotate(6deg)}}
+
+/* Explosión de flores al abrir */
+.ta-burst{position:absolute;left:50%;top:230px;width:0;height:0;z-index:5;pointer-events:none}
+.ta-burst span{
+  position:absolute;font-size:1.6rem;
+  animation:taBurst 2.2s cubic-bezier(.2,.7,.3,1) forwards;
+}
+@keyframes taBurst{
+  from{transform:translate(0,0) scale(.3);opacity:1}
+  to{transform:translate(var(--dx),var(--dy)) scale(1.4) rotate(var(--r));opacity:0}
+}
+
+@media (max-width:480px){
+  .ta-stage{padding:50px 12px 40px}
+  .ta-paper{padding:32px 18px 24px;font-size:.98rem}
+  .ta-flower.f5,.ta-flower.f6{display:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .ta-fall,.ta-burst{display:none}
+  .ta-flower,.ta-envelope,.ta-env-seal,.ta-hint,.ta-bouquet span,.ta-paper::before,.ta-paper::after{animation:none}
+  .ta-stage.gone .ta-line{animation-duration:.01s;animation-delay:0s}
+}
+
+/* Botón "Te amo" */
+.ta-btn{
+  display:block;margin:26px auto 0;cursor:pointer;border:0;
+  font-family:'Dancing Script',cursive;font-weight:700;font-size:2rem;line-height:1;
+  color:#fff7f1;padding:14px 46px;border-radius:999px;
+  background:linear-gradient(180deg,#c98f6b,#8b5a44);
+  box-shadow:0 6px 0 #5a3426,0 12px 30px #c98f6b66;
+  animation:taGlow 2s ease-in-out infinite;
+  transition:transform .15s,opacity .5s,max-height .6s,margin .6s,padding .6s;
+  max-height:90px;
+}
+.ta-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #5a3426}
+.ta-btn:focus-visible{outline:3px solid #ffd9c4;outline-offset:6px}
+@keyframes taGlow{50%{box-shadow:0 6px 0 #5a3426,0 0 46px #ffb48f}}
+.ta-stage.open .ta-btn{animation:none;transform:scale(.9);opacity:0;pointer-events:none}
+.ta-stage.gone .ta-btn{max-height:0;margin:0;padding:0;overflow:hidden}
+
+/* La carta sale del sobre */
+.ta-stage.gone .ta-paper{animation:taRise 1.3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes taRise{
+  from{opacity:0;transform:translateY(80px) scale(.6) rotate(-4deg)}
+  60%{opacity:1;transform:translateY(-10px) scale(1.03) rotate(1deg)}
+  to{opacity:1;transform:none}
+}
+
+
+/* ===== Carpeta: Días especiales ===== */
+.ds-section .ds-title{
+  font-family:'Dancing Script',cursive;font-size:clamp(3rem,11vw,4.6rem);line-height:1.05;margin-bottom:6px;
+  color:#ffd9e6;text-shadow:0 4px 24px #ff5f9e55;
+}
+.ds-section .ds-sub{font-family:'Lora',serif;font-style:italic;color:#f3d9ca;max-width:460px;margin:0 auto}
+.ds-folder{
+  position:relative;display:block;width:min(330px,86%);margin:64px auto 0;padding:0;border:0;background:none;
+  cursor:pointer;font:inherit;color:#fff;text-align:center;-webkit-tap-highlight-color:transparent;
+  animation:dsBob 3.4s ease-in-out infinite;
+}
+.ds-folder:focus-visible{outline:3px solid #ffd9e6;outline-offset:10px;border-radius:18px}
+@keyframes dsBob{50%{transform:translateY(-7px)}}
+.ds-folder.open{animation:none}
+.ds-tab{
+  position:absolute;left:0;top:-24px;width:46%;height:34px;border-radius:14px 14px 0 0;
+  background:linear-gradient(180deg,#e98db0,#d4709b);z-index:1;
+}
+.ds-papers{position:absolute;left:7%;right:7%;top:-6px;height:120px;z-index:2}
+.ds-paper{
+  position:absolute;left:0;right:0;top:0;height:100%;border-radius:10px;background:#fff7f1;
+  box-shadow:0 2px 8px #0005;transition:transform .7s cubic-bezier(.3,1.5,.5,1);
+}
+.ds-paper.p1{transform:rotate(-3deg);background:#ffe9f1}
+.ds-paper.p2{transform:rotate(2deg)}
+.ds-folder.open .ds-paper.p1{transform:translateY(-46px) rotate(-6deg)}
+.ds-folder.open .ds-paper.p2{transform:translateY(-30px) rotate(4deg)}
+.ds-body{
+  position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:30px 20px 24px;border-radius:6px 20px 20px 20px;
+  background:linear-gradient(170deg,#f19fbc,#cf6b94 70%,#b9577f);
+  box-shadow:0 18px 40px #000a,inset 0 2px 0 #ffffff66,0 0 0 4px #ffffff14;
+  transform-origin:50% 100%;transition:transform .6s cubic-bezier(.3,1.3,.5,1);
+  animation:dsGlow 2.6s ease-in-out infinite;
+}
+@keyframes dsGlow{50%{box-shadow:0 18px 40px #000a,inset 0 2px 0 #ffffff66,0 0 34px #ff9ac3aa}}
+.ds-folder.open .ds-body{transform:perspective(700px) rotateX(-10deg)}
+.ds-icon{font-size:2.6rem;line-height:1;filter:drop-shadow(0 4px 6px #0005)}
+.ds-name{font-family:'Dancing Script',cursive;font-weight:700;font-size:2rem;line-height:1.1;color:#fff}
+.ds-count{font-size:.82rem;color:#ffeaf2;opacity:.9}
+.ds-hint{margin-top:8px;font-size:.78rem;padding:6px 14px;border-radius:99px;background:#ffffff26;color:#fff}
+
+/* corazones que suben al abrir la carpeta */
+.ds-hearts{position:absolute;left:0;right:0;top:0;height:0;z-index:4;pointer-events:none}
+.ds-hearts span{position:absolute;top:0;font-size:1.3rem;opacity:0}
+.ds-hearts span:nth-child(1){left:12%}.ds-hearts span:nth-child(2){left:30%}.ds-hearts span:nth-child(3){left:48%}
+.ds-hearts span:nth-child(4){left:66%}.ds-hearts span:nth-child(5){left:84%}
+.ds-folder.open .ds-hearts span{animation:dsUp 2.6s ease-out infinite}
+.ds-folder.open .ds-hearts span:nth-child(2){animation-delay:.5s}.ds-folder.open .ds-hearts span:nth-child(3){animation-delay:1s}
+.ds-folder.open .ds-hearts span:nth-child(4){animation-delay:1.5s}.ds-folder.open .ds-hearts span:nth-child(5){animation-delay:.25s}
+@keyframes dsUp{0%{transform:translateY(0) scale(.5);opacity:0}15%{opacity:1}100%{transform:translateY(-120px) scale(1.2) rotate(18deg);opacity:0}}
+
+/* contenido de la carpeta */
+.ds-content{display:block;margin-top:34px}
+.ds-content[hidden]{display:none}
+.ds-content.show{animation:dsOpen .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes dsOpen{from{opacity:0;transform:translateY(-24px) scale(.96)}to{opacity:1;transform:none}}
+.ds-content > section{margin-top:10px}
+
+@media (prefers-reduced-motion:reduce){
+  .ds-folder,.ds-body,.ds-folder.open .ds-hearts span,.ds-content.show{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<section class="hero">
+  <div class="container">
+    <span class="heart">♡</span>
+    <div class="badge">Una pequeña sorpresa para ti</div>
+    <h1>Mi <span>niña</span></h1>
+    <p class="subtitle">
+      Mi amorcito, hice este pequeño rincón de internet solamente para ti,
+      porque hay cosas que quiero decirte y momentos que quiero guardar.
+      También quiero tener un lugar al que pueda volver cuando te extrañe y no pueda
+      estar a tu lado, para recordar todos esos momentos que hemos vivido juntos
+      y sentirte un poco cerca de mí.
+    </p>
+    <button class="btn" onclick="start()">Abrir mi sorpresa ❤️</button>
+  </div>
+</section>
+
+<main id="content" style="display:none">
+
+<section>
+  <div class="container reveal" data-anim="up">
+    <div class="card">
+      <div class="eyebrow">El comienzo</div>
+      <h2>Todo empezó un día...</h2>
+      <div class="date">05 · 08 · 2026</div>
+      <p>
+        Y aunque solamente es una fecha en el calendario,
+        para mí es una de esas fechas que empiezan a significar muchísimo.
+      </p>
+      <br>
+      <p>Ese día comenzó <b style="color:white">nuestra historia</b>. ❤️</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container reveal" data-anim="scale">
+    <div class="eyebrow">Desde aquel día</div>
+    <h2>Tiempo contigo</h2>
+    <p>Y esto apenas está comenzando...</p>
+    <div class="counter">
+      <div class="timebox"><strong id="days">0</strong><small>días</small></div>
+      <div class="timebox"><strong id="hours">0</strong><small>horas</small></div>
+      <div class="timebox"><strong id="minutes">0</strong><small>minutos</small></div>
+      <div class="timebox"><strong id="seconds">0</strong><small>segundos</small></div>
+    </div>
+    <p id="secondsText"></p>
+  </div>
+</section>
+
+<section>
+  <div class="container reveal" data-anim="left">
+    <div class="eyebrow">📸 Nuestros momentos</div>
+    <h2>Recuerdos que quiero guardar</h2>
+    <p>Esta parte está pensada para crecer contigo. Cada salida, foto o momento bonito puede convertirse en un nuevo recuerdo.</p>
+    <div class="museo-cta" id="museoCta">
+      <div class="museo-cta-icon">🏛️</div>
+      <h3>Museo de nuestros recuerdos</h3>
+      <p>Entra, camina y recorre cada sala en 3D. Aquí viven todos nuestros recuerdos, fotos y videos: cada sala es una colección y cada cuadro guarda una historia.</p>
+      <button class="btn" id="museoOpenBtn" type="button">Entrar al museo 3D ✨</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container reveal" data-anim="scale">
+    <div class="eyebrow">💗 Razones</div>
+    <h2>Por qué te amo</h2>
+    <p>Aquí voy a ir guardando cada razón, aunque nunca van a alcanzar para explicar todo lo que siento.</p>
+    <div id="reasonsGrid" class="reasons"></div>
+  </div>
+</section>
+
+
+<section class="game-section">
+  <div class="container reveal" data-anim="up">
+    <div class="eyebrow">🎮 Un regalito para ti</div>
+    <h2>Atrapa los corazones</h2>
+    <p>Un minijuego hecho solo para ti, mi niña. ¿Serás capaz de vencer al jefe final?</p>
+
+    <a class="game-entry" href="juego.html">
+      <span class="ge-float ge-f1">💗</span><span class="ge-float ge-f2">✨</span>
+      <span class="ge-float ge-f3">🌸</span><span class="ge-float ge-f4">💕</span>
+      <span class="ge-ribbon">🎮 MINIJUEGO</span>
+      <span class="ge-bear">🧸</span>
+      <span class="ge-text">
+        <b>Atrapa los corazones<br>de tu osito</b>
+        <small>6 niveles · 1 jefe final 👹</small>
+      </span>
+      <span class="ge-play">▶ JUGAR</span>
+    </a>
+  </div>
+</section>
+<section class="love-day">
+  <div class="container reveal" data-anim="left">
+    <div class="eyebrow">Desde que te conocí...</div>
+    <h2>Nuestra línea de tiempo</h2>
+    <p>Cada fecha importante que hemos ido viviendo juntos.</p>
+    <div id="timeline" class="timeline"></div>
+  </div>
+</section>
+
+<section class="ds-section" id="diasEspeciales">
+  <div class="container reveal" data-anim="up">
+    <div class="eyebrow">📁 Una carpeta para guardarlos</div>
+    <h2 class="ds-title">Días especiales</h2>
+    <p class="ds-sub">Aunque todos los días son especiales al estar a tu lado 🤎</p>
+
+    <button type="button" class="ds-folder" id="dsFolderBtn" aria-expanded="false" aria-controls="dsContent">
+      <span class="ds-hearts" aria-hidden="true"><span>🤎</span><span>💗</span><span>🌸</span><span>🤎</span><span>💗</span></span>
+      <span class="ds-tab" aria-hidden="true"></span>
+      <span class="ds-papers" aria-hidden="true"><span class="ds-paper p1"></span><span class="ds-paper p2"></span></span>
+      <span class="ds-body">
+        <span class="ds-icon">📁</span>
+        <span class="ds-name">Días especiales</span>
+        <span class="ds-count">2 días guardados</span>
+        <span class="ds-hint" id="dsHint">Toca para abrir 💌</span>
+      </span>
+    </button>
+  </div>
+</section>
+
+<div class="ds-content" id="dsContent" hidden>
+<section class="ta-dia" id="felizDia">
+  <div class="container reveal" data-anim="up">
+    <div class="eyebrow">🤎 5 de noviembre</div>
+    <h2 class="ta-title">Feliz Día</h2>
+    <p class="ta-sub">3 meses a tu lado, amor de mi vida</p>
+
+    <div class="ta-stage" id="taStage">
+      <div class="ta-fall" aria-hidden="true"></div>
+      <span class="ta-flower f1" aria-hidden="true">🪻</span>
+      <span class="ta-flower f2" aria-hidden="true">🌺</span>
+      <span class="ta-flower f3" aria-hidden="true">🌷</span>
+      <span class="ta-flower f4" aria-hidden="true">🪷</span>
+      <span class="ta-flower f5" aria-hidden="true">🤎</span>
+      <span class="ta-flower f6" aria-hidden="true">🌸</span>
+      <div class="ta-burst" aria-hidden="true"></div>
+
+      <div class="ta-inner">
+        <p class="ta-hint">Una carta para ti, mi amor 🤎</p>
+        <div class="ta-envelope" id="taEnvelope" aria-hidden="true">
+          <span class="ta-env-body"></span>
+          <span class="ta-env-front"></span>
+          <span class="ta-env-flap"></span>
+          <span class="ta-env-seal">🤎</span>
+        </div>
+        <button type="button" class="ta-btn" id="taBtn">Te amo 🤎</button>
+
+        <div class="ta-letter">
+          <div class="ta-paper">
+            <div class="ta-greet ta-line">Amor de mi vida,</div>
+
+            <p class="ta-line">
+              Estos 3 meses que hemos estado juntos, te has convertido en la persona más importante de mi vida,
+              la que pienso todos los días. Eres mi rayito de sol cuando estoy mal, y aunque no lo sepas,
+              un mensaje tuyo hablándome de tu día, de lo que te gusta (una serie, lo que sea, fotos de tu carita, etc.)
+              o diciéndome cosas bonitas, me arregla el día o me saca una sonrisa, y pienso en lo feliz que soy teniéndote a mi lado.
+            </p>
+
+            <p class="ta-line">
+              Me has enseñado a amar y a ser mejor persona, y aunque no seamos perfectos,
+              somos felices estando al lado del otro.
+            </p>
+
+            <p class="ta-line">
+              Me he puesto a pensar que yo hace mucho quería salirme del trabajo de domi de los pollos,
+              pero no se me daba, y me doy cuenta de que todo estaba en el plan de Dios para encontrarnos
+              en el camino del otro. Porque tú eres esa persona que tanto le pedía a Dios en cada oración,
+              y te has convertido en mi mejor compañía, mi mujer, mi niña, mi esposa, mi María.
+            </p>
+
+            <div class="ta-strong ta-line">Te amo demasiado.</div>
+
+            <p class="ta-line ta-oneline">Que siempre seamos uno solo.</p>
+
+            <p class="ta-line ta-oneline">Son 3 meses, y de los muchos que faltan.</p>
+
+            <div class="ta-bouquet ta-line" aria-hidden="true">
+              <span>🪻</span><span>🌷</span><span>🌺</span><span>🤎</span><span>🪷</span><span>🌹</span>
+            </div>
+
+            <div class="ta-sign ta-line">Att: tu osito 🤎</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="love-day">
+  <div class="container reveal" data-anim="up">
+    <div class="card">
+      <div class="love-locked-content" id="loveSectionContent">
+        <div class="love-badge">💌 Día del Amor y la Amistad</div>
+        <h2>¡Feliz día del amor y la amistad!</h2>
+        <p>Gracias por llenar mis días de cosas bonitas, hoy quiero celebrarte a ti. 💗</p>
+
+        <div class="love-letter gift-card">
+          <div class="flowers-decor" aria-hidden="true">
+            <span class="flower" style="top:-22px;left:-18px;font-size:2.1rem;transform:rotate(-18deg)">🌷</span>
+            <span class="flower" style="top:-14px;right:-16px;font-size:1.9rem;transform:rotate(15deg)">🪷</span>
+            <span class="flower" style="bottom:-20px;left:-14px;font-size:2rem;transform:rotate(12deg)">🌹</span>
+            <span class="flower" style="bottom:-18px;right:-20px;font-size:2.2rem;transform:rotate(-10deg)">🌸</span>
+            <span class="flower" style="top:40%;left:-30px;font-size:1.5rem;transform:rotate(-8deg)">🌼</span>
+            <span class="flower" style="top:35%;right:-28px;font-size:1.5rem;transform:rotate(8deg)">🌺</span>
+            <span class="flower" style="top:-10px;left:38%;font-size:1.3rem;">✨</span>
+            <span class="flower" style="bottom:-8px;right:38%;font-size:1.3rem;">✨</span>
+          </div>
+          <div class="gift-icon">💌</div>
+          <h3 class="gift-title">¡Feliz día, mi niña hermosa!</h3>
+          <p>
+            Hoy es un día para celebrar a las personas que uno quiere, y qué bonito poder
+            estar contigo para abrazarte y compartir este día juntos. Por eso quería dejarte algo especial:
+            una cartita hecha solo para ti.
+          </p>
+          <p>Ábrela cuando quieras, y léela sabiendo cuánto te quiero. ❤️</p>
+          <a class="download-btn" href="Querida maria jose.pdf" download="Querida maria jose.pdf">
+            📄 Descargar mi carta para ti
+          </a>
+          <div class="signature" style="margin-top:22px">Con todo mi corazón,<br>tu osito.</div>
+        </div>
+      </div>
+
+      <div class="love-lock-placeholder" id="loveSectionLock">
+        <span class="lock-icon">🔒</span>
+        <p>Hay algo aquí guardado para ti.</p>
+        <span class="unlock-date">Se abre el 19 de septiembre</span>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ================= CÁPSULA DEL TIEMPO ================= -->
+<section class="cp-section" id="capsula">
+  <div class="container reveal" data-anim="up">
+    <div class="eyebrow">⏳ Un mensaje hacia el futuro</div>
+    <h2 class="cp-title">Cápsula del tiempo</h2>
+    <p class="cp-sub">Escribe lo que quieras, sube fotos o audios, y elige cuándo quieres volver a leerlo. Se guardará sellado hasta ese día. <b>Solo tienes una oportunidad</b>, así que hazlo con calma 🤎</p>
+
+    <div class="cp-card is-write" id="cpCard">
+      <div class="cp-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+      <!-- Cápsula animada -->
+      <div class="cp-capsule" aria-hidden="true">
+        <svg viewBox="0 0 140 232">
+          <defs>
+            <linearGradient id="cpGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3f0" stop-opacity=".55"/><stop offset=".5" stop-color="#ffb3d0" stop-opacity=".18"/><stop offset="1" stop-color="#c98f6b" stop-opacity=".35"/></linearGradient>
+            <linearGradient id="cpGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6cfae"/><stop offset=".5" stop-color="#c98f6b"/><stop offset="1" stop-color="#8b5a44"/></linearGradient>
+            <radialGradient id="cpGlow"><stop offset="0" stop-color="#ffd1e6" stop-opacity=".95"/><stop offset="1" stop-color="#ff5f9e" stop-opacity="0"/></radialGradient>
+          </defs>
+          <ellipse class="cp-core" cx="70" cy="122" rx="52" ry="52" fill="url(#cpGlow)"/>
+          <rect x="25" y="40" width="90" height="162" rx="45" fill="url(#cpGlass)" stroke="#ffd9e6" stroke-opacity=".55" stroke-width="2"/>
+          <rect x="37" y="62" width="10" height="64" rx="5" fill="#fff" opacity=".2"/>
+          <g class="cp-heart"><path d="M70 148C48 132 42 120 42 110a14 14 0 0 1 28-5 14 14 0 0 1 28 5c0 10-6 22-28 38z" fill="#8a5233"/><path d="M70 148C48 132 42 120 42 110a14 14 0 0 1 28-5 14 14 0 0 1 28 5c0 10-6 22-28 38z" fill="#3a1d10" opacity=".25"/><ellipse cx="55" cy="108" rx="5" ry="3" fill="#fff" opacity=".35" transform="rotate(-30 55 108)"/></g>
+          <g class="cp-base"><rect x="28" y="194" width="84" height="26" rx="11" fill="url(#cpGold)"/><rect x="36" y="198" width="68" height="4" rx="2" fill="#fff" opacity=".35"/></g>
+          <g class="cp-lid"><rect x="28" y="22" width="84" height="28" rx="11" fill="url(#cpGold)"/><rect x="46" y="10" width="48" height="16" rx="7" fill="url(#cpGold)"/><rect x="36" y="27" width="68" height="4" rx="2" fill="#fff" opacity=".35"/></g>
+        </svg>
+        <div class="cp-ring"></div>
+      </div>
+
+      <!-- 1) ESCRIBIR -->
+      <div class="cp-view" id="cpWrite">
+        <h3 class="cp-h">Escribe tu mensaje</h3>
+
+        <label class="cp-label" for="cpTitleIn">Título <small>(opcional)</small></label>
+        <input class="cp-input" id="cpTitleIn" maxlength="80" placeholder="Para mi yo del futuro…" autocomplete="off">
+
+        <label class="cp-label" for="cpText">Tu carta, tu mensaje, lo que quieras 💌</label>
+        <textarea class="cp-input cp-text" id="cpText" rows="8" placeholder="Cuéntale a tu yo del futuro cómo te sientes hoy, qué sueñas, qué quieres recordar…"></textarea>
+        <div class="cp-count"><span id="cpCount">0</span> caracteres</div>
+
+        <label class="cp-label">¿Cuándo quieres abrirla? ⏰</label>
+        <div class="cp-chips" id="cpChips"></div>
+        <input class="cp-input cp-date" type="datetime-local" id="cpDate">
+        <p class="cp-dateinfo" id="cpDateInfo">Elige una fecha y hora para abrir tu cápsula.</p>
+
+        <label class="cp-label">Fotos y audios 📷🎙️</label>
+        <div class="cp-attach-btns">
+          <button type="button" class="cp-btn-ghost" id="cpPhotoBtn">📷 Agregar fotos</button>
+          <button type="button" class="cp-btn-ghost" id="cpAudioBtn">🎵 Subir un audio</button>
+          <button type="button" class="cp-btn-ghost" id="cpRecBtn">⏺ Grabar mi voz</button>
+        </div>
+        <input type="file" id="cpPhotoIn" accept="image/*" multiple hidden>
+        <input type="file" id="cpAudioIn" accept="audio/*" multiple hidden>
+        <p class="cp-rec" id="cpRecStatus" hidden></p>
+        <div class="cp-files" id="cpFiles"></div>
+
+        <p class="cp-error" id="cpMsg" role="alert" hidden></p>
+        <button type="button" class="cp-seal" id="cpSeal">🔒 Sellar mi cápsula</button>
+        <p class="cp-note">Una vez sellada no se puede cambiar ni leer hasta la fecha elegida. Se guarda en este dispositivo.</p>
+      </div>
+
+      <!-- 2) SELLADA -->
+      <div class="cp-view" id="cpLocked" hidden>
+        <h3 class="cp-h">Tu cápsula está sellada 🔒</h3>
+        <p class="cp-lead">Dentro hay <b id="cpInside"></b>. Nadie puede verla ni cambiarla hasta que llegue el momento.</p>
+        <div class="cp-count-grid">
+          <div><strong id="cpDays">0</strong><small>días</small></div>
+          <div><strong id="cpHours">0</strong><small>horas</small></div>
+          <div><strong id="cpMins">0</strong><small>minutos</small></div>
+          <div><strong id="cpSecs">0</strong><small>segundos</small></div>
+        </div>
+        <div class="cp-bar"><i id="cpBar"></i></div>
+        <p class="cp-when">Se abrirá el <b id="cpOpenOn"></b></p>
+        <p class="cp-note">Sellada el <span id="cpCreatedOn"></span></p>
+      </div>
+
+      <!-- 3) LISTA PARA ABRIR -->
+      <div class="cp-view" id="cpReady" hidden>
+        <h3 class="cp-h">¡Ya es hora! ✨</h3>
+        <p class="cp-lead">Tu cápsula del tiempo está lista para abrirse. Esto lo guardaste para este momento.</p>
+        <button type="button" class="cp-seal" id="cpOpenBtn">💌 Abrir mi cápsula</button>
+      </div>
+
+      <!-- 4) ABIERTA -->
+      <div class="cp-view" id="cpOpened" hidden>
+        <div class="cp-paper">
+          <div class="cp-paper-heart">🤎</div>
+          <h3 class="cp-letter-title" id="cpLetterTitle"></h3>
+          <p class="cp-letter-meta" id="cpLetterMeta"></p>
+          <div class="cp-letter-text" id="cpLetterText"></div>
+          <div class="cp-gallery" id="cpGallery"></div>
+          <div class="cp-audios" id="cpAudios"></div>
+          <div class="cp-paper-end">🌷 🤎 🌸</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Confirmación de sellado -->
+<div class="cp-modal" id="cpConfirm" hidden>
+  <div class="cp-modal-card">
+    <div class="cp-modal-icon">🔒</div>
+    <h3>¿Sellar tu cápsula?</h3>
+    <p id="cpConfSummary"></p>
+    <p class="cp-warn">Solo tienes <b>una oportunidad</b>. Después de sellarla no podrás editarla, borrarla ni leerla hasta esa fecha.</p>
+    <div class="cp-modal-btns">
+      <button type="button" class="cp-btn-ghost" id="cpConfNo">Todavía no</button>
+      <button type="button" class="cp-seal cp-seal-sm" id="cpConfYes">Sí, sellar 🤎</button>
+    </div>
+  </div>
+</div>
+
+<!-- Foto en grande -->
+<div class="cp-lightbox" id="cpLightbox" hidden><button type="button" id="cpLbClose" aria-label="Cerrar">✕</button><img id="cpLbImg" alt=""></div>
+
+
+<section>
+  <div class="container reveal" data-anim="up">
+    <div class="eyebrow">Hay algo más...</div>
+    <h2>Una última cosa para ti</h2>
+    <button class="btn" onclick="openLetter()">Te amo</button>
+
+    <div class="secret" id="secret">
+      <div class="letter">
+        <h2 style="color:#30232b;font-size:3rem">Para mi niña ❤️</h2>
+        <p>Mi niña,</p>
+        <p>
+          No sé si una página puede explicar todo lo que siento,
+          pero quería hacer algo que fuera solamente tuyo.
+        </p>
+        <p>
+          Desde el momento en que empezamos a hablar he visto la mujer maravillosa que eres.
+          A pesar de todas mis cosas malas, y que he estado intentando cambiar,
+          has estado ahí conmigo, ayudándome y teniéndome paciencia.
+        </p>
+        <p>
+          Desde el 5 de agosto, para mí comenzó lo más bonito que me pudo haber pasado:
+          empezar a escribir nuestra historia. Y sé que habrán muchos altos y bajos,
+          pero vamos a estar siempre los dos, porque al final de todo somos uno solo.
+        </p>
+        <p>
+          Esta página la iré actualizando cada vez que salgamos, para guardar el recuerdo de ese día,
+          y también iré actualizando esta carta para decirte todas las cosas que siento por ti.
+        </p>
+        <p>
+          Amor, sabes algo? A veces me pongo a pensar en lo bonito que es tenerte. En esas pequeñas cosas que haces sin darte cuenta y que, de alguna manera,
+          consiguen quedarse conmigo durante todo el día. Me gusta tu forma de ser, tus locuras, tus ojos y hasta esas cositas que probablemente tú ni siquiera notas de ti misma, pero que yo encuentro preciosas.
+        </p>
+        <p>
+          Ojalá pudieras verte por un momento a través de mis ojos, mi amor. Ojalá pudieras entender lo bonita que eres, no solamente por fuera, sino por todo lo que llevas dentro.
+         Porque hay algo en ti que hace especiales hasta los momentos más sencillos. Estar contigo, escucharte hablar de cualquier cosa, abrazarte, tomarte de la mano o solo compartir contigo para mi son regalos que la vida me da.
+        </p>
+        <p><b>Te amo mucho, mi niña linda.</b> ❤️</p>
+        <div class="signature">Con amor,<br>tu osito.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+
+<footer>
+  Hecho con ❤️ para María José · Desde el 05.08.2026
+</footer>
+
+<div class="music-player" id="musicPlayer">
+  <div class="music-header" onclick="toggleMusicPlayer()">
+    <span class="music-icon">🎵</span>
+    <span class="music-title" id="musicTrackLabel">Nuestra playlist</span>
+    <span class="music-toggle" id="musicToggleIcon">▲</span>
+  </div>
+  <div class="music-body" id="musicBody">
+    <div class="music-controls">
+      <button class="music-btn" id="prevBtn" onclick="prevSong(event)">⏮</button>
+      <span class="music-counter" id="musicCounter">0 / 0</span>
+      <button class="music-btn" id="nextBtn" onclick="nextSong(event)">⏭</button>
+    </div>
+    <div class="music-embed-wrap" id="musicEmbedWrap">
+      <audio id="audioPlayer" style="width:100%" controls preload="metadata"></audio>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/museo.js"></script>
+<script src="js/capsula.js"></script>
+<script>
+// =====================================================
+// 🤎 FELIZ DÍA · 3 MESES — carta animada
+// =====================================================
+(function(){
+  const stage = document.getElementById('taStage');
+  if (!stage) return;
+
+  const fall = stage.querySelector('.ta-fall');
+    const burst = stage.querySelector('.ta-burst');
+
+  // Flores y corazones marrones cayendo (orquídeas, lirios, claveles, corazones)
+  const fallSymbols = ['🤎','🌸','🪻','🌷','🤎','🌺','🪷','🌹'];
+  for (let i = 0; i < 24; i++) {
+    const s = document.createElement('span');
+    s.textContent = fallSymbols[i % fallSymbols.length];
+    s.style.left = (Math.random() * 96).toFixed(1) + '%';
+    s.style.fontSize = (0.9 + Math.random() * 1.1).toFixed(2) + 'rem';
+    s.style.animationDuration = (9 + Math.random() * 9).toFixed(1) + 's';
+    s.style.animationDelay = (-Math.random() * 16).toFixed(1) + 's';
+    fall.appendChild(s);
+  }
+
+  // Cada línea de la carta aparece una por una
+  stage.querySelectorAll('.ta-line').forEach((el, i) => el.style.setProperty('--i', i));
+
+  function openFelizDia(){
+    if (stage.classList.contains('open')) return;
+    stage.classList.add('open');
+
+    // Explosión de flores desde el sobre
+    const sym = ['🤎','🌸','🪻','🌷','🌺','🪷','🌹','💐'];
+    for (let k = 0; k < 26; k++) {
+      const sp = document.createElement('span');
+      sp.textContent = sym[k % sym.length];
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 90 + Math.random() * 170;
+      sp.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+      sp.style.setProperty('--dy', (Math.sin(ang) * dist - 40) + 'px');
+      sp.style.setProperty('--r', (Math.random() * 360 - 180) + 'deg');
+      sp.style.animationDelay = (Math.random() * 0.3).toFixed(2) + 's';
+      burst.appendChild(sp);
+    }
+    setTimeout(() => { burst.innerHTML = ''; }, 3000);
+
+    // Se abre la solapa y luego aparece la carta
+    setTimeout(() => {
+      stage.classList.add('gone');
+      stage.scrollIntoView({behavior:'smooth', block:'start'});
+    }, 1100);
+  }
+
+  document.getElementById('taBtn').addEventListener('click', openFelizDia);
+})();
+
+</script>
+<script>
+// Carpeta "Días especiales": abre y cierra el contenido
+(function(){
+  const btn = document.getElementById('dsFolderBtn');
+  const box = document.getElementById('dsContent');
+  const hint = document.getElementById('dsHint');
+  if (!btn || !box) return;
+  btn.addEventListener('click', function(){
+    const open = box.hidden;               // si estaba cerrada, se abre
+    btn.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    hint.textContent = open ? 'Toca para cerrar 🤎' : 'Toca para abrir 💌';
+    if (open) {
+      box.hidden = false;
+      box.classList.remove('show'); void box.offsetWidth; box.classList.add('show');
+      setTimeout(function(){ box.scrollIntoView({behavior:'smooth', block:'start'}); }, 350);
+    } else {
+      box.hidden = true; box.classList.remove('show');
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap');
+
+/* ===== ⏳ Cápsula del tiempo ===== */
+.cp-section{--cacao:#5a3426;--cafe:#8b5a44;--caramelo:#c98f6b;--crema:#fff7f1;--tinta:#4a2c22;--rosa:#ff9ac3}
+.cp-title{font-family:'Dancing Script',cursive!important;font-weight:700!important;font-size:clamp(3rem,11vw,5rem)!important;line-height:1!important;margin-bottom:10px!important;
+  background:linear-gradient(90deg,#ffd9e6,#fff,#ffcba4,#ffd9e6);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cpShine 6s linear infinite}
+@keyframes cpShine{to{background-position:-250% 0}}
+.cp-sub{font-family:Lora,serif;font-style:italic;color:#f3d9ca;max-width:520px;margin:0 auto 30px;line-height:1.7}
+.cp-sub b{color:#ffd1e6;font-style:normal}
+
+.cp-card{position:relative;max-width:640px;margin:0 auto;padding:34px 22px 30px;border-radius:30px;text-align:left;overflow:hidden;
+  background:radial-gradient(circle at 15% 0%,#7a4633aa,transparent 55%),radial-gradient(circle at 90% 100%,#6a3a6caa,transparent 50%),linear-gradient(170deg,#2b1530,#150a1b);
+  border:1px solid #ff9ac355;box-shadow:0 0 0 6px #c98f6b1c,0 28px 70px #000b,inset 0 0 60px #0007}
+.cp-sparkles i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.6;animation:cpTw 3s ease-in-out infinite}
+.cp-sparkles i:nth-child(1){top:8%;left:10%}.cp-sparkles i:nth-child(2){top:14%;left:84%;animation-delay:.6s}.cp-sparkles i:nth-child(3){top:32%;left:94%;animation-delay:1.2s}
+.cp-sparkles i:nth-child(4){top:52%;left:5%;animation-delay:1.8s}.cp-sparkles i:nth-child(5){top:70%;left:90%;animation-delay:.3s}.cp-sparkles i:nth-child(6){top:86%;left:14%;animation-delay:2.1s}
+.cp-sparkles i:nth-child(7){top:22%;left:30%;animation-delay:2.4s}.cp-sparkles i:nth-child(8){top:92%;left:62%;animation-delay:1.5s}
+@keyframes cpTw{50%{opacity:.1;transform:scale(.4)}}
+
+/* ----- cápsula ----- */
+.cp-capsule{position:relative;width:118px;margin:0 auto 6px;animation:cpFloat 4s ease-in-out infinite;filter:drop-shadow(0 14px 22px #000a)}
+.cp-capsule svg{width:100%;display:block;overflow:visible}
+@keyframes cpFloat{50%{transform:translateY(-9px)}}
+.cp-core{animation:cpGlow 2.6s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes cpGlow{50%{opacity:.5;transform:scale(1.15)}}
+.cp-heart{animation:cpBeat 1.6s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes cpBeat{50%{transform:scale(1.16)}}
+.cp-lid{transform-box:fill-box;transform-origin:left bottom;transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+.is-write .cp-lid{transform:translate(12px,-26px) rotate(14deg)}
+.is-sealing .cp-lid,.is-locked .cp-lid,.is-ready .cp-lid,.is-open .cp-lid{transform:none}
+.cp-ring{position:absolute;left:50%;top:52%;width:20px;height:20px;margin:-10px;border-radius:50%;border:3px solid #ffd1e6;opacity:0;pointer-events:none}
+.is-sealing .cp-ring{animation:cpRing 1.4s ease-out forwards}
+@keyframes cpRing{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(14)}}
+.is-sealing .cp-capsule{animation:cpSeal 1.2s ease both}
+@keyframes cpSeal{30%{transform:scale(.9) rotate(-4deg)}60%{transform:scale(1.12) rotate(4deg)}100%{transform:scale(1)}}
+.is-locked .cp-heart{animation-duration:2.4s}
+.is-ready .cp-capsule{animation:cpShake 1.6s ease-in-out infinite}
+@keyframes cpShake{0%,100%{transform:rotate(0)}15%{transform:rotate(-5deg)}30%{transform:rotate(5deg)}45%{transform:rotate(-3deg)}60%{transform:rotate(0)}}
+.is-ready .cp-core{animation-duration:.9s}
+.is-open .cp-capsule{width:70px;opacity:.9}
+.is-open .cp-lid{transform:translate(12px,-26px) rotate(14deg)}
+
+.cp-view{position:relative;z-index:2;animation:cpIn .7s cubic-bezier(.2,.9,.3,1) both}
+@keyframes cpIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.cp-h{font:700 2.1rem/1.1 'Dancing Script',cursive;color:#ffe3d2;text-align:center;margin:6px 0 16px}
+.cp-lead{font-family:Lora,serif;color:#f0d9cd;text-align:center;line-height:1.7;margin-bottom:18px}
+.cp-lead b{color:#ffd1e6}
+
+/* ----- formulario ----- */
+.cp-label{display:block;margin:20px 0 8px;font:500 .78rem Poppins,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffb8d4}
+.cp-label small{text-transform:none;letter-spacing:0;color:#b99dac;font-weight:400}
+.cp-input{width:100%;padding:13px 16px;border-radius:16px;border:1px solid #ffffff22;background:#ffffff0f;color:#fff;font:400 1rem Lora,serif;outline:none;transition:.25s;color-scheme:dark}
+.cp-input::placeholder{color:#ffffff66;font-style:italic}
+.cp-input:focus{border-color:#ff9ac3;background:#ffffff16;box-shadow:0 0 0 4px #ff9ac322}
+.cp-text{resize:vertical;min-height:170px;line-height:1.75;background:
+  repeating-linear-gradient(180deg,transparent 0 27px,#ffffff10 27px 28px),#ffffff0c}
+.cp-count{text-align:right;font-size:.7rem;color:#a98f9e;margin-top:4px}
+.cp-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.cp-chip{border:1px solid #ffffff2a;background:#ffffff0d;color:#f6dfe9;padding:8px 13px;border-radius:99px;cursor:pointer;font:500 .76rem Poppins,sans-serif;transition:.2s}
+.cp-chip:hover{background:#ff9ac330;border-color:#ff9ac3}
+.cp-chip.on{background:linear-gradient(135deg,#ff6aa3,#c23b7d);border-color:transparent;color:#fff;box-shadow:0 6px 18px #ff5f9e44}
+.cp-dateinfo{margin-top:10px;font:italic 400 .95rem Lora,serif;color:#ffd9c4;text-align:center}
+.cp-attach-btns{display:flex;flex-wrap:wrap;gap:10px}
+.cp-btn-ghost{border:1px dashed #ff9ac388;background:#ffffff0a;color:#ffe3ee;padding:11px 16px;border-radius:14px;cursor:pointer;font:500 .82rem Poppins,sans-serif;transition:.2s;flex:1 1 140px}
+.cp-btn-ghost:hover{background:#ff9ac322;transform:translateY(-2px)}
+.cp-btn-ghost.rec{border-style:solid;border-color:#ff4a6a;background:#ff4a6a2a;animation:cpRec 1.2s ease-in-out infinite}
+@keyframes cpRec{50%{box-shadow:0 0 0 6px #ff4a6a22}}
+.cp-rec{margin-top:10px;text-align:center;color:#ff9aa8;font-size:.85rem}
+.cp-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:14px}
+.cp-files:empty{display:none}
+.cp-file{position:relative;border-radius:14px;overflow:hidden;background:#ffffff0d;border:1px solid #ffffff22;animation:cpIn .4s both}
+.cp-file img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.cp-file.audio{grid-column:1/-1;padding:10px 40px 10px 12px;display:flex;flex-direction:column;gap:6px}
+.cp-file.audio span{font-size:.75rem;color:#f0d9e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp-file audio{width:100%;height:34px}
+.cp-x{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:50%;border:0;background:#000b;color:#fff;cursor:pointer;font-size:.7rem}
+.cp-x:hover{background:#ff4a6a}
+.cp-error{margin-top:16px;padding:10px 14px;border-radius:12px;background:#ff4a6a22;border:1px solid #ff4a6a77;color:#ffc2cc;font-size:.82rem;text-align:center}
+.cp-seal{display:block;width:100%;margin-top:22px;border:0;cursor:pointer;color:#fff7f1;padding:16px 22px;border-radius:99px;font:700 1.7rem/1 'Dancing Script',cursive;
+  background:linear-gradient(180deg,#d29b78,#8b5a44);box-shadow:0 6px 0 #5a3426,0 14px 34px #c98f6b55;animation:cpPulse 2.4s ease-in-out infinite;transition:transform .15s}
+.cp-seal:active{transform:translateY(4px);box-shadow:0 2px 0 #5a3426}
+.cp-seal:disabled{opacity:.6;animation:none}
+.cp-seal-sm{width:auto;margin:0;font-size:1.4rem;padding:12px 22px;flex:1}
+@keyframes cpPulse{50%{box-shadow:0 6px 0 #5a3426,0 0 44px #ffb48f88}}
+.cp-note{margin-top:14px;text-align:center;font-size:.72rem;color:#a98f9e;line-height:1.6}
+
+/* ----- sellada ----- */
+.cp-count-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 18px}
+.cp-count-grid div{padding:14px 4px;border-radius:16px;text-align:center;background:linear-gradient(160deg,#ffffff14,#ffffff05);border:1px solid #ffffff1f}
+.cp-count-grid strong{display:block;font:700 1.9rem/1 'Lora',serif;color:#fff}
+.cp-count-grid small{font-size:.66rem;color:#d9bccb;letter-spacing:.08em;text-transform:uppercase}
+.cp-bar{height:8px;border-radius:6px;background:#ffffff18;overflow:hidden}
+.cp-bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#ff9ac3,#ffcba4);transition:width 1s linear}
+.cp-when{margin-top:16px;text-align:center;font-family:Lora,serif;color:#f6e1d6;line-height:1.6}
+.cp-when b{color:#ffd1e6}
+
+/* ----- abierta ----- */
+.cp-paper{position:relative;margin-top:8px;padding:38px 24px 30px;border-radius:18px;color:var(--tinta);
+  background:repeating-linear-gradient(180deg,transparent 0 31px,#e6cdbd55 31px 32px),var(--crema);
+  box-shadow:0 0 0 3px #c98f6b,0 0 0 9px #c98f6b33,0 20px 50px #000a;animation:cpRise 1.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cpRise{from{opacity:0;transform:translateY(60px) scale(.7) rotate(-3deg)}60%{opacity:1;transform:translateY(-8px) scale(1.02)}to{opacity:1;transform:none}}
+.cp-paper-heart{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:1.4rem;animation:cpBeat 2s infinite}
+.cp-letter-title{font:700 2.2rem/1.15 'Dancing Script',cursive;color:var(--cacao);text-align:center;margin:8px 0 2px}
+.cp-letter-meta{text-align:center;font:italic .85rem Lora,serif;color:var(--cafe);margin-bottom:20px}
+.cp-letter-text p{font:400 1.04rem/1.9 Lora,serif;color:var(--tinta);margin:0 0 14px;max-width:none;white-space:pre-wrap}
+.cp-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:20px}
+.cp-gallery:empty,.cp-audios:empty{display:none}
+.cp-photo{padding:7px 7px 24px;background:#fff;border-radius:3px;box-shadow:0 6px 16px #0004;cursor:zoom-in;transition:.3s}
+.cp-photo:nth-child(odd){transform:rotate(-2.2deg)}.cp-photo:nth-child(even){transform:rotate(1.8deg)}
+.cp-photo:hover{transform:scale(1.06) rotate(0);z-index:2}
+.cp-photo img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.cp-audios{display:grid;gap:10px;margin-top:20px}
+.cp-audio{padding:12px 14px;border-radius:14px;background:#f5e3d6;border:1px solid #e6cdbd}
+.cp-audio span{display:block;font:500 .8rem Poppins,sans-serif;color:var(--cacao);margin-bottom:6px}
+.cp-audio audio{width:100%}
+.cp-paper-end{margin-top:24px;text-align:center;font-size:1.5rem;letter-spacing:8px}
+
+/* ----- confirmación ----- */
+.cp-modal{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:18px;background:#0009;backdrop-filter:blur(6px);animation:cpIn .3s both}
+.cp-modal[hidden],.cp-lightbox[hidden]{display:none}
+.cp-modal-card{width:min(420px,100%);padding:28px 24px 24px;border-radius:26px;text-align:center;background:linear-gradient(165deg,#2e1634,#170b1d);border:1px solid #ff9ac366;box-shadow:0 30px 80px #000}
+.cp-modal-icon{font-size:2.6rem}
+.cp-modal-card h3{font:700 2rem 'Dancing Script',cursive;color:#ffe3d2;margin:4px 0 10px}
+.cp-modal-card p{font:400 .95rem/1.7 Lora,serif;color:#f0d9cd;margin-bottom:10px}
+.cp-warn{padding:10px 12px;border-radius:12px;background:#ffb03a1a;border:1px solid #ffb03a55;color:#ffd9a0!important}
+.cp-modal-btns{display:flex;gap:10px;margin-top:16px;align-items:stretch}
+.cp-modal-btns .cp-btn-ghost{flex:1;font-size:.85rem}
+.cp-lightbox{position:fixed;inset:0;z-index:310;display:flex;align-items:center;justify-content:center;background:#000e;padding:14px}
+.cp-lightbox img{max-width:96vw;max-height:90vh;border:8px solid #fff;border-radius:4px;box-shadow:0 20px 70px #000}
+.cp-lightbox button{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:0;background:#ffffff25;color:#fff;cursor:pointer}
+
+/* ----- explosión ----- */
+.cp-burst{position:absolute;left:50%;top:120px;width:0;height:0;z-index:6;pointer-events:none}
+.cp-burst span{position:absolute;font-size:1.6rem;animation:cpBurst 2.2s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes cpBurst{from{transform:translate(0,0) scale(.3);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.4) rotate(var(--r));opacity:0}}
+
+@media(max-width:480px){
+  .cp-card{padding:28px 14px 24px;border-radius:24px}
+  .cp-count-grid strong{font-size:1.5rem}
+  .cp-paper{padding:36px 16px 26px}
+  .cp-letter-text p{font-size:1rem}
+}
+@media(prefers-reduced-motion:reduce){.cp-capsule,.cp-core,.cp-heart,.cp-seal,.cp-title,.cp-sparkles i{animation:none!important}}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Atrapa los corazones de tu osito 💗</title>
+<link rel="stylesheet" href="css/juego.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+  <div id="stars"></div>
+  <div class="moon"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+</div>
+
+<main class="game-wrap">
+  <header class="hud">
+    <div class="hud-row">
+      <div class="level" id="levelLabel">NIVEL <b>1</b></div>
+      <div class="score"><span id="scoreIcon">💗</span> <b id="score">0</b> / <span id="goal">10</span></div>
+      <div class="lives" id="lives" aria-label="Vidas"></div>
+      <button class="music-btn" id="musicBtn" aria-label="Música">🎵</button>
+    </div>
+    <div class="time"><div class="time-bar"><i id="timeBar"></i></div><small id="timeText">40s</small></div>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="game"></canvas>
+    <div class="toast" id="toast"></div>
+
+    <!-- Pantalla de inicio -->
+    <section class="overlay show" id="startScreen">
+      <canvas id="bearPreview" width="128" height="128"></canvas>
+      <h1>Atrapa los corazones<br>de tu osito</h1>
+      <p>Atrapa los corazones 💗 antes de que se acabe el tiempo. ¡Cuidado con los corazones rotos 💔, te quitan una vida! Son 5 niveles… ¡y al final te espera un rey villano! 👑</p>
+      <button class="btn" id="playBtn">Jugar, mi niña 💗</button>
+      <button class="btn ghost open-select" hidden>🗺️ Elegir nivel</button>
+      <a class="back" href="index.html">← Volver a nuestra página</a>
+    </section>
+
+    <!-- Perdió -->
+    <section class="overlay" id="loseScreen">
+      <div class="big">🥺</div>
+      <h2>¡Casi lo logras, mi niña!</h2>
+      <p id="loseText"></p>
+      <button class="btn" id="retryBtn">Intentar este nivel otra vez 💗</button>
+      <button class="btn ghost" id="restartBtn">Empezar desde el nivel 1</button>
+      <button class="btn ghost open-select" hidden>🗺️ Elegir nivel</button>
+    </section>
+
+    <!-- Elegir nivel (se desbloquea al pasarse el juego) -->
+    <section class="overlay" id="selectScreen">
+      <h2>🗺️ Elige un nivel</h2>
+      <p>¡Ya te pasaste el juego, mi niña! Ahora puedes jugar el nivel que quieras.</p>
+      <div class="level-grid" id="levelGrid"></div>
+      <button class="btn ghost" id="selectBack">← Volver</button>
+    </section>
+
+    <!-- Nivel superado -->
+    <section class="overlay" id="levelScreen">
+      <div class="big">⭐</div>
+      <h2 id="levelTitle"></h2>
+      <p id="levelText"></p>
+      <button class="btn" id="nextBtn">Siguiente nivel →</button>
+    </section>
+
+    <!-- Ganó -->
+    <section class="overlay" id="winScreen">
+      <div class="win-inner">
+        <canvas id="chest" width="128" height="112"></canvas>
+        <div class="burst" id="burst"></div>
+        <div class="reveal" id="reveal">
+          <h2>¡Lo lograste, mi niña! 💖</h2>
+          <div class="letter">
+            <div id="letterText"></div>
+            <div class="prize" id="prize"></div>
+          </div>
+          <button class="btn" id="againBtn">Jugar otra vez</button>
+          <button class="btn ghost open-select" hidden>🗺️ Elegir nivel</button>
+          <a class="back" href="index.html">← Volver a nuestra página</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<audio id="bgm" src="FOR EVA.m4a" loop preload="none"></audio>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/juego.js"></script>
+</body>
+</html>

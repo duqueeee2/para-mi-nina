@@ -1,0 +1,212 @@
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap');
+
+/* ===== Sección: Feliz Día (3 meses) ===== */
+.feliz-dia{
+  --cacao:#5a3426;
+  --cafe:#8b5a44;
+  --caramelo:#c98f6b;
+  --crema:#fff7f1;
+  --rosa:#f4a6b8;
+  --tinta:#4a2c22;
+}
+.feliz-dia .fd-title{
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(3rem,11vw,5rem);
+  line-height:1;
+  margin-bottom:6px;
+  color:#ffe3d2;
+  text-shadow:0 4px 24px #c98f6b66;
+}
+.feliz-dia .fd-sub{
+  font-family:'Lora',serif;font-style:italic;
+  color:#f3d9ca;margin-bottom:26px;
+}
+
+.fd-stage{
+  position:relative;
+  max-width:640px;margin:0 auto;
+  padding:54px 18px 44px;
+  border-radius:30px;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 20% 0%,#7a4633 0%,transparent 55%),
+    radial-gradient(circle at 90% 100%,#6a3a4c 0%,transparent 50%),
+    linear-gradient(180deg,#3a2019,#2a1612);
+  border:1px solid #c98f6b66;
+  box-shadow:0 0 0 6px #c98f6b1f,0 24px 60px #000a,inset 0 0 60px #0006;
+}
+
+/* Pétalos y corazones cayendo */
+.fd-fall{position:absolute;inset:0;pointer-events:none;z-index:0}
+.fd-fall span{
+  position:absolute;top:-8%;
+  animation:fdFall linear infinite;
+  filter:drop-shadow(0 2px 4px #0006);
+}
+@keyframes fdFall{
+  0%{top:-8%;transform:translateX(0) rotate(0);opacity:0}
+  8%{opacity:.95}
+  50%{transform:translateX(18px) rotate(160deg)}
+  100%{top:104%;transform:translateX(-14px) rotate(340deg);opacity:.9}
+}
+
+/* Flores de las esquinas */
+.fd-flower{
+  position:absolute;z-index:1;pointer-events:none;
+  transform-origin:50% 90%;
+  animation:fdSway 5s ease-in-out infinite;
+  filter:drop-shadow(0 4px 8px #0007);
+}
+.fd-flower.f1{top:8px;left:8px;font-size:2.6rem;--r:-14deg}
+.fd-flower.f2{top:6px;right:10px;font-size:2.4rem;--r:12deg;animation-delay:-1.2s}
+.fd-flower.f3{bottom:8px;left:10px;font-size:2.5rem;--r:10deg;animation-delay:-2.4s}
+.fd-flower.f4{bottom:6px;right:8px;font-size:2.7rem;--r:-10deg;animation-delay:-3.4s}
+.fd-flower.f5{top:44%;left:-4px;font-size:1.9rem;--r:-8deg;animation-delay:-.6s}
+.fd-flower.f6{top:40%;right:-2px;font-size:1.9rem;--r:8deg;animation-delay:-1.8s}
+@keyframes fdSway{
+  0%,100%{transform:rotate(var(--r))}
+  50%{transform:rotate(calc(var(--r) * -1)) translateY(-4px)}
+}
+
+.fd-inner{position:relative;z-index:2}
+
+/* ===== Sobre ===== */
+.fd-hint{
+  font-family:'Dancing Script',cursive;font-size:1.5rem;color:#ffd9c4;
+  margin-bottom:18px;animation:fdPulse 2.2s ease-in-out infinite;
+}
+@keyframes fdPulse{50%{transform:scale(1.06);opacity:.8}}
+
+.fd-envelope{
+  position:relative;display:block;
+  width:min(300px,82%);height:200px;margin:0 auto;
+  border:0;background:none;cursor:pointer;padding:0;
+  perspective:900px;
+  transition:opacity .6s ease,transform .6s ease,max-height .7s ease,margin .7s ease;
+  max-height:240px;
+  animation:fdFloat 3.2s ease-in-out infinite;
+}
+.fd-envelope:focus-visible{outline:3px solid #ffd9c4;outline-offset:8px;border-radius:12px}
+@keyframes fdFloat{50%{transform:translateY(-8px)}}
+.fd-env-body{
+  position:absolute;inset:0;border-radius:10px;
+  background:linear-gradient(160deg,#a8705a,#7a4633);
+  box-shadow:0 14px 30px #0008;
+}
+.fd-env-front{
+  position:absolute;inset:0;border-radius:10px;
+  background:
+    linear-gradient(to bottom right,transparent 49.5%,#00000022 50%) bottom left/50% 55% no-repeat,
+    linear-gradient(to bottom left,transparent 49.5%,#00000022 50%) bottom right/50% 55% no-repeat,
+    linear-gradient(160deg,#b8806a,#8b5a44);
+  clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);
+}
+.fd-env-flap{
+  position:absolute;left:0;right:0;top:0;height:56%;
+  background:linear-gradient(180deg,#c98f6b,#9a6350);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  transform-origin:top center;
+  transition:transform .8s cubic-bezier(.5,0,.2,1),z-index 0s .4s;
+  z-index:3;
+  border-radius:10px 10px 0 0;
+}
+.fd-env-seal{
+  position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
+  font-size:2rem;z-index:4;
+  filter:drop-shadow(0 3px 6px #0008);
+  animation:fdBeat 1.4s ease-in-out infinite;
+  transition:opacity .3s;
+}
+@keyframes fdBeat{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.22)}}
+.fd-stage.open .fd-env-flap{transform:rotateX(180deg);z-index:0}
+.fd-stage.open .fd-env-seal{opacity:0}
+.fd-stage.gone .fd-envelope{opacity:0;max-height:0;margin:0 auto;transform:scale(.8);pointer-events:none;animation:none}
+.fd-stage.gone .fd-hint{display:none}
+
+/* ===== Carta ===== */
+.fd-letter{
+  max-height:0;opacity:0;overflow:hidden;
+  transition:max-height 1.6s ease,opacity .9s ease;
+}
+.fd-stage.gone .fd-letter{max-height:3200px;opacity:1}
+
+.fd-paper{
+  position:relative;
+  background:
+    repeating-linear-gradient(180deg,transparent 0 31px,#e6cdbd55 31px 32px),
+    var(--crema);
+  color:var(--tinta);
+  text-align:left;
+  border-radius:16px;
+  padding:34px 24px 28px;
+  box-shadow:0 0 0 3px #c98f6b,0 0 0 8px #c98f6b33,0 18px 40px #0009;
+  font-family:'Lora',serif;
+  font-size:1.02rem;line-height:1.85;
+}
+.fd-paper::before,.fd-paper::after{
+  content:"🤎";position:absolute;font-size:1.3rem;
+  animation:fdBeat2 2.4s ease-in-out infinite;
+}
+.fd-paper::before{top:10px;left:12px}
+.fd-paper::after{top:10px;right:12px;animation-delay:-1.2s}
+@keyframes fdBeat2{50%{transform:scale(1.3)}}
+
+.fd-paper .fd-greet{
+  font-family:'Dancing Script',cursive;font-weight:700;
+  font-size:2.3rem;line-height:1.2;color:var(--cacao);
+  text-align:center;margin-bottom:14px;
+}
+.fd-paper p{margin:0 0 14px;color:var(--tinta);max-width:none}
+.fd-paper .fd-strong{
+  font-family:'Dancing Script',cursive;font-weight:700;
+  font-size:1.9rem;line-height:1.3;color:#a0453f;text-align:center;margin:18px 0 6px;
+}
+.fd-paper .fd-oneline{text-align:center;font-style:italic;color:var(--cafe)}
+.fd-paper .fd-sign{
+  font-family:'Dancing Script',cursive;font-weight:700;font-size:1.7rem;
+  text-align:right;color:var(--cacao);margin-top:18px;line-height:1.3;
+}
+
+/* Las líneas aparecen una por una al abrir */
+.fd-line{opacity:0;transform:translateY(14px)}
+.fd-stage.gone .fd-line{
+  animation:fdLine .9s ease forwards;
+  animation-delay:calc(var(--i) * .55s + .4s);
+}
+@keyframes fdLine{to{opacity:1;transform:none}}
+
+/* Ramo final */
+.fd-bouquet{
+  margin-top:22px;font-size:2rem;letter-spacing:6px;text-align:center;
+  display:flex;justify-content:center;gap:6px;flex-wrap:wrap;
+}
+.fd-bouquet span{display:inline-block;animation:fdBounce 2.4s ease-in-out infinite}
+.fd-bouquet span:nth-child(2){animation-delay:.2s}
+.fd-bouquet span:nth-child(3){animation-delay:.4s}
+.fd-bouquet span:nth-child(4){animation-delay:.6s}
+.fd-bouquet span:nth-child(5){animation-delay:.8s}
+.fd-bouquet span:nth-child(6){animation-delay:1s}
+@keyframes fdBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px) rotate(6deg)}}
+
+/* Explosión de flores al abrir */
+.fd-burst{position:absolute;left:50%;top:230px;width:0;height:0;z-index:5;pointer-events:none}
+.fd-burst span{
+  position:absolute;font-size:1.6rem;
+  animation:fdBurst 2.2s cubic-bezier(.2,.7,.3,1) forwards;
+}
+@keyframes fdBurst{
+  from{transform:translate(0,0) scale(.3);opacity:1}
+  to{transform:translate(var(--dx),var(--dy)) scale(1.4) rotate(var(--r));opacity:0}
+}
+
+@media (max-width:480px){
+  .fd-stage{padding:50px 12px 40px}
+  .fd-paper{padding:32px 18px 24px;font-size:.98rem}
+  .fd-flower.f5,.fd-flower.f6{display:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .fd-fall,.fd-burst{display:none}
+  .fd-flower,.fd-envelope,.fd-env-seal,.fd-hint,.fd-bouquet span,.fd-paper::before,.fd-paper::after{animation:none}
+  .fd-stage.gone .fd-line{animation-duration:.01s;animation-delay:0s}
+}

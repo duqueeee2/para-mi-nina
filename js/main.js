@@ -1,0 +1,157 @@
+// =====================================================
+// ✏️ ACTUALIZA ESTAS DOS LISTAS CADA VEZ QUE TENGAN
+// UN RECUERDO NUEVO.
+// =====================================================
+
+// (Los recuerdos y álbumes ahora viven dentro del Museo 3D: ver museo.js)
+
+const reasonObserver = new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('show');
+      reasonObserver.unobserve(entry.target);
+    }
+  });
+},{threshold:.2});
+
+function renderReasons(){
+  const grid = document.getElementById('reasonsGrid');
+  if(!grid) return;
+
+  if(!loveReasons.length){
+    const empty = document.createElement('p');
+    empty.className = 'reason-empty';
+    empty.textContent = 'Esto apenas empieza... pronto va a estar lleno de razones ❤️';
+    grid.appendChild(empty);
+    return;
+  }
+
+  loveReasons.forEach((r, i) => {
+    const card = document.createElement('div');
+    card.className = 'reason reason-card';
+    card.style.transitionDelay = (i * 0.08) + 's';
+    card.innerHTML = `<div class="emoji">${r.emoji || '💗'}</div><p>${r.text}</p>`;
+    grid.appendChild(card);
+    reasonObserver.observe(card);
+  });
+}
+renderReasons();
+
+// Render de línea de tiempo
+const timeline = document.getElementById("timeline");
+const unlockTime = new Date('2026-09-19T00:00:00').getTime();
+const timelineObserver = new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('show');
+      timelineObserver.unobserve(entry.target);
+    }
+  });
+},{threshold:.3});
+if (timeline) {
+  timelineEvents
+    .filter(e => !e.locked || Date.now() >= unlockTime)
+    .forEach((e, i) => {
+      const item = document.createElement("div");
+      item.className = "event" + (e.locked ? " locked-event" : "");
+      item.style.transitionDelay = (i * 0.08) + "s";
+      item.innerHTML = `
+        <div class="dot">${e.icon || "❤️"}</div>
+        <div class="content">
+          <span class="hito">HITO ${String(i+1).padStart(2,"0")}</span>
+          <span>${e.date}</span>
+          <b>${e.title}</b>
+          <p>${e.text}</p>
+        </div>`;
+      timeline.appendChild(item);
+      timelineObserver.observe(item);
+    });
+}
+
+// Estrellas
+const stars=document.getElementById('stars');
+for(let i=0;i<90;i++){
+  const s=document.createElement('i'); s.className='star';
+  s.style.left=Math.random()*100+'%'; s.style.top=Math.random()*100+'%';
+  s.style.animationDelay=Math.random()*3+'s';
+  stars.appendChild(s);
+}
+
+// Fecha de inicio
+const startDate=new Date('2026-08-05T00:00:00');
+
+// Candado de la sección especial: se abre sola desde el 19 de septiembre
+const loveDayUnlockDate = new Date('2026-09-19T00:00:00');
+const FORCE_UNLOCK_FOR_TESTING = false; // ← pon esto en true para probarlo sin esperar la fecha
+const loveDayUnlocked = FORCE_UNLOCK_FOR_TESTING || Date.now() >= loveDayUnlockDate.getTime();
+if (loveDayUnlocked){
+  const loveContent = document.getElementById('loveSectionContent');
+  const loveLock = document.getElementById('loveSectionLock');
+  if (loveContent) loveContent.classList.add('unlocked');
+  if (loveLock) loveLock.classList.add('hidden');
+}
+
+function updateCounter(){
+  const diff=Math.max(0,Date.now()-startDate.getTime());
+  const total=Math.floor(diff/1000);
+  document.getElementById('days').textContent=Math.floor(total/86400);
+  document.getElementById('hours').textContent=Math.floor((total%86400)/3600);
+  document.getElementById('minutes').textContent=Math.floor((total%3600)/60);
+  document.getElementById('seconds').textContent=total%60;
+}
+setInterval(updateCounter,1000); updateCounter();
+
+function start(){
+  document.getElementById('content').style.display='block';
+  document.querySelector('.hero').style.minHeight='80vh';
+  setTimeout(()=>document.querySelector('#content section .reveal').classList.add('show'),100);
+  window.scrollTo({top:window.innerHeight*.8,behavior:'smooth'});
+}
+
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('show')});
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+function openLetter(){
+  document.getElementById('secret').classList.add('open');
+  document.getElementById('secret').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+let currentSong = 0;
+
+function loadSong(i){
+  const audio = document.getElementById('audioPlayer');
+  const label = document.getElementById('musicTrackLabel');
+  const counter = document.getElementById('musicCounter');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  if(!playlist.length){
+    label.textContent = 'Agrega su primera canción 🎵';
+    counter.textContent = '0 / 0';
+    audio.style.display = 'none';
+    prevBtn.disabled = true; nextBtn.disabled = true;
+    return;
+  }
+
+  audio.style.display = 'block';
+  prevBtn.disabled = false; nextBtn.disabled = false;
+  currentSong = ((i % playlist.length) + playlist.length) % playlist.length;
+  const song = playlist[currentSong];
+  audio.src = song.src;
+  label.textContent = `${song.title} — ${song.artist}`;
+  counter.textContent = `${currentSong + 1} / ${playlist.length}`;
+}
+
+function nextSong(e){ if(e) e.stopPropagation(); loadSong(currentSong + 1); }
+function prevSong(e){ if(e) e.stopPropagation(); loadSong(currentSong - 1); }
+
+function toggleMusicPlayer(){
+  const body = document.getElementById('musicBody');
+  const icon = document.getElementById('musicToggleIcon');
+  const open = body.classList.toggle('open');
+  icon.textContent = open ? '▼' : '▲';
+}
+
+loadSong(0);
