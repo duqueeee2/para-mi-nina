@@ -14,7 +14,16 @@ const json = (o, status = 200) => new Response(JSON.stringify(o), {
 });
 
 export default async (req) => {
-  const store = getStore('capsula');
+  try {
+    return await handle(req);
+  } catch (e) {
+    console.error('capsula error:', e);
+    return json({ error: 'server', detail: String((e && e.message) || e).slice(0, 300) }, 500);
+  }
+};
+
+async function handle(req) {
+  const store = getStore({ name: 'capsula', consistency: 'strong' });
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, '');
   const now = Date.now();
@@ -86,6 +95,6 @@ export default async (req) => {
   }
 
   return json({ error: 'not_found' }, 404);
-};
+}
 
 export const config = { path: ['/api/capsula', '/api/capsula/*'] };
