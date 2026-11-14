@@ -18,8 +18,8 @@
     maxSegGrabacion: 300,     // 5 minutos
     maxCaracteres: 6000,
     fechasEspeciales: [       // botones rápidos (siempre eligen la próxima vez que llega esa fecha)
-      {label:'🎂 Mi cumpleaños',      mes:7,  dia:16},
-      {label:'💍 Nuestro aniversario', mes:8,  dia:5},
+      {label:'🎂 Mi cumpleaños',      mes:12,  dia:08},
+      {label:'💍 Nuestro Dia', mes:8,  dia:5},
       {label:'🎄 Navidad',             mes:12, dia:25}
     ]
   };
