@@ -18,7 +18,7 @@
     maxSegGrabacion: 300,     // 5 minutos
     maxCaracteres: 6000,
     fechasEspeciales: [       // botones rápidos (siempre eligen la próxima vez que llega esa fecha)
-      {label:'🎂 Mi cumpleaños',      mes:12,  dia:08},
+      {label:'🎂 Mi cumpleaños',      mes:12,  dia:8},
       {label:'💍 Nuestro Dia', mes:8,  dia:5},
       {label:'🎄 Navidad',             mes:12, dia:25}
     ]
@@ -264,8 +264,24 @@
   $('cpLightbox').onclick = e => { if (e.target.id === 'cpLightbox') $('cpLightbox').hidden = true; };
 
   // ---------- Estado inicial (lo decide el servidor) ----------
+  function offline(why){
+    const lead = views.offline.querySelector('.cp-lead'); if (lead) lead.textContent = why;
+    show('offline');
+  }
   async function render(){
-    let r; try { r = await api(); if (!r.ok || !r.data) throw 0; } catch(e) { show('offline'); return; }
+    if (location.protocol === 'file:') return offline('Abriste la página como archivo. La cápsula solo funciona desde la página publicada en Netlify 🌐');
+    let r = null, netFail = false;
+    for (let i = 0; i < 2; i++) {            // un reintento automático
+      try { r = await api(); netFail = false; if (r.ok && r.data) break; }
+      catch(e) { netFail = true; }
+      await new Promise(res => setTimeout(res, 1200));
+    }
+    if (netFail) return offline('Parece que no hay internet. Revisa tu conexión y vuelve a cargar la página.');
+    if (!r || !r.ok || !r.data) {
+      if (r && r.status === 404) return offline('El servidor de la cápsula no está activado en este sitio (falta la función de Netlify). Código 404.');
+      const d = r && r.data && r.data.detail ? ' Detalle: ' + r.data.detail : '';
+      return offline('El servidor de la cápsula respondió con un error' + (r ? ' (código ' + r.status + ')' : '') + '.' + d);
+    }
     const s = state = r.data; skew = s.now - Date.now();
     if (!s.sealed) { show('write'); refreshDateInfo(); return; }
     if (!s.opened) { show('locked'); runLocked(s); return; }
