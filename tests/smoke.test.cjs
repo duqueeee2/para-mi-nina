@@ -100,3 +100,36 @@ test('Contador: misma fecha de referencia en Bogotá y Tokio', async () => {
   }
   assert.ok(Math.abs(totals[0]-totals[1])<30, 'El contador depende de la zona horaria');
 });
+
+
+for (const width of [320,390,1280]) {
+  test('Menú de historia y accesos directos a '+width+' px', async () => {
+    const {context,page,errors} = await open(width);
+    try {
+      const nav=page.locator('#loveNav'), toggle=page.locator('#loveNavToggle'), menu=page.locator('#loveNavMenu');
+      assert.equal(await nav.isVisible(),false);
+      await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();
+      await nav.waitFor({state:'visible'});
+      // Open player, then navigate; navigation must collapse it without touching audio.
+      await page.locator('.music-header').click();
+      await nav.getByRole('link',{name:'Recuerdos'}).click();
+      assert.equal(await page.locator('.music-header').getAttribute('aria-expanded'),'false');
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'recuerdos');
+      const top=await nav.evaluate(el=>el.getBoundingClientRect().top);
+      assert.ok(top>=-1 && top<5,'El menú debe permanecer arriba: '+top);
+      await toggle.click();
+      assert.equal(await menu.isVisible(),true);
+      assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+      await page.keyboard.press('Escape');
+      assert.equal(await menu.isVisible(),false);
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'loveNavToggle');
+      await toggle.click();
+      await menu.getByRole('link',{name:'Cápsula del tiempo'}).click();
+      assert.equal(await menu.isVisible(),false);
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'capsula');
+      assert.ok(page.url().endsWith('#capsula'));
+      await page.locator('#cpWrite').waitFor({state:'visible'});
+      assert.deepEqual(errors,[]);
+    } finally { await context.close(); }
+  });
+}

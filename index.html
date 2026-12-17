@@ -416,7 +416,26 @@
 
 <main id="content" style="display:none">
 
-<section>
+<nav class="love-nav" id="loveNav" aria-label="Explorar nuestra historia">
+  <div class="love-nav-bar">
+    <a href="#tiempoContigo">Nosotros</a>
+    <a href="#recuerdos">Recuerdos</a>
+    <a href="#diasEspeciales">Sorpresas</a>
+    <button type="button" id="loveNavToggle" aria-expanded="false" aria-controls="loveNavMenu">Más <span aria-hidden="true">⌄</span></button>
+  </div>
+  <div class="love-nav-menu" id="loveNavMenu" hidden>
+    <a href="#comienzo"><span aria-hidden="true">🤎</span> El comienzo</a>
+    <a href="#razones"><span aria-hidden="true">♡</span> Por qué te amo</a>
+    <a href="#juegoCorazones"><span aria-hidden="true">🎮</span> Minijuego</a>
+    <a href="#nuestraHistoria"><span aria-hidden="true">📖</span> Línea de tiempo</a>
+    <a href="#cuatroMeses"><span aria-hidden="true">💌</span> Cuatro meses</a>
+    <a href="#capsula"><span aria-hidden="true">⏳</span> Cápsula del tiempo</a>
+    <a href="#cartaFinal"><span aria-hidden="true">💗</span> Nuestra carta</a>
+    <a href="#limites"><span aria-hidden="true">🌷</span> Acuerdos</a>
+  </div>
+</nav>
+
+<section id="comienzo" tabindex="-1">
   <div class="container reveal" data-anim="up">
     <div class="card">
       <div class="eyebrow">El comienzo</div>
@@ -432,7 +451,7 @@
   </div>
 </section>
 
-<section>
+<section id="tiempoContigo" tabindex="-1">
   <div class="container reveal" data-anim="scale">
     <div class="eyebrow">Desde aquel día</div>
     <h2>Tiempo contigo</h2>
@@ -447,7 +466,7 @@
   </div>
 </section>
 
-<section>
+<section id="recuerdos" tabindex="-1">
   <div class="container reveal" data-anim="left">
     <div class="eyebrow">📸 Nuestros momentos</div>
     <h2>Recuerdos que quiero guardar</h2>
@@ -461,7 +480,7 @@
   </div>
 </section>
 
-<section>
+<section id="razones" tabindex="-1">
   <div class="container reveal" data-anim="scale">
     <div class="eyebrow">💗 Razones</div>
     <h2>Por qué te amo</h2>
@@ -471,7 +490,7 @@
 </section>
 
 
-<section class="game-section">
+<section class="game-section" id="juegoCorazones" tabindex="-1">
   <div class="container reveal" data-anim="up">
     <div class="eyebrow">🎮 Un regalito para ti</div>
     <h2>Atrapa los corazones</h2>
@@ -490,7 +509,7 @@
     </a>
   </div>
 </section>
-<section class="love-day">
+<section class="love-day" id="nuestraHistoria" tabindex="-1">
   <div class="container reveal" data-anim="left">
     <div class="eyebrow">Desde que te conocí...</div>
     <h2>Nuestra línea de tiempo</h2>
@@ -499,7 +518,7 @@
   </div>
 </section>
 
-<section class="game-section" id="cuatroMeses">
+<section class="game-section" id="cuatroMeses" tabindex="-1">
   <div class="container reveal" data-anim="up">
     <div class="eyebrow">🤎 5 de diciembre</div>
     <h2>Feliz 4 meses</h2>
@@ -519,7 +538,7 @@
   </div>
 </section>
 
-<section class="ds-section" id="diasEspeciales">
+<section class="ds-section" id="diasEspeciales" tabindex="-1">
   <div class="container reveal" data-anim="up">
     <div class="eyebrow">📁 Una carpeta para guardarlos</div>
     <h2 class="ds-title">Días especiales</h2>
@@ -652,7 +671,7 @@
 </div>
 
 <!-- ================= CÁPSULA DEL TIEMPO ================= -->
-<section class="cp-section" id="capsula">
+<section class="cp-section" id="capsula" tabindex="-1">
   <div class="container reveal" data-anim="up">
     <div class="eyebrow">⏳ Un mensaje hacia el futuro</div>
     <h2 class="cp-title">Cápsula del tiempo</h2>
@@ -777,7 +796,7 @@
 <div class="cp-lightbox" id="cpLightbox" hidden><button type="button" id="cpLbClose" aria-label="Cerrar">✕</button><img id="cpLbImg" alt=""></div>
 
 
-<section>
+<section id="cartaFinal" tabindex="-1">
   <div class="container reveal" data-anim="up">
     <div class="eyebrow">Hay algo más...</div>
     <h2>Una última cosa para ti</h2>
@@ -910,7 +929,7 @@
 }
 </style>
 
-<section class="lm-section" id="limites">
+<section class="lm-section" id="limites" tabindex="-1">
   <div class="container reveal" data-anim="up">
     <div class="eyebrow">Nuestros acuerdos</div>
     <h2>Actualización de límites</h2>
@@ -1156,4 +1175,5 @@
 </script>
 </body>
 </html>
+
 

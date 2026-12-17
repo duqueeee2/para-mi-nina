@@ -106,7 +106,12 @@ function start(){
   document.getElementById('content').style.display='block';
   document.querySelector('.hero').style.minHeight='80vh';
   setTimeout(()=>document.querySelector('#content section .reveal').classList.add('show'),100);
-  window.scrollTo({top:window.innerHeight*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  const target = Array.from(document.querySelectorAll('#loveNav a')).find(a => a.hash === location.hash);
+  if (target) {
+    focusLoveSection(document.getElementById(target.hash.slice(1)));
+  } else {
+    document.getElementById('content').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
 }
 
 const observer=new IntersectionObserver(entries=>{
@@ -158,3 +163,48 @@ function toggleMusicPlayer(){
 }
 
 loadSong(0);
+
+
+// Navegación accesible: no abre ni modifica datos románticos.
+function focusLoveSection(section) {
+  if (!section) return;
+  section.querySelector('.reveal')?.classList.add('show');
+  section.focus({preventScroll:true});
+  section.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
+(function initLoveNav(){
+  const nav = document.getElementById('loveNav');
+  const toggle = document.getElementById('loveNavToggle');
+  const menu = document.getElementById('loveNavMenu');
+  if (!nav || !toggle || !menu) return;
+  function setOpen(open) {
+    menu.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+  toggle.addEventListener('click', () => setOpen(menu.hidden));
+  nav.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = document.getElementById(link.hash.slice(1));
+    if (!target) return;
+    event.preventDefault();
+    setOpen(false);
+    if (document.getElementById('musicBody').classList.contains('open')) toggleMusicPlayer();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    focusLoveSection(target);
+  });
+  document.addEventListener('click', event => {
+    if (!nav.contains(event.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !menu.hidden) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  window.addEventListener('popstate', () => {
+    if (document.getElementById('content').style.display !== 'block') return;
+    const link = Array.from(nav.querySelectorAll('a')).find(a => a.hash === location.hash);
+    if (link) focusLoveSection(document.getElementById(link.hash.slice(1)));
+  });
+})();

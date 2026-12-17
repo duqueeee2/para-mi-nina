@@ -48,3 +48,17 @@ test('Reproductor conserva controles, evita precarga y declara estado accesible'
   assert.match(html,/<div[^>]*id="musicBody"[^>]*\binert\b/);
   assert.match(html,/<audio[^>]*id="audioPlayer"[^>]*preload="none"/);
 });
+
+
+test('La navegación incluye destinos únicos dentro de la sorpresa', () => {
+  const html=read('index.html');
+  const nav=html.match(/<nav class="love-nav"[\s\S]*?<\/nav>/)[0];
+  const targets=[...nav.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(targets).size,11);
+  for (const id of targets) {
+    assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
+    assert.match(html,new RegExp('<section[^>]+id="'+id+'"[^>]+tabindex="-1"'));
+  }
+  assert.match(nav,/aria-expanded="false" aria-controls="loveNavMenu"/);
+  assert.match(nav,/id="loveNavMenu" hidden/);
+});

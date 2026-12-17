@@ -1,6 +1,6 @@
 # Plan de mejoras — Para mi niña
 
-Base: main, commit 6fcde958b49f3deba54057758ccfdceda1d30cb8. Plan inicial en [ChatGPT](https://chatgpt.com/space/page_1779de794e188191a62ecbde5cd658cc). Actualización: 16 de diciembre de 2026.
+Base: main, commit 6fcde958b49f3deba54057758ccfdceda1d30cb8. Plan inicial en [ChatGPT](https://chatgpt.com/space/page_1779de794e188191a62ecbde5cd658cc). Actualización: 17 de diciembre de 2026.
 
 ## Hallazgos de esta fase
 
@@ -21,7 +21,7 @@ Base: main, commit 6fcde958b49f3deba54057758ccfdceda1d30cb8. Plan inicial en [Ch
 | Prioridad | Tarea | Dificultad |
 |---|---|---|
 | P1 | Validar esta rama en 320/375/390/430 px, escritorio y celulares reales | Media |
-| P1 | Mejorar navegación por secciones y espacio para la playlist | Media |
+| P1 | Mejorar navegación por secciones y espacio para la playlist (implementada en borrador, validar) | Media |
 | P1 | Medir Lighthouse, optimizar fotos y aniversario, mantener museo bajo demanda | Media |
 | P1 | Reducir animaciones fuera de pantalla, revisar interacción del museo y juego | Media |
 | P2 | Cartas «Ábreme cuando…» con textos editables en js/data.js | Baja |
@@ -45,7 +45,7 @@ En Linux, si faltan bibliotecas del navegador, usar `npx playwright install --wi
 
 - **Estáticas**: sintaxis JS/MJS e inline, referencias CSS/JS, puntos de entrada románticos, consistencia de zona horaria y controles de audio. Resultado local: 5/5.
 - **Playwright**: cinco tamaños de pantalla, apertura de sorpresa, motivos y línea de tiempo, entradas al juego/museo/aniversario, cápsula de escritura simulada, carpeta, carta, ausencia de desbordamiento y errores JS, teclado y playlist, y contador entre zonas horarias. El servidor local solo devuelve datos ficticios y rechaza escrituras. Las pruebas bloquean medios y CDN: no verifican reproducción ni 3D.
-- Intento local de Playwright bloqueado antes de abrir páginas porque no existe el binario Chromium del entorno. Suite pendiente de validar en navegador completo. No interpretar como regresión de la web.
+- Intento local de Playwright bloqueado antes de abrir páginas porque no existe el binario Chromium del entorno. La fase 1 aprobó ambas suites en GitHub Actions ([ejecución](https://github.com/duqueeee2/para-mi-nina/actions/runs/49964420306)); las nuevas pruebas de navegación deben ejecutarse en CI. No interpretar el bloqueo local como regresión de la web.
 - Se revisó el árbol y se descargaron los archivos de texto mediante GitHub, sin clonar los binarios ni la página de 4 meses completa (tamaño). No se ejecutaron mediciones Lighthouse ni se probó Netlify real.
 
 ## Aprobación antes de publicar
@@ -58,3 +58,13 @@ En Linux, si faltan bibliotecas del navegador, usar `npx playwright install --wi
 - [ ] Aprobación explícita del dueño antes de fusionar a main.
 
 Esta fase no elimina contenido ni agrega todavía cartas o funciones nuevas. Las mejoras visuales restantes requieren pruebas.
+
+
+## Fase 2 — Navegación (17/12/2026)
+
+- Menú superior fijo al desplazarse, visible únicamente después de abrir la sorpresa, con accesos directos a 11 secciones de la página. No cambia la portada ni revela su contenido de forma automática.
+- Accesos a recuerdos, contador y días especiales; menú Más para el resto. Se cierra con Escape, al seleccionar un destino o al tocar fuera.
+- Foco accesible y desplazamiento respetando la preferencia de movimiento reducido; la playlist se contrae al navegar, sin cambiar la canción ni pausar el audio.
+- Secciones principales más compactas en móvil; se conservan los componentes y enlaces.
+- Pruebas locales de sintaxis y destinos de navegación; CI ejecuta adicionales a 320/390/1280 px. Revisar aspecto real y probar navegación manual en el Deploy Preview antes de fusionar.
+- Próxima fase: medir carga inicial y optimizar medios con datos de rendimiento reales.
