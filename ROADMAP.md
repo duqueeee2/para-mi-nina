@@ -76,6 +76,19 @@ Esta fase no elimina contenido ni agrega todavía cartas o funciones nuevas. Las
 - Límite global de 2 cuadros en carga simultánea en móvil/equipo lento y 4 en escritorio. Se liberan recursos pendientes de cuadros alejados o al salir; videos usan precarga de metadatos para miniaturas. Se conservan las fotos y videos originales y sus rutas.
 - Decoraciones infinitas se detienen fuera del viewport y cuando la página está en segundo plano. 45 estrellas en móvil en lugar de 90; escritorio conserva las 90. No se pausan las transiciones de apertura de cartas.
 - Se mantienen el museo 3D, los álbumes, las fechas, las cartas, el juego y los datos existentes. Sin cambios a las funciones Netlify.
-- Pruebas estáticas: 7/7 local. Nuevas pruebas Playwright: módulo diferido, error y reintento, pausa y reanudación de decoraciones. CI pendiente para este commit.
+- Pruebas estáticas: 7/7 local. Nuevas pruebas Playwright: módulo diferido, error y reintento, pausa y reanudación de decoraciones. CI completada: 7 estáticas y 12 Playwright ([ejecución](https://github.com/duqueeee2/para-mi-nina/actions/runs/49966857703)).
 - Ahorro esperado: una solicitud inicial menos y se difieren ~75 KB de código del museo sin comprimir; la lógica de carga añade algo de JS/CSS. No se midió transferencia real comprimida, Lighthouse o tiempo de carga ni se ejecutó WebGL con el CDN y medios disponibles. La compresión binaria de fotos/videos y la página pesada de cuatro meses quedan pendientes hasta obtener recursos originales localmente y comparar calidad.
 - Siguiente: validar memoria y carga de museo real, medir en celular; después añadir las primeras cartas «Ábreme cuando…».
+
+
+
+## Fases 4–6 — Rincón romántico e instalación (17/12/2026)
+
+- Seis cartas de ejemplo editables en `js/data.js`, con diálogo accesible; requieren revisión personal antes de publicar.
+- Calendario con próximo mes/aniversario en hora de Colombia; planes con fecha guardados en el navegador.
+- Cuatro vales adicionales, reversibles; no reemplazan los vales originales.
+- Diario local con texto y foto opcional (JPG/PNG/WebP de hasta 8 MB, redimensionada a 960 px y convertida a JPEG); máximo 20 entradas sujeto a cuota del navegador. No se envía al servidor. Borrar datos del navegador elimina los registros.
+- Constelación de recuerdos usa la línea de tiempo existente sin cambiar fechas; manifiesto e iconos nuevos, instalación dependiente del navegador. Sin conexión solo se muestra aviso; no cachea contenido privado ni API.
+- No hay sincronización entre dispositivos: requiere decidir acceso y almacenamiento seguro, no reutilizar almacenes reales ni hacer una API de escritura abierta.
+- Ampliación a 16 destinos; pruebas con datos ficticios y sin escrituras de cápsula/acuerdos reales. CI y preview por validar para este commit.
+- Pendientes: revisar el texto personal, validar visualmente el preview en teléfono real, verificar reproducción y WebGL reales, medición Lighthouse y optimización de medios originales. Fusión a main estrictamente sujeta a autorización.

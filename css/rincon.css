@@ -1,0 +1,48 @@
+.rincon-section > .container{max-width:880px}
+.rincon-section h3{font:600 clamp(1.5rem,4vw,2.1rem) "Cormorant Garamond",serif;margin-bottom:.65rem;color:var(--text)}
+.rincon-envelopes,.rincon-vouchers,.rincon-dates,.rincon-diary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+.rincon-envelope{position:relative;isolation:isolate;overflow:hidden;min-height:142px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px 14px;border:1px solid #e9bbac;border-radius:15px;background:linear-gradient(145deg,#fff5eb,#eed0c2);color:#5a3426;cursor:pointer;font:600 1.2rem/1.2 "Cormorant Garamond",serif}
+.rincon-envelope::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(150deg,transparent 49%,#a8796d33 50%,transparent 51%),linear-gradient(-150deg,transparent 49%,#a8796d33 50%,transparent 51%);opacity:.8}
+.rincon-envelope span{font-size:1.6rem}
+.rincon-envelope:hover{box-shadow:0 8px 30px #ff8cb63a;transform:translateY(-2px)}
+.rincon-envelope:focus-visible,.rincon-section button:focus-visible,.rincon-letter button:focus-visible{outline:2px solid #ff9ac3;outline-offset:3px}
+.rincon-letter{background:#fff6ed;color:#54362d;border:1px solid #cf9c8c;border-radius:18px;padding:35px 25px;max-width:min(92vw,520px);max-height:85dvh;width:100%;overflow:auto;margin:auto;text-align:left;box-shadow:0 20px 70px #0006}
+.rincon-letter::backdrop{background:#09070dcc;backdrop-filter:blur(4px)}
+.rincon-letter h3{color:#713e49;font:700 2.1rem "Cormorant Garamond",serif}
+.rincon-letter p{color:#634039;line-height:1.65;margin:14px 0;white-space:pre-wrap}
+.rincon-letter-icon{font-size:2.4rem;color:#9b5269}
+.rincon-letter .rincon-signature{font-family:"Dancing Script",cursive;font-size:1.5rem;margin-top:22px}
+.rincon-close{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;border-radius:50%;background:#e9c8bf;color:#5a3426;font-size:1.6rem;cursor:pointer}
+.rincon-panel{border:1px solid #ff9ac32b;background:#1b1422;border-radius:20px;padding:22px;margin-top:22px;text-align:left}
+.rincon-note{font-size:.84rem;color:var(--muted);line-height:1.5}
+.rincon-date{padding:20px 10px;border:1px solid #ff9ac33d;border-radius:16px;background:#211522;display:flex;flex-direction:column;gap:8px;color:var(--muted)}
+.rincon-date strong{font:700 clamp(1.1rem,4vw,1.9rem) "Cormorant Garamond",serif;color:var(--pink2)}
+.rincon-date span,.rincon-date small{font-size:.8rem}
+.rincon-form{display:grid;gap:12px;margin-top:17px}
+.rincon-form label{display:grid;gap:6px;color:var(--text);font-size:.9rem;min-width:0}
+.rincon-form input,.rincon-form textarea{width:100%;min-width:0;min-height:44px;background:#100d17;border:1px solid #d78da447;border-radius:10px;padding:12px;color:var(--text);font:inherit;color-scheme:dark}
+.rincon-form textarea{resize:vertical}
+.rincon-form .btn{justify-self:start}
+.rincon-list{list-style:none;display:grid;gap:10px;padding:0;margin-top:12px}
+.rincon-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;overflow-wrap:anywhere;border-bottom:1px solid #ffffff15;padding:10px 0}
+.rincon-list small,.rincon-diary small{display:block;color:var(--muted)}
+.rincon-status{min-height:1.4em;margin-top:10px;color:var(--pink2);font-size:.85rem}
+.rincon-action{border:1px solid #ff9ac34d;border-radius:10px;background:#341e30;color:var(--text);min-height:44px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.rincon-coupon{background:#f6ddd3;color:#684437;text-align:left;border-radius:14px;border:2px dashed #c1888f;padding:17px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.rincon-coupon strong{font:700 1.5rem/1.15 "Cormorant Garamond",serif}
+.rincon-coupon p{color:#684437;font-size:.85rem;line-height:1.5;flex:1}
+.rincon-coupon.redeemed{background:#d9d1cb;border-color:#a79a91}
+.rincon-coupon .rincon-action{background:#713e49;border:0;color:white}
+.rincon-diary article{background:#1b1422;border:1px solid #ff9ac32b;border-radius:16px;padding:16px;text-align:left;min-width:0;overflow-wrap:anywhere}
+.rincon-diary h3{font-size:1.5rem;margin-top:10px}
+.rincon-diary p{white-space:pre-wrap;margin:12px 0}
+.rincon-diary img{width:100%;height:auto;border-radius:10px;display:block;max-height:300px;object-fit:contain;background:#100d17}
+.rincon-sky{margin-top:24px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:28px 12px;background:radial-gradient(ellipse at 20% 40%,#39254d66,transparent 60%),radial-gradient(ellipse at 85% 60%,#4c284844,transparent 50%),#0d0b18;border:1px solid #b798db44;border-radius:22px}
+.rincon-star{height:66px;min-width:44px;display:grid;place-items:center;background:none;border:1px solid transparent;border-radius:14px;color:#fff3cc;font-size:1.8rem;text-shadow:0 0 15px #ffda8f;cursor:pointer}
+.rincon-star:nth-child(3n){transform:translateY(8px)}
+.rincon-star[aria-pressed="true"]{background:#f0bf5e18;border-color:#f0bf5e80;color:#ffd58b}
+.rincon-starlight{min-height:130px;border-color:#b798db44}
+.rincon-install{margin-top:24px}
+.rincon-install button{margin-bottom:10px}
+@media(max-width:600px){.rincon-panel{padding:16px}.rincon-diary{grid-template-columns:1fr}.rincon-envelopes,.rincon-vouchers,.rincon-dates{gap:10px}.rincon-coupon{padding:12px}.rincon-action{white-space:normal}.rincon-envelope{min-height:126px;padding:14px 8px}}
+@media(prefers-reduced-motion:reduce){.rincon-envelope:hover{transform:none}}

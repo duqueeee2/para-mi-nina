@@ -8,7 +8,7 @@ const root = resolve(__dirname,'..');
 const read = p => readFileSync(join(root,p),'utf8');
 
 test('Sintaxis de scripts y funciones de Netlify', () => {
-  const files = ['data.js','limites.mjs', ...readdirSync(join(root,'js')).map(x=>'js/'+x), ...readdirSync(join(root,'netlify/functions')).map(x=>'netlify/functions/'+x)];
+  const files = ['data.js','limites.mjs','love-sw.js', ...readdirSync(join(root,'js')).map(x=>'js/'+x), ...readdirSync(join(root,'netlify/functions')).map(x=>'netlify/functions/'+x)];
   for (const file of files.filter(f=>/\.[cm]?js$/.test(f))) {
     const check = spawnSync(process.execPath,['--check',join(root,file)], {encoding:'utf8'});
     assert.equal(check.status,0,file+' '+check.stderr);
@@ -54,7 +54,7 @@ test('La navegación incluye destinos únicos dentro de la sorpresa', () => {
   const html=read('index.html');
   const nav=html.match(/<nav class="love-nav"[\s\S]*?<\/nav>/)[0];
   const targets=[...nav.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);
-  assert.equal(new Set(targets).size,11);
+  assert.equal(new Set(targets).size,16);
   for (const id of targets) {
     assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
     assert.match(html,new RegExp('<section[^>]+id="'+id+'"[^>]+tabindex="-1"'));
@@ -72,4 +72,19 @@ test('El módulo del museo no bloquea la carga inicial y las fotos conservan sus
   assert.match(museo,/img\.src = p\.item\.src/);
   assert.match(museo,/v\.src = p\.item\.src/);
   assert.match(museo,/maxPending = isTouch \|\| LOW \? 2 : 4/);
+});
+
+
+test('Cartas, vales y manifiesto instalable con recursos locales',()=>{
+  const data=vm.runInNewContext(read('js/data.js')+'\n({ letters:openWhenLetters,vouchers:romanticVouchers })');
+  assert.equal(data.letters.length,6);
+  assert.equal(new Set(data.vouchers.map(v=>v.id)).size,4);
+  const manifest=JSON.parse(read('manifest.webmanifest'));
+  assert.equal(manifest.display,'standalone');
+  for(const icon of manifest.icons) {
+    const png=readFileSync(join(root,icon.src));
+    assert.equal(png.readUInt32BE(16),Number(icon.sizes.split('x')[0]));
+    assert.equal(png.readUInt32BE(20),Number(icon.sizes.split('x')[1]));
+  }
+  assert.doesNotMatch(read('love-sw.js'),/caches\.|cache\.put/);
 });

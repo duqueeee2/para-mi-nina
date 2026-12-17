@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
 let server, browser, base;
-const types = { '.html': 'text/html; charset=utf-8', '.css':'text/css', '.js':'text/javascript', '.mjs':'text/javascript' };
+const types = { '.html': 'text/html; charset=utf-8', '.css':'text/css', '.js':'text/javascript', '.mjs':'text/javascript', '.png':'image/png', '.webmanifest':'application/manifest+json' };
 before(async () => {
   server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
@@ -34,7 +34,7 @@ after(async () => {
   if (server) await new Promise(resolve => server.close(resolve));
 });
 async function open(width, timezoneId='America/Bogota', reducedMotion='reduce') {
-  const context = await browser.newContext({ viewport:{width,height:800}, timezoneId, reducedMotion, isMobile:width<500, hasTouch:width<500 });
+  const context = await browser.newContext({ viewport:{width,height:800}, timezoneId, reducedMotion, isMobile:width<500, hasTouch:width<500, serviceWorkers:'block' });
   // Isolate the homepage tests from third-party fonts, scripts and media.
   await context.route('**/*', route => {
     const url = new URL(route.request().url());
@@ -167,4 +167,93 @@ test('Efectos decorativos: se pausan lejos de la pantalla y vuelven al entrar', 
     assert.equal(await page.locator('#juegoCorazones .ge-bear').evaluate(e=>getComputedStyle(e).animationPlayState),'running');
     assert.deepEqual(errors,[]);
   } finally { await context.close(); }
+});
+
+
+async function go(page,name){
+  await page.locator('#loveNavToggle').click();
+  await page.locator('#loveNavMenu').getByRole('link',{name}).click();
+}
+test('Cartas y constelación: abrir, cerrar y consultar recuerdos',async()=>{
+  const {context,page,errors}=await open(320);
+  try {
+    await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();
+    await go(page,'Ábreme cuando…');
+    assert.equal(await page.locator('#cuandoGrid button').count(),6);
+    await page.locator('#cuandoGrid button').first().click();
+    await page.locator('#cuandoDialog').waitFor({state:'visible'});
+    assert.match(await page.locator('#cuandoTitle').textContent(),/me extrañes/);
+    await page.getByRole('button',{name:'Cerrar carta'}).click();
+    await page.locator('#cuandoDialog').waitFor({state:'hidden'});
+    await go(page,'Constelación');
+    assert.ok(await page.locator('#memorySky button').count()>0);
+    await page.locator('#memorySky button').first().click();
+    assert.match(await page.locator('#starDetail').textContent(),/Empezamos a hablar/);
+    assert.equal(await page.locator('#memorySky button').first().getAttribute('aria-pressed'),'true');
+    assert.deepEqual(errors,[]);
+  } finally {await context.close();}
+});
+test('Calendario y vales: guardar, recargar, revertir',async()=>{
+  const {context,page,errors}=await open(390);
+  try {
+    await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();
+    await go(page,'Calendario');
+    assert.match(await page.locator('#nextMonthCount').textContent(),/Falta|Es hoy/);
+    await page.locator('#planTitle').fill('Plan ficticio de prueba');
+    await page.locator('#planDate').fill('2027-02-10');
+    await page.getByRole('button',{name:'Guardar plan'}).click();
+    await page.getByText('Plan guardado en este dispositivo.').waitFor();
+    await go(page,'Vales de amor');
+    await page.locator('[data-voucher="abrazo"]').click();
+    assert.equal(await page.locator('.rincon-coupon.redeemed').count(),1);
+    await page.goto(base+'/');
+    await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();
+    await go(page,'Calendario');
+    assert.match(await page.locator('#planList').textContent(),/Plan ficticio de prueba/);
+    await page.getByRole('button',{name:'Quitar plan Plan ficticio de prueba'}).click();
+    assert.match(await page.locator('#planList').textContent(),/Todavía no hay planes/);
+    await go(page,'Vales de amor');
+    assert.equal(await page.locator('.rincon-coupon.redeemed').count(),1);
+    await page.locator('[data-voucher="abrazo"]').click();
+    assert.equal(await page.locator('.rincon-coupon.redeemed').count(),0);
+    assert.deepEqual(errors,[]);
+  } finally {await context.close();}
+});
+test('Diario local: comprimir foto ficticia, guardar y borrar',async()=>{
+  const {context,page,errors}=await open(390);
+  try {
+    await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();
+    await go(page,'Diario');
+    await page.locator('#diaryTitle').fill('Recuerdo ficticio');
+    await page.locator('#diaryText').fill('Solo una prueba automatizada.');
+    await page.locator('#diaryPhoto').setInputFiles(path.join(root,'icons/heart-512.png'));
+    await page.locator('#diarySave').click();
+    await page.getByText('Recuerdo guardado en este dispositivo.').waitFor();
+    assert.match(await page.locator('#diaryList img').getAttribute('src'),/^data:image\/jpeg;base64,/);
+    await page.goto(base+'/');
+    await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();
+    await go(page,'Diario');
+    assert.match(await page.locator('#diaryList').textContent(),/Recuerdo ficticio/);
+    page.once('dialog',d=>d.accept());
+    await page.getByRole('button',{name:'Borrar recuerdo'}).click();
+    assert.equal(await page.locator('#diaryList article').count(),0);
+    assert.deepEqual(errors,[]);
+  } finally {await context.close();}
+});
+test('PWA: manifiesto, worker y aviso sin conexión sin almacenar contenido',async()=>{
+  const context=await browser.newContext({serviceWorkers:'allow'});
+  try {
+    const page=await context.newPage();
+    // Avoid external media while allowing the same-origin service worker.
+    await page.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
+    await page.goto(base+'/',{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    const manifest=await page.evaluate(async()=>await (await fetch('manifest.webmanifest')).json());
+    assert.equal(manifest.name,'Para mi niña');
+    await context.setOffline(true);
+    await page.goto(base+'/?offline=1');
+    await page.getByRole('heading',{name:'♡ Sin conexión'}).waitFor();
+    assert.deepEqual(await page.evaluate(()=>caches.keys()),[]);
+    await context.setOffline(false);
+  } finally {await context.close();}
 });

@@ -4,7 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Para mi niña ❤️</title>
+<meta name="theme-color" content="#15101b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/heart-192.png">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/rincon.css">
 <link rel="stylesheet" href="css/museo.css">
 <link rel="stylesheet" href="css/capsula.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -432,6 +436,11 @@
     <a href="#cuatroMeses"><span aria-hidden="true">💌</span> Cuatro meses</a>
     <a href="#capsula"><span aria-hidden="true">⏳</span> Cápsula del tiempo</a>
     <a href="#cartaFinal"><span aria-hidden="true">💗</span> Nuestra carta</a>
+    <a href="#cartasCuando"><span aria-hidden="true">💌</span> Ábreme cuando…</a>
+    <a href="#calendarioPareja"><span aria-hidden="true">🗓️</span> Calendario</a>
+    <a href="#valesPareja"><span aria-hidden="true">🎟️</span> Vales de amor</a>
+    <a href="#diarioPareja"><span aria-hidden="true">📔</span> Diario</a>
+    <a href="#constelacion"><span aria-hidden="true">✨</span> Constelación</a>
     <a href="#limites"><span aria-hidden="true">🌷</span> Acuerdos</a>
   </div>
 </nav>
@@ -931,6 +940,80 @@
 }
 </style>
 
+<section class="rincon-section" id="cartasCuando" tabindex="-1">
+  <div class="container reveal" data-anim="up">
+    <div class="eyebrow">Un abrazo en palabras</div>
+    <h2>Ábreme cuando…</h2>
+    <p>Elige el sobre que necesitas hoy, mi niña.</p>
+    <div class="rincon-envelopes" id="cuandoGrid"></div>
+    <dialog id="cuandoDialog" class="rincon-letter" aria-labelledby="cuandoTitle">
+      <form method="dialog"><button type="submit" class="rincon-close" aria-label="Cerrar carta">×</button></form>
+      <span class="rincon-letter-icon" aria-hidden="true">♡</span>
+      <h3 id="cuandoTitle"></h3>
+      <div id="cuandoBody"></div>
+      <p class="rincon-signature">Con amor, tu osito 🤎</p>
+    </dialog>
+  </div>
+</section>
+<section class="rincon-section" id="calendarioPareja" tabindex="-1">
+  <div class="container reveal" data-anim="up">
+    <div class="eyebrow">Nuestros días</div><h2>Calendario de nosotros</h2>
+    <div class="rincon-dates">
+      <article class="rincon-date"><span>Próximo mes juntos</span><strong id="nextMonthDate"></strong><small id="nextMonthCount"></small></article>
+      <article class="rincon-date"><span>Próximo aniversario</span><strong id="nextYearDate"></strong><small id="nextYearCount"></small></article>
+    </div>
+    <div class="rincon-panel">
+      <h3>Planeemos una cita</h3>
+      <p class="rincon-note">Tus planes se guardan únicamente en este navegador.</p>
+      <form class="rincon-form" id="planForm">
+        <label>Plan<input id="planTitle" required maxlength="80" placeholder="Una tarde de películas"></label>
+        <label>Fecha<input id="planDate" type="date" required></label>
+        <button class="btn" type="submit">Guardar plan</button>
+      </form>
+      <p class="rincon-status" role="status" id="planStatus"></p>
+      <ul class="rincon-list" id="planList"></ul>
+    </div>
+  </div>
+</section>
+<section class="rincon-section" id="valesPareja" tabindex="-1">
+  <div class="container reveal" data-anim="up">
+    <div class="eyebrow">Para consentirte</div><h2>Vales de amor</h2>
+    <p class="rincon-note">Marca los vales que quieras usar. El estado se guarda solo en este dispositivo.</p>
+    <div class="rincon-vouchers" id="voucherGrid"></div>
+    <p class="rincon-status" id="voucherStatus" role="status"></p>
+  </div>
+</section>
+<section class="rincon-section" id="diarioPareja" tabindex="-1">
+  <div class="container reveal" data-anim="up">
+    <div class="eyebrow">Cada día cuenta</div><h2>Diario de recuerdos</h2>
+    <div class="rincon-panel">
+      <p class="rincon-note">Escribe un recuerdo y añade una foto si quieres. No se sube nada a internet desde este diario; queda en este navegador y se puede borrar.</p>
+      <form class="rincon-form" id="diaryForm">
+        <label>Fecha<input id="diaryDate" type="date" required></label>
+        <label>Título<input id="diaryTitle" maxlength="80" required placeholder="Un día bonito"></label>
+        <label>Recuerdo<textarea id="diaryText" maxlength="1500" rows="4" required placeholder="¿Qué quisieras recordar de hoy?"></textarea></label>
+        <label>Foto opcional<input id="diaryPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <button type="submit" class="btn" id="diarySave">Guardar recuerdo</button>
+      </form>
+      <p class="rincon-status" role="status" id="diaryStatus"></p>
+    </div>
+    <div class="rincon-diary" id="diaryList"></div>
+  </div>
+</section>
+<section class="rincon-section" id="constelacion" tabindex="-1">
+  <div class="container reveal" data-anim="up">
+    <div class="eyebrow">Nuestro universo</div><h2>Constelación de recuerdos</h2>
+    <p>Cada estrella guarda un momento de nuestra historia. Toca una para recordarlo.</p>
+    <div class="rincon-sky" id="memorySky" aria-label="Estrellas de nuestra historia"></div>
+    <article class="rincon-panel rincon-starlight" id="starDetail" aria-live="polite">
+      <h3>Elige una estrella</h3><p>Un recuerdo está esperando por ti.</p>
+    </article>
+    <div class="rincon-install">
+      <button type="button" class="btn" id="installLove" hidden>Instalar nuestra página ♡</button>
+      <p id="installHelp" class="rincon-note">Puedes añadir esta página a la pantalla de inicio desde el menú de tu navegador.</p>
+    </div>
+  </div>
+</section>
 <section class="lm-section" id="limites" tabindex="-1">
   <div class="container reveal" data-anim="up">
     <div class="eyebrow">Nuestros acuerdos</div>
@@ -1095,6 +1178,7 @@
 
 <script src="js/data.js"></script>
 <script src="js/main.js"></script>
+<script src="js/rincon.js"></script>
 <script src="js/capsula.js"></script>
 <script>
 // =====================================================
@@ -1176,6 +1260,7 @@
 </script>
 </body>
 </html>
+
 
 
 
