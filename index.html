@@ -878,7 +878,7 @@
 <!-- =====================================================
      🤍 ACTUALIZACIÓN DE LÍMITES
      Esposo (izquierda) | Esposa (derecha). Los dos pueden escribir.
-     Se guarda en el servidor (netlify/functions/limites.mjs).
+     Modo local o compartido mediante /api/rincon.
      ===================================================== -->
 <style>
 .lm-section{min-height:auto;padding:90px 16px 110px}
@@ -960,7 +960,7 @@
     <div class="eyebrow">Nuestros días</div><h2>Calendario de nosotros</h2>
     <div class="rincon-panel rincon-sync" id="syncPanel">
       <h3>Nuestro rincón compartido</h3>
-      <p id="syncHelp" class="rincon-note">Entra con su clave privada para compartir planes, vales y diario. Sin conectar, tus cambios se quedan en este navegador.</p>
+      <p id="syncHelp" class="rincon-note">Entra con su clave privada para compartir planes, vales, diario y límites. Sin conectar, tus cambios se quedan en este navegador.</p>
       <form id="syncForm" class="rincon-form">
         <label>Clave de pareja<input id="syncCode" type="password" autocomplete="off" maxlength="43" minlength="43" required spellcheck="false" autocapitalize="none"></label>
         <button class="btn" id="syncConnect" type="submit">Conectar los dos 💗</button>
@@ -1058,114 +1058,15 @@
       </div>
     </div>
 
+    <p class="lm-sub" id="lmMode"></p>
+    <a href="#calendarioPareja" id="lmConnect">Conectar el rincón compartido</a>
+    <button type="button" class="rincon-action" id="lmImport" hidden>Compartir límites de este dispositivo</button>
+    <button type="button" class="rincon-action" id="lmRefresh" hidden>Actualizar límites</button>
     <p class="lm-status" id="lmStatus" aria-live="polite"></p>
   </div>
 </section>
 
-<script>
-(function(){
-  'use strict';
-  const API = '/api/limites', LS = 'limitesLocal';
-  const root = document.getElementById('limites');
-  if (!root) return;
-  const status = document.getElementById('lmStatus');
-  let data = { esposo: [], esposa: [] };
-  let offline = false, editing = null;
 
-  const fmt = ms => new Date(ms).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
-  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
-  const norm = d => ({ esposo: Array.isArray(d && d.esposo) ? d.esposo : [], esposa: Array.isArray(d && d.esposa) ? d.esposa : [] });
-  const clean = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 400);
-
-  function say(msg, warn){ status.textContent = msg || ''; status.classList.toggle('warn', !!warn); }
-  function saveLocal(){ try { localStorage.setItem(LS, JSON.stringify(data)); } catch(e){} }
-  function loadLocal(){ try { return norm(JSON.parse(localStorage.getItem(LS))); } catch(e){ return norm(null); } }
-
-  // ---- Servidor, con respaldo en este dispositivo si no hay conexión ----
-  async function call(method, opts){
-    opts = opts || {};
-    const url = API + (opts.query || '');
-    const r = await fetch(url, {
-      method, cache: 'no-store',
-      headers: opts.body ? { 'content-type': 'application/json' } : undefined,
-      body: opts.body ? JSON.stringify(opts.body) : undefined
-    });
-    if (!r.ok) throw new Error('http ' + r.status);
-    return norm(await r.json());
-  }
-  async function load(){
-    try { data = await call('GET'); offline = false; say(''); saveLocal(); }
-    catch(e){ data = loadLocal(); offline = true; say('Sin conexión con el servidor: por ahora se guarda solo en este dispositivo.', true); }
-    render();
-  }
-  async function act(method, opts, localFn){
-    if (!offline) {
-      try { data = await call(method, opts); saveLocal(); say('Guardado 🤎'); render(); return true; }
-      catch(e){ offline = true; say('No se pudo guardar en el servidor: queda solo en este dispositivo.', true); }
-    }
-    localFn(); saveLocal(); render(); return true;
-  }
-
-  // ---- Pantalla ----
-  function render(){
-    root.querySelectorAll('.lm-col').forEach(col => {
-      const side = col.dataset.side, ul = col.querySelector('.lm-list');
-      ul.textContent = '';
-      const items = data[side];
-      if (!items.length) {
-        const li = document.createElement('li'); li.className = 'lm-empty'; li.textContent = 'Aún no hay límites escritos.';
-        ul.appendChild(li); return;
-      }
-      items.forEach(it => ul.appendChild(editing && editing.id === it.id && editing.side === side ? editRow(side, it) : row(side, it)));
-    });
-  }
-  function row(side, it){
-    const li = document.createElement('li'); li.className = 'lm-item';
-    const p = document.createElement('p'); p.textContent = it.text;
-    const meta = document.createElement('div'); meta.className = 'lm-meta';
-    const date = document.createElement('span'); date.className = 'lm-date';
-    date.textContent = it.edited ? 'Actualizado ' + fmt(it.edited) : fmt(it.ts);
-    const acts = document.createElement('div'); acts.className = 'lm-acts';
-    const ed = document.createElement('button'); ed.type = 'button'; ed.textContent = 'Editar';
-    ed.onclick = () => { editing = { side, id: it.id }; render(); };
-    const del = document.createElement('button'); del.type = 'button'; del.className = 'lm-del'; del.textContent = 'Borrar';
-    del.onclick = () => {
-      if (!del.classList.contains('sure')) { del.classList.add('sure'); del.textContent = '¿Seguro?'; setTimeout(() => { del.classList.remove('sure'); del.textContent = 'Borrar'; }, 3000); return; }
-      act('DELETE', { query: '?side=' + side + '&id=' + encodeURIComponent(it.id) }, () => { data[side] = data[side].filter(x => x.id !== it.id); });
-    };
-    acts.append(ed, del); meta.append(date, acts); li.append(p, meta); return li;
-  }
-  function editRow(side, it){
-    const li = document.createElement('li'); li.className = 'lm-item';
-    const ta = document.createElement('textarea'); ta.maxLength = 400; ta.value = it.text;
-    const btns = document.createElement('div'); btns.className = 'lm-edit-btns';
-    const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'Cancelar';
-    cancel.onclick = () => { editing = null; render(); };
-    const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = 'Guardar';
-    ok.onclick = () => {
-      const text = clean(ta.value); if (!text) return;
-      editing = null;
-      act('PATCH', { body: { side, id: it.id, text } }, () => { const x = data[side].find(y => y.id === it.id); if (x) { x.text = text; x.edited = Date.now(); } });
-    };
-    btns.append(cancel, ok); li.append(ta, btns); setTimeout(() => ta.focus(), 0); return li;
-  }
-
-  // ---- Agregar ----
-  root.querySelectorAll('.lm-col').forEach(col => {
-    const side = col.dataset.side, ta = col.querySelector('textarea'), btn = col.querySelector('.lm-add');
-    async function add(){
-      const text = clean(ta.value); if (!text) { ta.focus(); return; }
-      btn.disabled = true;
-      await act('POST', { body: { side, text } }, () => { data[side].push({ id: uid(), text, ts: Date.now() }); });
-      ta.value = ''; btn.disabled = false;
-    }
-    btn.addEventListener('click', add);
-    ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); add(); } });
-  });
-
-  load();
-})();
-</script>
 
 </main>
 

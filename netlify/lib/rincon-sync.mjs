@@ -2,7 +2,9 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 
 const VOUCHERS = new Set(['abrazo','pelis','cita','antojo']);
 const MAX_BODY=240000, MAX_PHOTO=120000;
-const empty=()=>({revision:0,plans:[],diary:[],redeemed:[]});
+const sides=['esposo','esposa'];
+const emptyLimits=()=>({esposo:[],esposa:[]});
+const empty=()=>({revision:0,plans:[],diary:[],redeemed:[],limits:emptyLimits()});
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{
   'content-type':'application/json; charset=utf-8','cache-control':'private, no-store',
   'x-content-type-options':'nosniff',...headers
@@ -25,8 +27,27 @@ const dateOk=s=>typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s) &&
 const photoOk=s=>s==='' || (typeof s==='string' && s.length<=MAX_PHOTO &&
   /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(s));
 
+const timestampOk=t=>Number.isSafeInteger(t)&&t>=0&&t<=8640000000000000;
+function limitEntry(e){
+  if(!e||!idOk(e.id)||!textOk(e.text,400)||!timestampOk(e.ts)||(e.edited!==undefined&&!timestampOk(e.edited)))return null;
+  return {id:e.id,text:e.text.trim(),ts:e.ts,...(e.edited===undefined?{}:{edited:e.edited})};
+}
 function validate(op) {
   if(!op || typeof op!=='object')return null;
+  if(op.type==='limit.add'){
+    const entry=limitEntry(op.entry);
+    return sides.includes(op.side)&&entry?{type:op.type,side:op.side,entry}:null;
+  }
+  if(op.type==='limit.edit'||op.type==='limit.remove'){
+    if(!sides.includes(op.side)||!idOk(op.id))return null;
+    if(op.type==='limit.remove')return {type:op.type,side:op.side,id:op.id};
+    return textOk(op.text,400)?{type:op.type,side:op.side,id:op.id,text:op.text.trim()}:null;
+  }
+  if(op.type==='limit.import'){
+    const entries=op.entries;
+    if(!entries||!sides.every(side=>Array.isArray(entries[side])&&entries[side].length<=60&&entries[side].every(limitEntry)))return null;
+    return {type:op.type,entries:Object.fromEntries(sides.map(side=>[side,entries[side].map(limitEntry)]))};
+  }
   if(op.type==='plan.add' || op.type==='diary.add'){
     const e=op.entry;
     if(!e || !idOk(e.id)||!dateOk(e.date)||!textOk(e.title,80))return null;
@@ -42,6 +63,33 @@ function validate(op) {
   return null;
 }
 function apply(state,op){
+  if(op.type.startsWith('limit.')){
+    const limits=state.limits??emptyLimits();
+    if(op.type==='limit.import'){
+      const next=Object.fromEntries(sides.map(side=>{
+        const list=[...limits[side]];
+        for(const entry of op.entries[side])if(!list.some(x=>x.id===entry.id))list.push(entry);
+        return [side,list];
+      }));
+      if(sides.some(side=>next[side].length>60))return null;
+      return sides.every(side=>next[side].length===limits[side].length)?state:{...state,limits:next};
+    }
+    const list=limits[op.side],old=list.find(x=>x.id===(op.entry?.id??op.id));
+    let next;
+    if(op.type==='limit.add'){
+      if(old)return state;
+      if(list.length>=60)return null;
+      next=[...list,op.entry];
+    }else if(op.type==='limit.edit'){
+      if(!old)return false;
+      if(old.text===op.text)return state;
+      next=list.map(x=>x.id===op.id?{...x,text:op.text,edited:Date.now()}:x);
+    }else{
+      if(!old)return state;
+      next=list.filter(x=>x.id!==op.id);
+    }
+    return {...state,limits:{...limits,[op.side]:next}};
+  }
   if(op.type==='voucher.set'){
     const used=state.redeemed.includes(op.id);
     if(used===op.used)return state;
@@ -65,7 +113,7 @@ async function body(req){
     return JSON.parse(Buffer.concat(chunks).toString('utf8'));
   }catch{return null;}
 }
-const tag=s=>'"rincon-'+s.revision+'"';
+const tag=s=>'"rincon-v2-'+s.revision+'"';
 export function createHandler({getStore,resolveAccess=accessFor,env=process.env}){
   return async req=>{
     try{
@@ -82,13 +130,14 @@ export function createHandler({getStore,resolveAccess=accessFor,env=process.env}
       const store=getStore({name:access.storeName,consistency:'strong'});
       for(let attempt=0;attempt<5;attempt++){
         const current=await store.getWithMetadata('shared-v1',{type:'json'});
-        const state=current?.data??empty();
+        const state=current?.data?{...current.data,limits:current.data.limits??emptyLimits()}:empty();
         if(req.method==='GET'){
           if(req.headers.get('if-none-match')===tag(state))
             return new Response(null,{status:304,headers:{'cache-control':'private, no-store',etag:tag(state)}});
           return json(state,200,{etag:tag(state)});
         }
         const next=apply(state,op);
+        if(next===false)return json({error:'missing'},409);
         if(!next)return json({error:'limit'},409);
         if(next===state)return json(state,200,{etag:tag(state)});
         next.revision=state.revision+1;

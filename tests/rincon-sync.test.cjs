@@ -64,3 +64,32 @@ test('Valida datos y límites sin grabar entradas no permitidas',async()=>{
   for(let i=0;i<20;i++)assert.equal((await req({type:'diary.add',entry:{...entry('test-diary-123456789-'+i),text:'Ficticio',photo:''}})).status,200);
   assert.equal((await req({type:'diary.add',entry:{...entry('test-diary-123456789-20'),text:'Ficticio',photo:''}})).status,409);
 });
+
+test('Límites: compatibilidad, importación local, edición, concurrencia y borrado',async()=>{
+  const {req,f}=await setup();
+  // Existing shared record from before agreements were added.
+  const store=f.getStore({name:'rincon-preview-pr2-v1'});
+  await store.setJSON('shared-v1',{revision:3,plans:[entry('test-plan-1234567890')],diary:[],redeemed:[]},{onlyIfNew:true});
+  let s=await (await req()).json();
+  assert.deepEqual(s.limits,{esposo:[],esposa:[]});
+  const a={id:'limit-esposo-1234567890',text:'Límite ficticio A',ts:12345};
+  const b={id:'limit-esposa-1234567890',text:'Límite ficticio B',ts:12346};
+  const added=await Promise.all([req({type:'limit.add',side:'esposo',entry:a}),req({type:'limit.add',side:'esposa',entry:b})]);
+  assert.deepEqual(added.map(r=>r.status),[200,200]);
+  assert.equal((await req({type:'limit.edit',side:'esposo',id:a.id,text:'A editado'})).status,200);
+  const c={id:'limit-local-1234567890',text:'Límite de prueba local',ts:12347};
+  const op={type:'limit.import',entries:{esposo:[a,c],esposa:[]}};
+  assert.equal((await req(op)).status,200);
+  assert.equal((await req(op)).status,200);
+  s=await (await req()).json();
+  assert.deepEqual(s.limits.esposo.map(x=>x.text),['A editado',c.text]);
+  assert.deepEqual(s.limits.esposa,[b]);
+  assert.equal(s.plans.length,1);
+  assert.equal((await req({type:'limit.remove',side:'esposa',id:b.id})).status,200);
+  assert.equal((await req({type:'limit.edit',side:'esposa',id:b.id,text:'No existe'})).status,409);
+  assert.deepEqual((await (await req()).json()).limits.esposa,[]);
+  assert.deepEqual((await (await req(null,key2,prod)).json()).limits,{esposo:[],esposa:[]});
+  assert.equal((await req({type:'limit.add',side:'esposo',entry:{...a,text:'x'.repeat(401)}})).status,400);
+  assert.equal((await req({type:'limit.add',side:'otro',entry:a})).status,400);
+  assert.equal((await req({type:'limit.add',side:'esposo',entry:a},'')).status,401);
+});

@@ -317,3 +317,45 @@ test('Rincón privado: dos celulares, datos locales separados y foto, cerrar ses
     assert.deepEqual(a.errors,[]);assert.deepEqual(b.errors,[]);
   }finally{await a.context.close();await b.context.close();}
 });
+
+test('Límites: compartir locales con permiso y sincronizar alta, edición y borrado en dos celulares',async()=>{
+  const a=await open(390),b=await open(375);
+  const col=(page,side)=>page.locator('#limites .lm-col[data-side="'+side+'"]');
+  try{
+    for(const {page} of [a,b]){await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();await go(page,'Acuerdos');}
+    await col(a.page,'esposo').locator('.lm-write textarea').fill('Acuerdo local ficticio');
+    await col(a.page,'esposo').getByRole('button',{name:'Agregar'}).click();
+    await a.page.getByText('Límite guardado solo en este dispositivo.').waitFor();
+    for(const {page} of [a,b]){
+      await go(page,'Calendario');await page.locator('#syncCode').fill(secret);
+      await page.locator('#syncConnect').click();await page.getByText('Rincón compartido conectado.').waitFor();
+      await go(page,'Acuerdos');
+    }
+    assert.doesNotMatch(await col(b.page,'esposo').textContent(),/Acuerdo local ficticio/);
+    a.page.once('dialog',d=>d.accept());await a.page.locator('#lmImport').click();
+    await a.page.getByText('Límites locales compartidos para ambos.').waitFor();
+    await b.page.locator('#lmRefresh').click();
+    await b.page.getByText('Acuerdo local ficticio').waitFor();
+    await col(b.page,'esposa').locator('.lm-write textarea').fill('Acuerdo ficticio B');
+    await col(b.page,'esposa').getByRole('button',{name:'Agregar'}).click();
+    await b.page.getByText('Límite guardado para ambos.').waitFor();
+    await a.page.locator('#lmRefresh').click();await a.page.getByText('Acuerdo ficticio B').waitFor();
+    const row=col(a.page,'esposa').locator('.lm-item').filter({hasText:'Acuerdo ficticio B'});
+    await row.getByRole('button',{name:'Editar'}).click();
+    await col(a.page,'esposa').getByRole('textbox',{name:'Editar límite'}).fill('Acuerdo B editado');
+    await col(a.page,'esposa').getByRole('button',{name:'Guardar'}).click();
+    await a.page.getByText('Límite actualizado para ambos.').waitFor();
+    await b.page.locator('#lmRefresh').click();await b.page.getByText('Acuerdo B editado').waitFor();
+    const edited=col(b.page,'esposa').locator('.lm-item').filter({hasText:'Acuerdo B editado'});
+    await edited.getByRole('button',{name:'Borrar'}).click();
+    await edited.getByRole('button',{name:'¿Seguro?'}).click();
+    await b.page.getByText('Límite eliminado para ambos.').waitFor();
+    await a.page.locator('#lmRefresh').click();
+    await a.page.getByText('Rincón actualizado.').last().waitFor();
+    assert.doesNotMatch(await col(a.page,'esposa').textContent(),/Acuerdo B editado/);
+    await go(a.page,'Calendario');await a.page.locator('#syncLogout').click();await go(a.page,'Acuerdos');
+    await a.page.getByText('Acuerdo local ficticio').waitFor();
+    assert.equal(await a.page.evaluate(()=>localStorage.getItem('limitesLocal').includes('Acuerdo ficticio B')),false);
+    assert.deepEqual(a.errors,[]);assert.deepEqual(b.errors,[]);
+  }finally{await a.context.close();await b.context.close();}
+});

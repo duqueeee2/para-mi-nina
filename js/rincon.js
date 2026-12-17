@@ -53,15 +53,22 @@
     $('syncForm').hidden=shared();$('syncActions').hidden=!shared();
     $('planMode').textContent=shared()?'Los planes son compartidos entre ustedes.':'Tus planes se guardan únicamente en este navegador.';
     $('voucherMode').textContent=shared()?'Los dos pueden ver y cambiar el estado de los vales.':'Marca los vales que quieras usar. El estado se guarda solo en este dispositivo.';
+    $('lmMode').textContent=shared()?'Los acuerdos son compartidos entre ustedes.':'Sin conectar: los acuerdos se guardan únicamente en este dispositivo.';
+    $('lmConnect').hidden=shared();$('lmRefresh').hidden=!shared();updateImport();
     $('diaryMode').textContent=shared()?'Los recuerdos y fotos se almacenan en Netlify y los pueden ver ambos. Borrarlos los quita del rincón compartido.':'Escribe un recuerdo y añade una foto si quieres. No se sube nada a internet desde este diario; queda en este navegador y se puede borrar.';
   };
-  const setBusy=value=>{syncBusy=value;for(const id of ['syncConnect','syncRefresh','syncLogout'])$(id).disabled=value;};
+  const setBusy=value=>{syncBusy=value;for(const id of ['syncConnect','syncRefresh','syncLogout','lmRefresh','lmImport'])$(id).disabled=value;};
   function applyShared(state){
     plans=state.plans;redeemed=state.redeemed;diary=state.diary;
     renderPlans();renderVouchers();renderDiary();
+    const next=state.limits;
+    if(JSON.stringify(limits)!==JSON.stringify(next)){limits=next;renderLimits();}
+    updateImport();
   }
   function leaveShared(message='Sesión privada cerrada. Mostrando datos locales.'){
     sharedCode=null;syncTag=null;
+    limits=readLimits();editingLimit=null;$('lmStatus').textContent='';
+    document.querySelectorAll('#limites .lm-write textarea').forEach(x=>x.value='');renderLimits();
     plans=read(planKey).filter(p=>p&&typeof p.id==='string'&&typeof p.title==='string'&&dateValid(p.date));
     redeemed=read(voucherKey).filter(x=>typeof x==='string');
     diary=read(diaryKey).filter(e=>e&&typeof e.id==='string'&&typeof e.title==='string'&&typeof e.text==='string'&&dateValid(e.date));
@@ -79,8 +86,8 @@
       const res=await fetch('/api/rincon',{method:op?'POST':'GET',headers,body:op?JSON.stringify(op):undefined,cache:'no-store',signal:controller.signal,redirect:'error'});
       if(res.status===304)return null;
       const data=await res.json().catch(()=>({}));
-      if(!res.ok){const err=new Error(({not_configured:'El rincón compartido todavía no está activado en Netlify.',unauthorized:'La clave no es válida.',limit:'Se alcanzó el límite del rincón.',conflict:'Hubo otro cambio al mismo tiempo. Actualiza e inténtalo de nuevo.',invalid:'No se pudo aceptar ese dato.'})[data.error]||'No se pudo sincronizar. Intenta de nuevo.');err.status=res.status;throw err;}
-      if(!Array.isArray(data.plans)||!Array.isArray(data.diary)||!Array.isArray(data.redeemed))throw new Error('Respuesta de sincronización no válida.');
+      if(!res.ok){const err=new Error(({not_configured:'El rincón compartido todavía no está activado en Netlify.',unauthorized:'La clave no es válida.',limit:'Se alcanzó el límite del rincón.',missing:'Ese límite ya no existe. Actualiza antes de editar.',conflict:'Hubo otro cambio al mismo tiempo. Actualiza e inténtalo de nuevo.',invalid:'No se pudo aceptar ese dato.'})[data.error]||'No se pudo sincronizar. Intenta de nuevo.');err.status=res.status;throw err;}
+      if(!Array.isArray(data.plans)||!Array.isArray(data.diary)||!Array.isArray(data.redeemed)||!Array.isArray(data.limits?.esposo)||!Array.isArray(data.limits?.esposa))throw new Error('Respuesta de sincronización no válida.');
       syncTag=res.headers.get('etag');return data;
     }finally{clearTimeout(timer);}
   }
@@ -191,6 +198,87 @@
   });
   renderDiary();
 
+  // Agreements share the authenticated, conditional-write backend. Legacy local data
+  // remains on the device; copying it to the shared space is an explicit action.
+  const limitKey='limitesLocal',limitStatus=$('lmStatus'),sides=['esposo','esposa'];
+  const clean=t=>String(t||'').replace(/\s+/g,' ').trim().slice(0,400);
+  function readLimits(){
+    let value;try{value=JSON.parse(localStorage.getItem(limitKey));}catch{}
+    return Object.fromEntries(sides.map(side=>[side,Array.isArray(value?.[side])?value[side].filter(e=>e&&typeof e.id==='string'&&typeof e.text==='string'&&clean(e.text)&&Number.isSafeInteger(e.ts)):[]]));
+  }
+  let limits=readLimits(),editingLimit=null;
+  function localToImport(){
+    const local=readLimits();
+    return Object.fromEntries(sides.map(side=>[side,local[side].filter(e=>!limits[side].some(x=>x.id===e.id))]));
+  }
+  function updateImport(){
+    $('lmImport').hidden=!shared()||!sides.some(side=>localToImport()[side].length);
+  }
+  function limitDate(ms){return new Date(ms).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'});}
+  async function changeLimit(next,op,message){
+    if(await change(limitKey,next,op,limitStatus)){
+      if(!shared()){limits=next;renderLimits();}
+      limitStatus.textContent=shared()?message+' para ambos.':message+' solo en este dispositivo.';
+      return true;
+    }
+    return false;
+  }
+  function renderLimits(){
+    document.querySelectorAll('#limites .lm-col').forEach(col=>{
+      const side=col.dataset.side,ul=col.querySelector('.lm-list');ul.replaceChildren();
+      if(!limits[side].length){ul.append(node('li','Aún no hay límites escritos.','lm-empty'));return;}
+      for(const item of limits[side]){
+        const li=node('li',undefined,'lm-item');
+        if(editingLimit?.side===side&&editingLimit.id===item.id){
+          const ta=node('textarea');ta.maxLength=400;ta.value=editingLimit.draft;ta.setAttribute('aria-label','Editar límite');
+          ta.addEventListener('input',()=>{if(editingLimit)editingLimit.draft=ta.value;});
+          const actions=node('div',undefined,'lm-edit-btns');
+          actions.append(button('Cancelar',()=>{editingLimit=null;renderLimits();}),button('Guardar',async()=>{
+            const text=clean(ta.value);if(!text)return;
+            const next={...limits,[side]:limits[side].map(x=>x.id===item.id?{...x,text,edited:Date.now()}:x)};
+            if(await changeLimit(next,{type:'limit.edit',side,id:item.id,text},'Límite actualizado')){editingLimit=null;renderLimits();}
+          }));
+          li.append(ta,actions);
+        }else{
+          const meta=node('div',undefined,'lm-meta'),actions=node('div',undefined,'lm-acts');
+          const edit=button('Editar',()=>{editingLimit={side,id:item.id,draft:item.text};renderLimits();document.querySelector('#limites textarea[aria-label="Editar límite"]')?.focus();});
+          const del=button('Borrar',async()=>{
+            if(!del.classList.contains('sure')){del.classList.add('sure');del.textContent='¿Seguro?';setTimeout(()=>{del.classList.remove('sure');del.textContent='Borrar';},3000);return;}
+            await changeLimit({...limits,[side]:limits[side].filter(x=>x.id!==item.id)},{type:'limit.remove',side,id:item.id},'Límite eliminado');
+          });del.classList.add('lm-del');
+          actions.append(edit,del);meta.append(node('span',(item.edited?'Actualizado ':'')+limitDate(item.edited??item.ts),'lm-date'),actions);
+          li.append(node('p',item.text),meta);
+        }
+        ul.append(li);
+      }
+    });
+    if(editingLimit&&!limits[editingLimit.side].some(x=>x.id===editingLimit.id)){editingLimit=null;limitStatus.textContent='El límite que editabas fue eliminado.';}
+  }
+  document.querySelectorAll('#limites .lm-col').forEach(col=>{
+    const side=col.dataset.side,ta=col.querySelector('.lm-write textarea'),btn=col.querySelector('.lm-add');
+    async function add(){
+      const text=clean(ta.value);if(!text||btn.disabled||syncBusy)return;
+      if(limits[side].length>=60){limitStatus.textContent='Máximo 60 límites por persona.';return;}
+      btn.disabled=true;
+      try{
+        const entry={id:uid(),text,ts:Date.now()};
+        if(await changeLimit({...limits,[side]:[...limits[side],entry]},{type:'limit.add',side,entry},'Límite guardado'))ta.value='';
+      }finally{btn.disabled=false;}
+    }
+    btn.addEventListener('click',add);ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();add();}});
+  });
+  $('lmImport').addEventListener('click',async()=>{
+    if(!shared()||syncBusy)return;
+    const entries=localToImport();
+    if(!confirm('¿Compartir los límites locales con tu pareja? Se conservarán también en este dispositivo. Los acuerdos compartidos existentes no se reemplazan.'))return;
+    if(await change(limitKey,limits,{type:'limit.import',entries},limitStatus))limitStatus.textContent='Límites locales compartidos para ambos.';
+  });
+  $('lmRefresh').addEventListener('click',async()=>{
+    if(!shared()||syncBusy)return;
+    await refreshShared(true);limitStatus.textContent=syncStatus.textContent;
+  });
+  renderLimits();
+
   $('syncForm').addEventListener('submit',async event=>{
     event.preventDefault();if(syncBusy||$('diarySave').disabled)return;
     const code=$('syncCode').value.trim();if(!/^[A-Za-z0-9_-]{43}$/.test(code)){syncStatus.textContent='La clave debe tener 43 caracteres.';return;}
@@ -198,7 +286,9 @@
     try{
       const state=await requestShared(code);
       if(!state)throw new Error('No se pudo iniciar la sesión.');
-      sharedCode=code;$('syncCode').value='';applyShared(state);modes();
+      sharedCode=code;$('syncCode').value='';editingLimit=null;
+      document.querySelectorAll('#limites .lm-write textarea').forEach(x=>x.value='');
+      applyShared(state);renderLimits();$('lmStatus').textContent='';modes();
       $('planForm').reset();$('planDate').value=today();$('diaryForm').reset();$('diaryDate').value=today();
       syncStatus.textContent='Rincón compartido conectado.';
     }catch(e){syncStatus.textContent=e.message||'No se pudo conectar.';}
