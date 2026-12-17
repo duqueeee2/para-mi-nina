@@ -439,6 +439,7 @@
     <a href="#calendarioPareja"><span aria-hidden="true">🗓️</span> Calendario</a>
     <a href="#valesPareja"><span aria-hidden="true">🎟️</span> Vales de amor</a>
     <a href="#diarioPareja"><span aria-hidden="true">📔</span> Diario</a>
+    <a href="#rinconElla"><span aria-hidden="true">🎨</span> Su rincón</a>
     <a href="#constelacion"><span aria-hidden="true">✨</span> Constelación</a>
     <a href="#limites"><span aria-hidden="true">🌷</span> Acuerdos</a>
   </div>
@@ -1000,6 +1001,43 @@
     <div class="rincon-diary" id="diaryList"></div>
   </div>
 </section>
+<section class="rincon-section" id="rinconElla" tabindex="-1">
+  <div class="container reveal" data-anim="up">
+    <h2>El rincón de mi niña</h2>
+    <p>Un espacio para dejarme un pedacito de ti, como tú quieras. 🤎</p>
+    <div class="rincon-panel">
+      <p id="ellaMode" class="rincon-note">Conecta el rincón compartido para ver sus publicaciones.</p>
+      <a href="#calendarioPareja" id="ellaConnect">Conectar con la clave de pareja</a>
+      <div id="ellaSession" hidden>
+        <button type="button" class="rincon-action" id="ellaRefresh">Actualizar rincón</button>
+        <form class="rincon-form" id="ellaUnlock">
+          <label>Clave de edición de ella<input id="ellaKey" type="password" autocomplete="off" minlength="43" maxlength="43" required></label>
+          <button class="rincon-action" type="submit">Entrar como autora</button>
+        </form>
+        <button type="button" class="rincon-action" id="ellaLock" hidden>Cerrar edición</button>
+        <form class="rincon-form" id="ellaForm" hidden>
+          <label>Publicar<select id="ellaType"><option value="text">Texto o carta</option><option value="photo">Foto</option><option value="audio">Audio</option><option value="drawing">Dibujo</option></select></label>
+          <label>Título<input id="ellaTitle" maxlength="80" required></label>
+          <label>Mensaje<textarea id="ellaText" maxlength="3000" rows="4" placeholder="Escribe lo que quieras..."></textarea></label>
+          <label id="ellaPhotoArea" hidden>Foto<input id="ellaPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <div id="ellaAudioArea" hidden>
+            <label>Archivo de audio (hasta 1,5 MB)<input id="ellaAudio" type="file" accept="audio/mpeg,audio/mp4,audio/webm,audio/ogg,audio/wav,.m4a,.mp3,.ogg,.wav,.webm"></label>
+            <div class="rincon-sync-actions"><button type="button" class="rincon-action" id="ellaRecord">Grabar voz</button><button type="button" class="rincon-action" id="ellaStop" disabled>Detener</button></div>
+            <audio id="ellaAudioPreview" controls hidden></audio>
+          </div>
+          <div id="ellaDrawingArea" hidden>
+            <div class="rincon-sync-actions"><label>Color<input id="ellaColor" type="color" value="#713e49"></label><label>Grosor<input id="ellaBrush" type="range" min="2" max="22" value="7"></label><button type="button" class="rincon-action" id="ellaClear">Borrar dibujo</button></div>
+            <canvas id="ellaCanvas" width="640" height="420" aria-label="Lienzo para dibujar con el dedo o ratón"></canvas>
+          </div>
+          <button type="submit" class="btn" id="ellaSave">Publicar para nosotros</button>
+          <button type="button" class="rincon-action" id="ellaCancel" hidden>Cancelar edición</button>
+        </form>
+      </div>
+      <p id="ellaStatus" role="status" class="rincon-status"></p>
+    </div>
+    <div id="ellaEntries" class="rincon-diary"></div>
+  </div>
+</section>
 <section class="rincon-section" id="constelacion" tabindex="-1">
   <div class="container reveal" data-anim="up">
     <div class="eyebrow">Nuestro universo</div><h2>Constelación de recuerdos</h2>
@@ -1079,6 +1117,7 @@
 
 <script src="js/data.js"></script>
 <script src="js/main.js"></script>
+<script src="js/ella-space.js"></script>
 <script src="js/rincon.js"></script>
 <script src="js/capsula.js"></script>
 <script>

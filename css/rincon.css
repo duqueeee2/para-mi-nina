@@ -39,3 +39,9 @@
 .rincon-sync-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .rincon-sync .rincon-status{overflow-wrap:anywhere}
 .rincon-action:disabled,.rincon-sync button:disabled{opacity:.55;cursor:wait}
+#ellaForm select{width:100%;padding:12px;border:1px solid #d78da447;border-radius:10px;background:#100d17;color:var(--text);font:inherit}
+#ellaCanvas{display:block;width:100%;height:auto;touch-action:none;background:#fff6ed;border:2px solid #db9ba9;border-radius:12px;margin-top:12px;cursor:crosshair}
+#ellaDrawingArea input{min-height:44px;max-width:120px;padding:4px}
+#ellaEntries audio,#ellaAudioPreview{width:100%;max-width:100%;margin:12px 0}
+#ellaEntries .rincon-action{margin:5px 5px 0 0}
+#ellaSession{margin-top:12px}

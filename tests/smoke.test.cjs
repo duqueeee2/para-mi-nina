@@ -8,17 +8,20 @@ const {fixture,secret}=require('./rincon-fixture.cjs');
 
 const root = path.resolve(__dirname, '..');
 let server, browser, base;
+const writer='W'.repeat(43);
 const types = { '.html': 'text/html; charset=utf-8', '.css':'text/css', '.js':'text/javascript', '.mjs':'text/javascript', '.png':'image/png', '.webmanifest':'application/manifest+json' };
 before(async () => {
   const {createHandler}=await import('../netlify/lib/rincon-sync.mjs');
+  const {createEllaHandler}=await import('../netlify/lib/ella-space.mjs');
   const mock=fixture();
   const handleSync=createHandler({getStore:mock.getStore,resolveAccess:()=>({secret,storeName:'fixture'})});
+  const handleElla=createEllaHandler({getStore:mock.getStore,resolveAccess:()=>({secret,writer,storeName:'ella-fixture'})});
   server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     // The shared API runs against an isolated in-memory conditional store.
-    if(url.pathname==='/api/rincon'){
+    if(url.pathname==='/api/rincon'||url.pathname==='/api/ella'){
       const chunks=[];for await(const c of req)chunks.push(c);
-      const response=await handleSync(new Request(base+req.url,{method:req.method,headers:req.headers,body:req.method==='POST'?Buffer.concat(chunks):undefined}));
+      const response=await (url.pathname==='/api/ella'?handleElla:handleSync)(new Request(base+req.url,{method:req.method,headers:req.headers,body:req.method==='POST'?Buffer.concat(chunks):undefined}));
       res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));return;
     }
     // Never access the real Netlify stores. Only synthetic GET responses.
@@ -353,4 +356,42 @@ test('Límites: compartir locales con permiso y sincronizar alta, edición y bor
     assert.equal(await a.page.evaluate(()=>localStorage.getItem('limitesLocal').includes('Acuerdo ficticio B')),false);
     assert.deepEqual(a.errors,[]);assert.deepEqual(b.errors,[]);
   }finally{await a.context.close();await b.context.close();}
+});
+
+test('Su rincón: solo ella escribe; el lector ve textos, fotos, dibujos y audios',async()=>{
+ const a=await open(390),b=await open(375);
+ try{
+  for(const {page} of [a,b]){
+   await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();await go(page,'Calendario');
+   await page.locator('#syncCode').fill(secret);await page.locator('#syncConnect').click();
+   await page.getByText('Rincón compartido conectado.').waitFor();await go(page,'Su rincón');
+   await page.locator('#ellaStatus').filter({hasText:'Rincón actualizado.'}).waitFor();
+   assert.equal(await page.locator('#ellaForm').isVisible(),false);
+  }
+  await a.page.locator('#ellaKey').fill(secret);await a.page.getByRole('button',{name:'Entrar como autora'}).click();
+  await a.page.getByText('La clave de edición no es válida.').waitFor();
+  await a.page.locator('#ellaKey').fill(writer);await a.page.getByRole('button',{name:'Entrar como autora'}).click();
+  await a.page.getByText('Acceso de autora activado.').waitFor();
+  async function publish(kind,title){
+   await a.page.locator('#ellaType').selectOption(kind);await a.page.locator('#ellaTitle').fill(title);await a.page.locator('#ellaText').fill('Contenido ficticio');
+   if(kind==='photo')await a.page.locator('#ellaPhoto').setInputFiles(path.join(root,'icons/heart-512.png'));
+   if(kind==='drawing'){
+    const c=a.page.locator('#ellaCanvas');await c.scrollIntoViewIfNeeded();const box=await c.boundingBox();
+    await a.page.mouse.move(box.x+20,box.y+20);await a.page.mouse.down();await a.page.mouse.move(box.x+80,box.y+65);await a.page.mouse.up();
+   }
+   if(kind==='audio')await a.page.locator('#ellaAudio').setInputFiles({name:'prueba.mp3',mimeType:'audio/mpeg',buffer:Buffer.from('ID3fixture')});
+   await a.page.locator('#ellaSave').click();await a.page.locator('#ellaEntries').getByText(title,{exact:true}).waitFor();
+  }
+  await publish('text','Carta ficticia de ella');await publish('photo','Foto ficticia de ella');await publish('drawing','Dibujo ficticio de ella');await publish('audio','Audio ficticio de ella');
+  await b.page.locator('#ellaRefresh').click();await b.page.getByText('Carta ficticia de ella').waitFor();
+  assert.equal(await b.page.locator('#ellaEntries').getByRole('button',{name:'Editar'}).count(),0);
+  await b.page.getByRole('button',{name:'Ver dibujo'}).click();await b.page.locator('#ellaEntries img[alt="Dibujo ficticio de ella"]').waitFor();
+  await b.page.getByRole('button',{name:'Escuchar audio'}).click();await b.page.locator('#ellaEntries audio').waitFor();
+  const card=a.page.locator('#ellaEntries article').filter({hasText:'Carta ficticia de ella'});
+  await card.getByRole('button',{name:'Editar'}).click();await a.page.locator('#ellaTitle').fill('Carta editada');await a.page.locator('#ellaSave').click();
+  await a.page.getByText('Carta editada').waitFor();
+  await b.page.locator('#ellaRefresh').click();await b.page.getByText('Carta editada').waitFor();
+  await a.page.locator('#ellaLock').click();assert.equal(await a.page.locator('#ellaForm').isVisible(),false);
+  assert.deepEqual(a.errors,[]);assert.deepEqual(b.errors,[]);
+ }finally{await a.context.close();await b.context.close();}
 });

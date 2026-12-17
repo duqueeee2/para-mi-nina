@@ -8,7 +8,7 @@ const root = resolve(__dirname,'..');
 const read = p => readFileSync(join(root,p),'utf8');
 
 test('Sintaxis de scripts y funciones de Netlify', () => {
-  const files = ['data.js','limites.mjs','love-sw.js','netlify/lib/rincon-sync.mjs', ...readdirSync(join(root,'js')).map(x=>'js/'+x), ...readdirSync(join(root,'netlify/functions')).map(x=>'netlify/functions/'+x)];
+  const files = ['data.js','limites.mjs','love-sw.js','netlify/lib/rincon-sync.mjs','netlify/lib/ella-space.mjs', ...readdirSync(join(root,'js')).map(x=>'js/'+x), ...readdirSync(join(root,'netlify/functions')).map(x=>'netlify/functions/'+x)];
   for (const file of files.filter(f=>/\.[cm]?js$/.test(f))) {
     const check = spawnSync(process.execPath,['--check',join(root,file)], {encoding:'utf8'});
     assert.equal(check.status,0,file+' '+check.stderr);
@@ -54,7 +54,7 @@ test('La navegación incluye destinos únicos dentro de la sorpresa', () => {
   const html=read('index.html');
   const nav=html.match(/<nav class="love-nav"[\s\S]*?<\/nav>/)[0];
   const targets=[...nav.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);
-  assert.equal(new Set(targets).size,15);
+  assert.equal(new Set(targets).size,16);
   assert.doesNotMatch(html,/cartasCuando|cuandoGrid|cuandoDialog|Ábreme cuando/);
   for (const id of targets) {
     assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);

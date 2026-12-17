@@ -35,7 +35,9 @@
   let sharedCode=null, syncBusy=false, syncTag=null;
   const syncStatus=$('syncStatus');
   const shared=()=>sharedCode!==null;
+  const ella=initEllaSpace({getCode:()=>sharedCode});
   const modes=()=>{
+    ella.sessionChanged();
     $('syncForm').hidden=shared();$('syncActions').hidden=!shared();
     $('planMode').textContent=shared()?'Los planes son compartidos entre ustedes.':'Tus planes se guardan únicamente en este navegador.';
     $('voucherMode').textContent=shared()?'Los dos pueden ver y cambiar el estado de los vales.':'Marca los vales que quieras usar. El estado se guarda solo en este dispositivo.';
