@@ -16,20 +16,6 @@
   const daysText = days => days===0?'¡Es hoy!':days===1?'Falta 1 día':'Faltan '+days+' días';
   const dateValid = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d+'T00:00:00Z')) && new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
 
-  // Cartas editables en data.js; no requieren usuario ni almacenamiento.
-  const letters=$('cuandoGrid'), dialog=$('cuandoDialog');
-  if(letters && dialog) openWhenLetters.forEach(item=>{
-    const b=node('button',undefined,'rincon-envelope'); b.type='button';
-    const icon=node('span',item.icon); icon.setAttribute('aria-hidden','true');
-    b.append(icon,node('strong','Ábreme cuando '+item.title.toLowerCase()));
-    b.addEventListener('click',()=>{
-      $('cuandoTitle').textContent='Cuando '+item.title.toLowerCase()+'…';
-      $('cuandoBody').replaceChildren(...item.body.map(p=>node('p',p)));
-      if(!dialog.open) dialog.showModal();
-    });
-    letters.append(b);
-  });
-
   // Aniversarios según el calendario de Colombia, sin depender de la zona del dispositivo.
   function dates() {
     const now=today(), [y,m,d]=now.split('-').map(Number);

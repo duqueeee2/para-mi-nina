@@ -120,15 +120,6 @@ const playlist = [
   {src:"MILO J - M.A.I.m4a", title:"M.A.I", artist:"Milo J"},
 ];
 
-// Cartas iniciales de ejemplo: Juan puede reemplazar los textos antes de publicar.
-const openWhenLetters = [
-  {icon:"🤎", title:"Me extrañes", body:["Mi niña, si hoy me extrañas, quiero que recuerdes lo bonito que es tenernos. Aunque estemos lejos un ratito, sigo pensando en ti.", "Te mando el abrazo más largo del mundo. Te amo demasiado."]},
-  {icon:"🌷", title:"Tengas un día difícil", body:["Mi vida, no tienes que tener todo resuelto hoy. Date un momento para respirar y descansar.", "Cuando quieras hablar, aquí estoy para escucharte. Te quiero tal y como eres."]},
-  {icon:"🌙", title:"No puedas dormir", body:["Cierra tus ojitos un momento, mi amor. Ojalá pudiera estar a tu lado, abrazándote y haciéndote reír.", "Que descanses bonito, mi niña. Mañana tenemos otro día para seguir escribiendo nuestra historia."]},
-  {icon:"✨", title:"Quieras sonreír", body:["Recuerda ese día en el acuario, cuando empezó nuestra historia como novios. Todavía me pone feliz pensarlo.", "Me encanta compartir contigo hasta los momentos más sencillos."]},
-  {icon:"🫂", title:"Necesites un abrazo", body:["Si pudiera atravesar esta pantalla, te daría un abrazo muyy largo.", "Por ahora, guarda esta cartita como un abrazo de tu osito."]},
-  {icon:"💌", title:"Quieras recordar cuánto te amo", body:["Gracias por cruzarte en mi camino. Me encanta seguir descubriendo cosas de ti y guardar nuestros recuerdos.", "Quiero seguir aprendiendo a cuidarte y a construir cosas bonitas contigo. Te amo, mi niña."]}
-];
 const romanticVouchers = [
   {id:"abrazo", icon:"🫂", title:"Un abrazo muyy largo", text:"Para quedarnos abrazados un buen rato."},
   {id:"pelis", icon:"🎬", title:"Una tarde de películas", text:"Tú eliges la película y yo preparo los mimos."},

@@ -184,17 +184,12 @@ async function go(page,name){
   await page.locator('#loveNavToggle').click();
   await page.locator('#loveNavMenu').getByRole('link',{name}).click();
 }
-test('Cartas y constelación: abrir, cerrar y consultar recuerdos',async()=>{
+test('Constelación y retiro de Ábreme cuando: consultar recuerdos sin la sección anterior',async()=>{
   const {context,page,errors}=await open(320);
   try {
     await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();
-    await go(page,'Ábreme cuando…');
-    assert.equal(await page.locator('#cuandoGrid button').count(),6);
-    await page.locator('#cuandoGrid button').first().click();
-    await page.locator('#cuandoDialog').waitFor({state:'visible'});
-    assert.match(await page.locator('#cuandoTitle').textContent(),/me extrañes/);
-    await page.getByRole('button',{name:'Cerrar carta'}).click();
-    await page.locator('#cuandoDialog').waitFor({state:'hidden'});
+    assert.equal(await page.locator('#cartasCuando').count(),0);
+    assert.equal(await page.locator('a[href="#cartasCuando"]').count(),0);
     await go(page,'Constelación');
     assert.ok(await page.locator('#memorySky button').count()>0);
     await page.locator('#memorySky button').first().click();
