@@ -133,3 +133,38 @@ for (const width of [320,390,1280]) {
     } finally { await context.close(); }
   });
 }
+
+
+test('Museo diferido: sin descarga inicial y reintento si falla el módulo', async () => {
+  const {context,page,errors} = await open(390);
+  try {
+    assert.equal(await page.locator('script[src="js/museo.js"]').count(),0);
+    assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('/js/museo.js'))),false);
+    await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();
+    let requests=0;
+    await page.route('**/js/museo.js',route=>{ requests++; return requests===1?route.abort():route.continue(); });
+    await page.locator('#museoOpenBtn').click();
+    await page.getByText('No pudimos cargar el museo.',{exact:false}).waitFor({state:'visible'});
+    assert.equal(await page.locator('#museoOpenBtn').isEnabled(),true);
+    await page.locator('#museoOpenBtn').click();
+    await page.locator('#museo.open').waitFor({state:'visible'});
+    assert.equal(requests,2);
+    await page.locator('#museoBack').click();
+    await page.locator('#museo').waitFor({state:'hidden'});
+    assert.deepEqual(errors,[]);
+  } finally { await context.close(); }
+});
+
+test('Efectos decorativos: se pausan lejos de la pantalla y vuelven al entrar', async () => {
+  const {context,page,errors} = await open(390,'America/Bogota','no-preference');
+  try {
+    await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();
+    await page.waitForFunction(()=>document.querySelector('#juegoCorazones').classList.contains('effects-paused'));
+    assert.equal(await page.locator('#juegoCorazones .ge-bear').evaluate(e=>getComputedStyle(e).animationPlayState),'paused');
+    await page.locator('#loveNavToggle').click();
+    await page.locator('#loveNavMenu').getByRole('link',{name:'Minijuego'}).click();
+    await page.waitForFunction(()=>!document.querySelector('#juegoCorazones').classList.contains('effects-paused'));
+    assert.equal(await page.locator('#juegoCorazones .ge-bear').evaluate(e=>getComputedStyle(e).animationPlayState),'running');
+    assert.deepEqual(errors,[]);
+  } finally { await context.close(); }
+});

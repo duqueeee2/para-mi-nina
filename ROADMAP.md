@@ -45,7 +45,7 @@ En Linux, si faltan bibliotecas del navegador, usar `npx playwright install --wi
 
 - **Estáticas**: sintaxis JS/MJS e inline, referencias CSS/JS, puntos de entrada románticos, consistencia de zona horaria y controles de audio. Resultado local: 5/5.
 - **Playwright**: cinco tamaños de pantalla, apertura de sorpresa, motivos y línea de tiempo, entradas al juego/museo/aniversario, cápsula de escritura simulada, carpeta, carta, ausencia de desbordamiento y errores JS, teclado y playlist, y contador entre zonas horarias. El servidor local solo devuelve datos ficticios y rechaza escrituras. Las pruebas bloquean medios y CDN: no verifican reproducción ni 3D.
-- Intento local de Playwright bloqueado antes de abrir páginas porque no existe el binario Chromium del entorno. La fase 1 aprobó ambas suites en GitHub Actions ([ejecución](https://github.com/duqueeee2/para-mi-nina/actions/runs/49964420306)); las nuevas pruebas de navegación deben ejecutarse en CI. No interpretar el bloqueo local como regresión de la web.
+- Intento local de Playwright bloqueado antes de abrir páginas porque no existe el binario Chromium del entorno. La fase 1 aprobó ambas suites en GitHub Actions ([ejecución](https://github.com/duqueeee2/para-mi-nina/actions/runs/49964420306)); la fase 2 también aprobó ambas suites en [GitHub Actions](https://github.com/duqueeee2/para-mi-nina/actions/runs/49965895479). No interpretar el bloqueo local como regresión de la web.
 - Se revisó el árbol y se descargaron los archivos de texto mediante GitHub, sin clonar los binarios ni la página de 4 meses completa (tamaño). No se ejecutaron mediciones Lighthouse ni se probó Netlify real.
 
 ## Aprobación antes de publicar
@@ -68,3 +68,14 @@ Esta fase no elimina contenido ni agrega todavía cartas o funciones nuevas. Las
 - Secciones principales más compactas en móvil; se conservan los componentes y enlaces.
 - Pruebas locales de sintaxis y destinos de navegación; CI ejecuta adicionales a 320/390/1280 px. Revisar aspecto real y probar navegación manual en el Deploy Preview antes de fusionar.
 - Próxima fase: medir carga inicial y optimizar medios con datos de rendimiento reales.
+
+
+## Fase 3 — Rendimiento (17/12/2026)
+
+- El módulo JS del museo (~75 KB sin comprimir) ya no se solicita en la entrada; se descarga tras tocar Entrar al museo. Si falla, se puede reintentar. Three.js sigue cargando bajo demanda.
+- Límite global de 2 cuadros en carga simultánea en móvil/equipo lento y 4 en escritorio. Se liberan recursos pendientes de cuadros alejados o al salir; videos usan precarga de metadatos para miniaturas. Se conservan las fotos y videos originales y sus rutas.
+- Decoraciones infinitas se detienen fuera del viewport y cuando la página está en segundo plano. 45 estrellas en móvil en lugar de 90; escritorio conserva las 90. No se pausan las transiciones de apertura de cartas.
+- Se mantienen el museo 3D, los álbumes, las fechas, las cartas, el juego y los datos existentes. Sin cambios a las funciones Netlify.
+- Pruebas estáticas: 7/7 local. Nuevas pruebas Playwright: módulo diferido, error y reintento, pausa y reanudación de decoraciones. CI pendiente para este commit.
+- Ahorro esperado: una solicitud inicial menos y se difieren ~75 KB de código del museo sin comprimir; la lógica de carga añade algo de JS/CSS. No se midió transferencia real comprimida, Lighthouse o tiempo de carga ni se ejecutó WebGL con el CDN y medios disponibles. La compresión binaria de fotos/videos y la página pesada de cuatro meses quedan pendientes hasta obtener recursos originales localmente y comparar calidad.
+- Siguiente: validar memoria y carga de museo real, medir en celular; después añadir las primeras cartas «Ábreme cuando…».

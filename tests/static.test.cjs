@@ -62,3 +62,14 @@ test('La navegación incluye destinos únicos dentro de la sorpresa', () => {
   assert.match(nav,/aria-expanded="false" aria-controls="loveNavMenu"/);
   assert.match(nav,/id="loveNavMenu" hidden/);
 });
+
+
+test('El módulo del museo no bloquea la carga inicial y las fotos conservan sus fuentes', () => {
+  const html=read('index.html'), main=read('js/main.js'), museo=read('js/museo.js');
+  assert.doesNotMatch(html,/<script[^>]+src="js\/museo\.js"/);
+  assert.match(main,/script\.src = 'js\/museo\.js'/);
+  assert.match(main,/button\.addEventListener\('click', openDeferredMuseum\)/);
+  assert.match(museo,/img\.src = p\.item\.src/);
+  assert.match(museo,/v\.src = p\.item\.src/);
+  assert.match(museo,/maxPending = isTouch \|\| LOW \? 2 : 4/);
+});

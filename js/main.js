@@ -70,7 +70,8 @@ if (timeline) {
 
 // Estrellas
 const stars=document.getElementById('stars');
-for(let i=0;i<90;i++){
+const starCount = matchMedia('(max-width: 600px)').matches ? 45 : 90;
+for(let i=0;i<starCount;i++){
   const s=document.createElement('i'); s.className='star';
   s.style.left=Math.random()*100+'%'; s.style.top=Math.random()*100+'%';
   s.style.animationDelay=Math.random()*3+'s';
@@ -207,4 +208,61 @@ function focusLoveSection(section) {
     const link = Array.from(nav.querySelectorAll('a')).find(a => a.hash === location.hash);
     if (link) focusLoveSection(document.getElementById(link.hash.slice(1)));
   });
+})();
+
+
+// Cargar el museo completo solo cuando alguien lo solicita.
+(function deferMuseum(){
+  const button = document.getElementById('museoOpenBtn');
+  const status = document.getElementById('museoDeferredStatus');
+  if (!button || !status) return;
+  let pending = null;
+  function openDeferredMuseum() {
+    if (pending) return pending;
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    status.hidden = false;
+    status.textContent = 'Preparando tus recuerdos…';
+    pending = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'js/museo.js';
+      script.onload = () => {
+        if (window.abrirMuseo !== openDeferredMuseum && typeof window.abrirMuseo === 'function') resolve();
+        else { script.remove(); reject(new Error('museum')); }
+      };
+      script.onerror = () => { script.remove(); reject(new Error('museum')); };
+      document.head.appendChild(script);
+    }).then(() => {
+      button.removeEventListener('click', openDeferredMuseum);
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+      status.hidden = true;
+      window.abrirMuseo();
+    }, () => {
+      pending = null;
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+      status.textContent = 'No pudimos cargar el museo. Toca de nuevo para reintentar. 💗';
+    });
+    return pending;
+  }
+  window.abrirMuseo = openDeferredMuseum;
+  button.addEventListener('click', openDeferredMuseum);
+})();
+
+// Pausa efectos continuos fuera de pantalla, no las transiciones de cartas.
+(function pauseDecorations(){
+  const sections = document.querySelectorAll('section');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => entry.target.classList.toggle('effects-paused', !entry.isIntersecting));
+    }, {rootMargin:'80px 0px'});
+    sections.forEach(section => {
+      section.classList.add('effects-paused');
+      observer.observe(section);
+    });
+  }
+  const syncVisibility = () => document.documentElement.classList.toggle('page-backgrounded', document.hidden);
+  document.addEventListener('visibilitychange', syncVisibility);
+  syncVisibility();
 })();

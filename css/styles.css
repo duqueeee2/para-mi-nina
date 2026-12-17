@@ -392,3 +392,18 @@ html:has(#loveNav) { scroll-padding-bottom: 88px; }
 @media (max-height: 400px) {
   .love-nav-menu { max-height: calc(100dvh - 90px); }
 }
+
+
+/* Pausar solo decoraciones infinitas; las cartas siguen abriéndose normalmente. */
+:is(.effects-paused, .page-backgrounded) :is(
+  .heart, .gift-icon, .lock-icon, .game-entry, .ge-bear, .ge-play, .ge-float,
+  .ta-fall span, .ta-flower, .ta-hint, .ta-envelope, .ta-env-seal,
+  .ta-btn, .ta-bouquet span, .ds-folder, .ds-body, .ds-hearts span,
+  .ltr-float i, .ltr-end small, .ltr-100 strong, .star
+),
+:is(.effects-paused, .page-backgrounded) .game-entry::before,
+:is(.effects-paused, .page-backgrounded) #secret .letter::before,
+:is(.effects-paused, .page-backgrounded) #secret .letter::after {
+  animation-play-state: paused !important;
+}
+#museoDeferredStatus { margin-top: 12px; font-size: .85rem; }
