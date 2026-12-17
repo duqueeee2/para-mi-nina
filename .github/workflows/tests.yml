@@ -15,6 +15,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
+      - run: node --input-type=module -e "import('@netlify/blobs-sync').then(m => { if (typeof m.getStore !== 'function') process.exit(1) })"
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser

@@ -46,3 +46,8 @@
 .rincon-install button{margin-bottom:10px}
 @media(max-width:600px){.rincon-panel{padding:16px}.rincon-diary{grid-template-columns:1fr}.rincon-envelopes,.rincon-vouchers,.rincon-dates{gap:10px}.rincon-coupon{padding:12px}.rincon-action{white-space:normal}.rincon-envelope{min-height:126px;padding:14px 8px}}
 @media(prefers-reduced-motion:reduce){.rincon-envelope:hover{transform:none}}
+
+.rincon-sync{border-color:#ff9ac366}
+.rincon-sync-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.rincon-sync .rincon-status{overflow-wrap:anywhere}
+.rincon-action:disabled,.rincon-sync button:disabled{opacity:.55;cursor:wait}

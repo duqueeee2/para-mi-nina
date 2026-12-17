@@ -958,13 +958,29 @@
 <section class="rincon-section" id="calendarioPareja" tabindex="-1">
   <div class="container reveal" data-anim="up">
     <div class="eyebrow">Nuestros días</div><h2>Calendario de nosotros</h2>
+    <div class="rincon-panel rincon-sync" id="syncPanel">
+      <h3>Nuestro rincón compartido</h3>
+      <p id="syncHelp" class="rincon-note">Entra con su clave privada para compartir planes, vales y diario. Sin conectar, tus cambios se quedan en este navegador.</p>
+      <form id="syncForm" class="rincon-form">
+        <label>Clave de pareja<input id="syncCode" type="password" autocomplete="off" maxlength="43" minlength="43" required spellcheck="false" autocapitalize="none"></label>
+        <button class="btn" id="syncConnect" type="submit">Conectar los dos 💗</button>
+      </form>
+      <div id="syncActions" hidden>
+        <p class="rincon-note">Conectados al rincón compartido. Los cambios aparecen en el otro celular al actualizar o automáticamente mientras la página está abierta. Los datos locales siguen separados.</p>
+        <div class="rincon-sync-actions">
+          <button type="button" class="rincon-action" id="syncRefresh">Actualizar</button>
+          <button type="button" class="rincon-action" id="syncLogout">Salir del rincón</button>
+        </div>
+      </div>
+      <p id="syncStatus" class="rincon-status" role="status"></p>
+    </div>
     <div class="rincon-dates">
       <article class="rincon-date"><span>Próximo mes juntos</span><strong id="nextMonthDate"></strong><small id="nextMonthCount"></small></article>
       <article class="rincon-date"><span>Próximo aniversario</span><strong id="nextYearDate"></strong><small id="nextYearCount"></small></article>
     </div>
     <div class="rincon-panel">
       <h3>Planeemos una cita</h3>
-      <p class="rincon-note">Tus planes se guardan únicamente en este navegador.</p>
+      <p class="rincon-note" id="planMode">Tus planes se guardan únicamente en este navegador.</p>
       <form class="rincon-form" id="planForm">
         <label>Plan<input id="planTitle" required maxlength="80" placeholder="Una tarde de películas"></label>
         <label>Fecha<input id="planDate" type="date" required></label>
@@ -978,7 +994,7 @@
 <section class="rincon-section" id="valesPareja" tabindex="-1">
   <div class="container reveal" data-anim="up">
     <div class="eyebrow">Para consentirte</div><h2>Vales de amor</h2>
-    <p class="rincon-note">Marca los vales que quieras usar. El estado se guarda solo en este dispositivo.</p>
+    <p class="rincon-note" id="voucherMode">Marca los vales que quieras usar. El estado se guarda solo en este dispositivo.</p>
     <div class="rincon-vouchers" id="voucherGrid"></div>
     <p class="rincon-status" id="voucherStatus" role="status"></p>
   </div>
@@ -987,7 +1003,7 @@
   <div class="container reveal" data-anim="up">
     <div class="eyebrow">Cada día cuenta</div><h2>Diario de recuerdos</h2>
     <div class="rincon-panel">
-      <p class="rincon-note">Escribe un recuerdo y añade una foto si quieres. No se sube nada a internet desde este diario; queda en este navegador y se puede borrar.</p>
+      <p class="rincon-note" id="diaryMode">Escribe un recuerdo y añade una foto si quieres. No se sube nada a internet desde este diario; queda en este navegador y se puede borrar.</p>
       <form class="rincon-form" id="diaryForm">
         <label>Fecha<input id="diaryDate" type="date" required></label>
         <label>Título<input id="diaryTitle" maxlength="80" required placeholder="Un día bonito"></label>

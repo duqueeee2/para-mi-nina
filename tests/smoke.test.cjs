@@ -4,13 +4,23 @@ const http = require('node:http');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const {fixture,secret}=require('./rincon-fixture.cjs');
 
 const root = path.resolve(__dirname, '..');
 let server, browser, base;
 const types = { '.html': 'text/html; charset=utf-8', '.css':'text/css', '.js':'text/javascript', '.mjs':'text/javascript', '.png':'image/png', '.webmanifest':'application/manifest+json' };
 before(async () => {
+  const {createHandler}=await import('../netlify/lib/rincon-sync.mjs');
+  const mock=fixture();
+  const handleSync=createHandler({getStore:mock.getStore,resolveAccess:()=>({secret,storeName:'fixture'})});
   server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
+    // The shared API runs against an isolated in-memory conditional store.
+    if(url.pathname==='/api/rincon'){
+      const chunks=[];for await(const c of req)chunks.push(c);
+      const response=await handleSync(new Request(base+req.url,{method:req.method,headers:req.headers,body:req.method==='POST'?Buffer.concat(chunks):undefined}));
+      res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));return;
+    }
     // Never access the real Netlify stores. Only synthetic GET responses.
     if (url.pathname.startsWith('/api/')) {
       if (req.method !== 'GET') { res.writeHead(405).end(); return; }
@@ -256,4 +266,54 @@ test('PWA: manifiesto, worker y aviso sin conexión sin almacenar contenido',asy
     assert.deepEqual(await page.evaluate(()=>caches.keys()),[]);
     await context.setOffline(false);
   } finally {await context.close();}
+});
+
+test('Rincón privado: dos celulares, datos locales separados y foto, cerrar sesión',async()=>{
+  const a=await open(390),b=await open(375);
+  try{
+    for(const {page} of [a,b]){await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();await go(page,'Calendario');}
+    await a.page.locator('#planTitle').fill('Solo local');
+    await a.page.getByRole('button',{name:'Guardar plan'}).click();
+    await a.page.getByText('Plan guardado en este dispositivo.').waitFor();
+    await a.page.locator('#syncCode').fill('X'.repeat(43));
+    await a.page.locator('#syncConnect').click();
+    await a.page.getByText('La clave no es válida.').waitFor();
+    for(const {page} of [a,b]){
+      await page.locator('#syncCode').fill(secret);
+      await page.locator('#syncConnect').click();
+      await page.getByText('Rincón compartido conectado.').waitFor();
+      assert.equal(await page.locator('#syncCode').inputValue(),'');
+    }
+    assert.doesNotMatch(await a.page.locator('#planList').textContent(),/Solo local/);
+    await a.page.locator('#planTitle').fill('Cita compartida de prueba');
+    await a.page.getByRole('button',{name:'Guardar plan'}).click();
+    await a.page.getByText('Plan compartido guardado.').waitFor();
+    await b.page.locator('#syncRefresh').click();
+    await b.page.getByText('Cita compartida de prueba').waitFor();
+    await go(b.page,'Vales de amor');
+    await b.page.locator('[data-voucher="abrazo"]').click();
+    await b.page.getByText('Vale compartido marcado como usado.').waitFor();
+    await a.page.locator('#syncRefresh').click();
+    await go(a.page,'Vales de amor');
+    await a.page.locator('.rincon-coupon.redeemed').waitFor({state:'visible'});
+    assert.equal(await a.page.locator('.rincon-coupon.redeemed').count(),1);
+    await go(a.page,'Diario');
+    await a.page.locator('#diaryTitle').fill('Foto de prueba compartida');
+    await a.page.locator('#diaryText').fill('Solo datos ficticios.');
+    await a.page.locator('#diaryPhoto').setInputFiles(path.join(root,'icons/heart-512.png'));
+    await a.page.locator('#diarySave').click();
+    await a.page.getByText('Recuerdo compartido guardado.').waitFor();
+    await go(b.page,'Calendario');await b.page.locator('#syncRefresh').click();await go(b.page,'Diario');
+    await b.page.getByText('Foto de prueba compartida').waitFor();
+    assert.match(await b.page.locator('#diaryList img').getAttribute('src'),/^data:image\/jpeg;base64,/);
+    b.page.once('dialog',d=>d.accept());await b.page.getByRole('button',{name:'Borrar recuerdo'}).click();
+    await b.page.getByText('Recuerdo eliminado para ambos.').waitFor();
+    await go(a.page,'Calendario');await a.page.locator('#syncRefresh').click();await a.page.getByText('Rincón actualizado.').waitFor();
+    assert.equal(await a.page.locator('#diaryList article').count(),0);
+    await a.page.locator('#syncLogout').click();await a.page.getByText('Sesión privada cerrada.',{exact:false}).waitFor();
+    assert.match(await a.page.locator('#planList').textContent(),/Solo local/);
+    assert.doesNotMatch(await a.page.locator('#planList').textContent(),/Cita compartida/);
+    assert.equal(await a.page.evaluate(()=>Object.values(localStorage).some(v=>v.includes('Cita compartida'))),false);
+    assert.deepEqual(a.errors,[]);assert.deepEqual(b.errors,[]);
+  }finally{await a.context.close();await b.context.close();}
 });

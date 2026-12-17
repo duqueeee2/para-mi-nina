@@ -3,13 +3,15 @@
   "private": true,
   "version": "1.0.0",
   "dependencies": {
-    "@netlify/blobs": "^8.1.0"
+    "@netlify/blobs": "^8.1.0",
+    "@netlify/blobs-sync": "npm:@netlify/blobs@11.1.7"
   },
   "scripts": {
-    "test": "node --test tests/static.test.cjs",
+    "test": "node --test tests/static.test.cjs tests/rincon-sync.test.cjs",
     "test:browser": "node --test tests/smoke.test.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"
   }
 }
+
