@@ -1,0 +1,60 @@
+# Plan de mejoras — Para mi niña
+
+Base: main, commit 6fcde958b49f3deba54057758ccfdceda1d30cb8. Plan inicial en [ChatGPT](https://chatgpt.com/space/page_1779de794e188191a62ecbde5cd658cc). Actualización: 16 de diciembre de 2026.
+
+## Hallazgos de esta fase
+
+| Hallazgo | Evidencia | Propuesta / estado |
+|---|---|---|
+| Cuatro contadores en una grilla de tres columnas | css/styles.css | Grilla 4 columnas en escritorio y 2 en móvil; implementado, visual pendiente |
+| Fecha del contador interpretada en la zona local | js/main.js | Usar medianoche de Colombia (hora exacta por confirmar); implementado |
+| Cabecera del reproductor no era un botón | index.html | Botón nativo, estado ARIA, controles inertes al cerrar y 44 px; implementado |
+| Audio con precarga de metadatos al iniciar | index.html | preload=none; implementado, reducción de red sin medir |
+| Varias animaciones continuas | estilos de portada, cartas y pétalos | Reducir movimiento decorativo según preferencias; implementado parcialmente |
+| Aniversario de cuatro meses: 4.943.719 bytes en Git | árbol de Git | Examinar recursos insertados y externalizar/optimizar sin sustituir contenido; pendiente |
+| Dependencia de Three.js externo | museo ya carga bajo demanda; juego depende del CDN | Validar carga, errores, memoria y fallback visual; pendiente |
+| data.js y js/data.js duplican parte de los datos | árbol de Git; index carga js/data.js | Identificar fuente de verdad antes de cambiar nada |
+| Funciones en netlify/functions, pero limites.mjs está en raíz | netlify.toml y árbol de Git | Verificar ruta desplegada con datos ficticios; no mover ni tocar producción |
+
+## Prioridades ajustadas
+
+| Prioridad | Tarea | Dificultad |
+|---|---|---|
+| P1 | Validar esta rama en 320/375/390/430 px, escritorio y celulares reales | Media |
+| P1 | Mejorar navegación por secciones y espacio para la playlist | Media |
+| P1 | Medir Lighthouse, optimizar fotos y aniversario, mantener museo bajo demanda | Media |
+| P1 | Reducir animaciones fuera de pantalla, revisar interacción del museo y juego | Media |
+| P2 | Cartas «Ábreme cuando…» con textos editables en js/data.js | Baja |
+| P2 | Calendario de aniversarios y citas | Media |
+| P2 | Vales y diario compartido; definir almacenamiento de prueba | Alta |
+| P3 | Constelación de recuerdos y PWA | Alta |
+| Posterior | Auditoría profunda de seguridad y privacidad | Alta |
+
+## Pruebas
+
+Node 20+ recomendado. Desde una copia del repositorio:
+
+```bash
+npm install
+npm test
+npx playwright install chromium
+npm run test:browser
+```
+
+En Linux, si faltan bibliotecas del navegador, usar `npx playwright install --with-deps chromium` con permisos adecuados. Alternativamente, indicar un ejecutable Chromium válido mediante CHROMIUM_PATH.
+
+- **Estáticas**: sintaxis JS/MJS e inline, referencias CSS/JS, puntos de entrada románticos, consistencia de zona horaria y controles de audio. Resultado local: 5/5.
+- **Playwright**: cinco tamaños de pantalla, apertura de sorpresa, motivos y línea de tiempo, entradas al juego/museo/aniversario, cápsula de escritura simulada, carpeta, carta, ausencia de desbordamiento y errores JS, teclado y playlist, y contador entre zonas horarias. El servidor local solo devuelve datos ficticios y rechaza escrituras. Las pruebas bloquean medios y CDN: no verifican reproducción ni 3D.
+- Intento local de Playwright bloqueado antes de abrir páginas porque no existe el binario Chromium del entorno. Suite pendiente de validar en navegador completo. No interpretar como regresión de la web.
+- Se revisó el árbol y se descargaron los archivos de texto mediante GitHub, sin clonar los binarios ni la página de 4 meses completa (tamaño). No se ejecutaron mediciones Lighthouse ni se probó Netlify real.
+
+## Aprobación antes de publicar
+
+- [ ] Ejecutar Playwright y arreglar cualquier regresión.
+- [ ] Revisar visualmente la portada, el contador, la música, la carta y animaciones con movimiento normal y reducido.
+- [ ] Probar el minijuego y el museo 3D con audio/medios/CDN disponibles.
+- [ ] Medir carga en red móvil; comparar Lighthouse (LCP, INP cuando haya datos, CLS).
+- [ ] Revisar Deploy Preview si Netlify lo genera. No usar cápsula/acuerdos reales; un preview no garantiza un almacén aislado.
+- [ ] Aprobación explícita del dueño antes de fusionar a main.
+
+Esta fase no elimina contenido ni agrega todavía cartas o funciones nuevas. Las mejoras visuales restantes requieren pruebas.

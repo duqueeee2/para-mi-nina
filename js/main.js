@@ -78,7 +78,8 @@ for(let i=0;i<90;i++){
 }
 
 // Fecha de inicio
-const startDate=new Date('2026-08-05T00:00:00');
+// Medianoche de Colombia; ajustar la hora si se conoce la exacta.
+const startDate=new Date('2026-08-05T00:00:00-05:00');
 
 // Candado de la sección especial: se abre sola desde el 19 de septiembre
 const loveDayUnlockDate = new Date('2026-09-19T00:00:00');
@@ -105,7 +106,7 @@ function start(){
   document.getElementById('content').style.display='block';
   document.querySelector('.hero').style.minHeight='80vh';
   setTimeout(()=>document.querySelector('#content section .reveal').classList.add('show'),100);
-  window.scrollTo({top:window.innerHeight*.8,behavior:'smooth'});
+  window.scrollTo({top:window.innerHeight*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }
 
 const observer=new IntersectionObserver(entries=>{
@@ -115,7 +116,7 @@ document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 
 function openLetter(){
   document.getElementById('secret').classList.add('open');
-  document.getElementById('secret').scrollIntoView({behavior:'smooth',block:'center'});
+  document.getElementById('secret').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'});
 }
 
 let currentSong = 0;
@@ -151,6 +152,8 @@ function toggleMusicPlayer(){
   const body = document.getElementById('musicBody');
   const icon = document.getElementById('musicToggleIcon');
   const open = body.classList.toggle('open');
+  body.inert = !open;
+  document.querySelector('.music-header').setAttribute('aria-expanded', String(open));
   icon.textContent = open ? '▼' : '▲';
 }
 

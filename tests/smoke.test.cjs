@@ -1,0 +1,102 @@
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+let server, browser, base;
+const types = { '.html': 'text/html; charset=utf-8', '.css':'text/css', '.js':'text/javascript', '.mjs':'text/javascript' };
+before(async () => {
+  server = http.createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://localhost');
+    // Never access the real Netlify stores. Only synthetic GET responses.
+    if (url.pathname.startsWith('/api/')) {
+      if (req.method !== 'GET') { res.writeHead(405).end(); return; }
+      const payload = url.pathname === '/api/capsula' ? { sealed:false, now:Date.now() } : { esposo:[], esposa:[] };
+      res.writeHead(200, {'Content-Type':'application/json'}).end(JSON.stringify(payload)); return;
+    }
+    let file;
+    try {
+      file = path.resolve(root, '.' + decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname));
+      if (!file.startsWith(root + path.sep)) throw new Error('invalid path');
+      const data = await fs.readFile(file);
+      res.writeHead(200, {'Content-Type':types[path.extname(file)] || 'application/octet-stream'}).end(data);
+    } catch { res.writeHead(404).end(); }
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  base = 'http://127.0.0.1:' + server.address().port;
+  browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined, args:['--no-sandbox']});
+});
+after(async () => {
+  if (browser) await browser.close();
+  if (server) await new Promise(resolve => server.close(resolve));
+});
+async function open(width, timezoneId='America/Bogota', reducedMotion='reduce') {
+  const context = await browser.newContext({ viewport:{width,height:800}, timezoneId, reducedMotion, isMobile:width<500, hasTouch:width<500 });
+  // Isolate the homepage tests from third-party fonts, scripts and media.
+  await context.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== base || /\.(m4a|mp3|mp4|jpg|jpeg|png|webp|avif)$/i.test(url.pathname)) return route.abort();
+    return route.continue();
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(base + '/', {waitUntil:'domcontentloaded'});
+  return { context, page, errors };
+}
+for (const width of [320,375,390,430,1280]) {
+  test('Portada y navegación a ' + width + ' px', async () => {
+    const {context,page,errors} = await open(width);
+    try {
+      await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();
+      await page.locator('#content').waitFor({state:'visible'});
+      assert.equal(await page.locator('#reasonsGrid .reason-card').count()>0,true);
+      assert.equal(await page.locator('#timeline .event').count()>0,true);
+      assert.equal(await page.locator('#museoOpenBtn').count(),1);
+      assert.equal(await page.locator('a[href="juego.html"]').count(),1);
+      assert.equal(await page.locator('a[href="cuatro-meses.html"]').count(),1);
+      await page.locator('#cpWrite').waitFor({state:'visible'});
+      await page.locator('#dsFolderBtn').click();
+      assert.equal(await page.locator('#dsFolderBtn').getAttribute('aria-expanded'),'true');
+      await page.locator('#dsFolderBtn').click();
+      assert.equal(await page.locator('#dsFolderBtn').getAttribute('aria-expanded'),'false');
+      await page.getByRole('button',{name:'Te amo',exact:true}).click();
+      await page.locator('#secret').waitFor({state:'visible'});
+      const size = await page.evaluate(() => ({scroll:document.documentElement.scrollWidth, viewport:document.documentElement.clientWidth}));
+      assert.ok(size.scroll <= size.viewport+1, JSON.stringify(size));
+      assert.deepEqual(errors,[]);
+    } finally { await context.close(); }
+  });
+}
+test('Playlist: abrir con teclado, avanzar y retroceder sin reproducción automática', async () => {
+  const {context,page,errors} = await open(390);
+  try {
+    const toggle = page.locator('.music-header');
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    const initial = await page.locator('#musicTrackLabel').textContent();
+    await page.locator('#musicPlayer #nextBtn').click();
+    assert.notEqual(await page.locator('#musicTrackLabel').textContent(),initial);
+    await page.locator('#musicPlayer #prevBtn').click();
+    assert.equal(await page.locator('#musicTrackLabel').textContent(),initial);
+    assert.equal(await page.locator('#audioPlayer').evaluate(a=>a.paused),true);
+    await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+    assert.deepEqual(errors,[]);
+  } finally { await context.close(); }
+});
+test('Contador: misma fecha de referencia en Bogotá y Tokio', async () => {
+  const totals = [];
+  for (const tz of ['America/Bogota','Asia/Tokyo']) {
+    const {context,page} = await open(390,tz);
+    try {
+      const total = await page.evaluate(() => ['days','hours','minutes','seconds'].map(id=>Number(document.getElementById(id).textContent)).reduce((a,b,i)=>a+b*[86400,3600,60,1][i],0));
+      totals.push(total);
+    } finally { await context.close(); }
+  }
+  assert.ok(Math.abs(totals[0]-totals[1])<30, 'El contador depende de la zona horaria');
+});

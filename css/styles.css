@@ -284,3 +284,30 @@ footer{padding:45px 20px 95px;text-align:center;color:#776a73;font-size:.75rem}
 .level-card .d{font-size:.62rem;color:#c9a8e8}
 .level-card.boss{grid-column:1/-1;border-color:#ff4a6a;background:linear-gradient(160deg,#4a0f2e,#2a0b1e);box-shadow:0 4px 0 #8a1230}
 .level-card.boss .n{color:#ff8fa6}
+
+/* Primera fase: controles táctiles y movimiento decorativo reducido. */
+.counter { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.music-player { bottom: max(14px, env(safe-area-inset-bottom)); }
+.music-header {
+  width: 100%; min-height: 44px; background: transparent; border: 0;
+  color: inherit; font: inherit;
+}
+.music-header:focus-visible, .music-btn:focus-visible {
+  outline: 2px solid var(--pink2); outline-offset: -3px;
+}
+.music-title { min-width: 0; }
+.music-btn { width: 44px; height: 44px; }
+@media (max-width: 600px) {
+  .counter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .star, .heart, .gift-icon, .lock-icon,
+  .game-entry, .ge-bear, .ge-play, .ge-float,
+  .ta-fall span, .ta-flower, .ta-hint {
+    animation: none !important;
+  }
+  .reveal, .event, .reason-card {
+    opacity: 1; transform: none !important; transition: none !important;
+  }
+}

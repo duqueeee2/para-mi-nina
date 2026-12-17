@@ -1055,19 +1055,19 @@
 </footer>
 
 <div class="music-player" id="musicPlayer">
-  <div class="music-header" onclick="toggleMusicPlayer()">
+  <button type="button" class="music-header" onclick="toggleMusicPlayer()" aria-expanded="false" aria-controls="musicBody">
     <span class="music-icon">🎵</span>
     <span class="music-title" id="musicTrackLabel">Nuestra playlist</span>
-    <span class="music-toggle" id="musicToggleIcon">▲</span>
-  </div>
-  <div class="music-body" id="musicBody">
+    <span class="music-toggle" id="musicToggleIcon" aria-hidden="true">▲</span>
+  </button>
+  <div class="music-body" id="musicBody" inert>
     <div class="music-controls">
-      <button class="music-btn" id="prevBtn" onclick="prevSong(event)">⏮</button>
+      <button class="music-btn" id="prevBtn" aria-label="Canción anterior" onclick="prevSong(event)">⏮</button>
       <span class="music-counter" id="musicCounter">0 / 0</span>
-      <button class="music-btn" id="nextBtn" onclick="nextSong(event)">⏭</button>
+      <button class="music-btn" id="nextBtn" aria-label="Canción siguiente" onclick="nextSong(event)">⏭</button>
     </div>
     <div class="music-embed-wrap" id="musicEmbedWrap">
-      <audio id="audioPlayer" style="width:100%" controls preload="metadata"></audio>
+      <audio id="audioPlayer" style="width:100%" controls preload="none"></audio>
     </div>
   </div>
 </div>
@@ -1156,3 +1156,4 @@
 </script>
 </body>
 </html>
+
