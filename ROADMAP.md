@@ -181,3 +181,8 @@ Esta fase no elimina contenido ni agrega todavía cartas o funciones nuevas. Las
 ## Retiro de la sección de vales de amor
 
 - Por solicitud del dueño, se retiran la sección y el enlace del menú, las referencias visibles y la lógica de renderizado/canje del frontend. Se conservan los datos históricos locales y compartidos, la definición original y el contrato del servidor; no se ejecutan operaciones de borrado ni se cambian otras funciones. Las pruebas verifican ausencia de la sección y conservación de los datos locales previos, además de la sincronización de planes y recuerdos.
+
+## Conexión de Spotify recordada para el administrador
+
+- Solo el usuario Duque0508 en el dominio de producción guarda su conexión de Spotify entre sesiones; la autorización PKCE sigue ligada a la sesión que la inicia, los tokens siguen cifrados y nunca se comparten con AmorMio ni con el entorno de prueba. Si existe una autorización previa de la sesión del administrador, se migra al registro individual de producción al consultarla. Desconectar Spotify retira esa vinculación de todos los dispositivos del administrador; cerrar sesión en la página solo cierra la sesión web. La playlist continúa disponible para ambos con el reproductor integrado; cada cuenta Premium puede vincularse por separado para controles directos. La autorización puede caducar o ser revocada por Spotify; en ese caso se permite volver a conectar.
+- Se adaptan pruebas de servidor para migración, persistencia, renovación, revocación, aislamiento y desconexión concurrente; se prueba la interfaz del administrador y la opción de Spotify de AmorMio con SDK simulado. No se cambian los secretos de Netlify ni se comparte una suscripción Premium.

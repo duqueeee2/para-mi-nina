@@ -404,7 +404,7 @@ test('Menú superior en portada y Spotify compartido con reproductor simulado', 
         writes++;
         assert.equal(user,'Duque0508'); playlistId=route.request().postDataJSON().playlistId;
       }
-      await route.fulfill({json:{user,playlistId}});
+      await route.fulfill({json:{user,playlistId,...(user==='AmorMio'?{spotifyAuth:{available:true,linked:false}}:{})}});
     });
     await context.route('https://open.spotify.com/embed/iframe-api/v1', route=>route.fulfill({contentType:'application/javascript',body:
       'window.onSpotifyIframeApiReady({createController(node,opts,cb){const listeners={};const frame=document.createElement("iframe");frame.srcdoc="<p>Playlist ficticia</p>";frame.title="Spotify simulado";node.replaceWith(frame);const c={addListener(k,v){listeners[k]=v},play(){window.fakePlays=(window.fakePlays||0)+1;listeners.playback_started?.();listeners.playback_update?.({data:{isPaused:false,position:30000,duration:120000}})},pause(){listeners.playback_update?.({data:{isPaused:true,position:30000,duration:120000}})},destroy(){window.fakeDestroyed=true;frame.remove()}};cb(c);setTimeout(()=>listeners.ready?.(),0)}});'}));
@@ -448,6 +448,9 @@ test('Menú superior en portada y Spotify compartido con reproductor simulado', 
     assert.equal(await page.locator('#spotifyForm').isVisible(),false);
     assert.equal(await page.locator('#spotifySettings').isVisible(),false);
     assert.equal(await page.locator('#spotifyLink').getAttribute('href'),'https://open.spotify.com/playlist/'+fakeId);
+    await page.locator('#spotifyConnection summary').click();
+    await page.getByText('La playlist ya está disponible para ti. Conectar tu propia cuenta Premium es opcional.').waitFor();
+    assert.equal(await page.locator('#spotifyVolume').isVisible(),false);
     assert.deepEqual(errors,[]);
   } finally { await context.close(); }
 });
@@ -456,7 +459,7 @@ test('Spotify SDK enlazado: volumen real, inicial 30%, pausa y sin audio local',
  const {context,page,errors}=await open(390);
  try{
   const id='A'.repeat(22);
-  await context.route('**/api/couple?action=spotify',r=>r.fulfill({json:{user:'Duque0508',playlistId:id,spotifyAuth:{available:true,linked:true}}}));
+  await context.route('**/api/couple?action=spotify',r=>r.fulfill({json:{user:'Duque0508',playlistId:id,spotifyAuth:{available:true,linked:true,persistent:true}}}));
   await context.route('**/api/couple?action=spotify.auth.token',r=>r.fulfill({json:{accessToken:'synthetic-token'}}));
   await context.route('https://api.spotify.com/v1/me/player/play?**',r=>r.fulfill({status:204,body:''}));
   await context.route('https://sdk.scdn.co/spotify-player.js',r=>r.fulfill({contentType:'application/javascript',body:
@@ -465,6 +468,9 @@ test('Spotify SDK enlazado: volumen real, inicial 30%, pausa y sin audio local',
   await page.locator('#spotifyVolume').waitFor({state:'visible'});
   await page.waitForFunction(()=>!document.getElementById('spotifyVolume').disabled);
   assert.equal(await page.evaluate(()=>window.testSpotifyVolume),.3);
+  await page.locator('#spotifyConnection summary').click();
+  await page.getByText('Tu cuenta está vinculada y se recordará aunque cierres sesión.').waitFor();
+  await page.locator('#spotifyConnection summary').click();
   await page.locator('#spotifyVolume').fill('22');
   await page.waitForFunction(()=>window.testSpotifyVolume===.22);
   assert.equal(await page.locator('#spotifyVolumeValue').textContent(),'22%');

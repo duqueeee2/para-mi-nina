@@ -12,10 +12,11 @@
   const playlistUrl = id => 'https://open.spotify.com/playlist/' + id;
   const post = async (action,body={}) => {
     const r=await fetch('/api/couple?action='+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error'});
-    if(!r.ok)throw Error('No se pudo completar la operación con Spotify.');
-    return r.json();
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok){const error=Error('No se pudo completar la operación con Spotify.');error.code=data.error;throw error;}
+    return data;
   };
-  let playlistId=null,user=null,available=false,linked=false,controller=null,sdk=null,deviceId=null,sdkStarted=false;
+  let playlistId=null,user=null,available=false,linked=false,persistent=false,controller=null,sdk=null,deviceId=null,sdkStarted=false;
   let generation=0,requestVersion=0,ready=false,started=false,wantPlay=false,waiting=false,playing=false,mode='none',apiPromise,sdkPromise;
   let desiredVolume=30;
   try{const v=localStorage.getItem('couple.spotify.volume');if(v!==null&&Number.isFinite(Number(v)))desiredVolume=Math.max(0,Math.min(100,Math.round(Number(v))));}catch{}
@@ -57,7 +58,11 @@
     $('spotifyPrev').disabled=$('spotifyNext').disabled=true;cover.hidden=true;cover.removeAttribute('src');
   }
   function openPlayer(){if(!$('musicBody').classList.contains('open'))toggleMusicPlayer();}
-  async function token(){const d=await post('spotify.auth.token');if(typeof d.accessToken!=='string')throw Error();return d.accessToken;}
+  async function token(){
+    const at=generation;
+    try{const d=await post('spotify.auth.token');if(typeof d.accessToken!=='string')throw Error();return d.accessToken;}
+    catch(error){if(at===generation&&['spotify_reconnect','spotify_not_linked'].includes(error.code)){connect.hidden=false;connect.textContent='Volver a conectar Spotify';connection.open=true;}throw error;}
+  }
   async function tryPlay(){
     if(!playlistId||!user)return;
     wantPlay=true;
@@ -161,13 +166,15 @@
     const nextUser=['Duque0508','AmorMio'].includes(data?.user)?data.user:null;
     const nextId=nextUser&&valid(data.playlistId)?data.playlistId:null;
     const nextAvailable=!!nextUser&&data?.spotifyAuth?.available===true,nextLinked=nextAvailable&&data.spotifyAuth.linked===true;
-    const changed=user!==nextUser||playlistId!==nextId||available!==nextAvailable||linked!==nextLinked;
-    user=nextUser;playlistId=nextId;available=nextAvailable;linked=nextLinked;
+    const nextPersistent=nextAvailable&&data.spotifyAuth.persistent===true;
+    const changed=user!==nextUser||playlistId!==nextId||available!==nextAvailable||linked!==nextLinked||persistent!==nextPersistent;
+    user=nextUser;playlistId=nextId;available=nextAvailable;linked=nextLinked;persistent=nextPersistent;
     $('spotifyLogin').hidden=!!user;
     settings.hidden=form.hidden=user!=='Duque0508';if(user!=='Duque0508'||!playlistId)settings.open=user==='Duque0508'&&!playlistId;
     input.value=playlistId&&user==='Duque0508'?playlistUrl(playlistId):'';$('spotifyRemove').disabled=!playlistId;
     connection.hidden=!user;connect.hidden=!available||linked;disconnect.hidden=!linked;
-    connectionStatus.textContent=linked?'Cuenta conectada para este dispositivo.':available?'Conecta tu cuenta Premium para controlar el volumen aquí.':'Conexión directa pendiente de habilitar.';
+    connect.textContent='Conectar mi Spotify';
+    connectionStatus.textContent=linked?(persistent?'Tu cuenta está vinculada y se recordará aunque cierres sesión.':'Cuenta conectada para este dispositivo.'):available?(persistent?'Conecta tu cuenta Premium una vez; quedará vinculada a tu usuario.':user==='AmorMio'?'La playlist ya está disponible para ti. Conectar tu propia cuenta Premium es opcional.':'Conecta tu cuenta Premium para controlar el volumen aquí.'):'Conexión directa pendiente de habilitar.';
     if(changed||mode==='none')mount();
     if(started&&playlistId&&changed){openPlayer();tryPlay();}
   }
