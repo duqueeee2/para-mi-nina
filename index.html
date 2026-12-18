@@ -728,10 +728,9 @@
 
 <section id="razones" tabindex="-1">
   <div class="container reveal" data-anim="scale">
-    <div class="eyebrow">💗 Razones</div>
-    <h2>Por qué te amo</h2>
+    <h2>Por qué te amo <span class="reason-title-heart" aria-hidden="true">♡</span></h2>
     <p>Aquí voy a ir guardando cada razón, aunque nunca van a alcanzar para explicar todo lo que siento.</p>
-    <div id="reasonsGrid" class="reasons"></div>
+    <ul id="reasonsGrid" class="reasons" aria-label="Razones por las que te amo"></ul>
   </div>
 </section>
 
@@ -765,7 +764,7 @@
       <span class="ds-body">
         <span class="ds-icon">📁</span>
         <span class="ds-name">Días especiales</span>
-        <span class="ds-count">2 días guardados</span>
+        <span class="ds-count">3 días guardados</span>
         <span class="ds-hint" id="dsHint">Toca para abrir 💌</span>
       </span>
     </button>
@@ -773,6 +772,26 @@
 </section>
 
 <div class="ds-content" id="dsContent" hidden>
+<section class="game-section" id="cuatroMeses" tabindex="-1">
+  <div class="container reveal" data-anim="up">
+    <div class="eyebrow">🤎 5 de diciembre</div>
+    <h2>Feliz 4 meses</h2>
+    <p>Preparé algo especial para celebrar nuestros 4 meses, mi niña.</p>
+
+    <a class="game-entry" href="cuatro-meses.html">
+      <span class="ge-float ge-f1">🤎</span><span class="ge-float ge-f2">✨</span>
+      <span class="ge-float ge-f3">🌸</span><span class="ge-float ge-f4">💕</span>
+      <span class="ge-ribbon">💌 4 MESES</span>
+      <span class="ge-bear">🧸</span>
+      <span class="ge-text">
+        <b>Feliz 4 meses,<br>amor de mi vida</b>
+        <small>una sorpresa de tu osito 🤎</small>
+      </span>
+      <span class="ge-play">▶ ABRIR</span>
+    </a>
+  </div>
+</section>
+
 <section class="ta-dia" id="felizDia">
   <div class="container reveal" data-anim="up">
     <div class="eyebrow">🤎 5 de noviembre</div>
@@ -883,26 +902,6 @@
   </div>
 </section>
 </div>
-
-<section class="game-section" id="cuatroMeses" tabindex="-1">
-  <div class="container reveal" data-anim="up">
-    <div class="eyebrow">🤎 5 de diciembre</div>
-    <h2>Feliz 4 meses</h2>
-    <p>Preparé algo especial para celebrar nuestros 4 meses, mi niña.</p>
-
-    <a class="game-entry" href="cuatro-meses.html">
-      <span class="ge-float ge-f1">🤎</span><span class="ge-float ge-f2">✨</span>
-      <span class="ge-float ge-f3">🌸</span><span class="ge-float ge-f4">💕</span>
-      <span class="ge-ribbon">💌 4 MESES</span>
-      <span class="ge-bear">🧸</span>
-      <span class="ge-text">
-        <b>Feliz 4 meses,<br>amor de mi vida</b>
-        <small>una sorpresa de tu osito 🤎</small>
-      </span>
-      <span class="ge-play">▶ ABRIR</span>
-    </a>
-  </div>
-</section>
 
 <!-- ================= CÁPSULA DEL TIEMPO ================= -->
 <section class="cp-section" id="capsula" tabindex="-1">
@@ -1240,20 +1239,9 @@
 (function(){
   const btn = document.getElementById('dsFolderBtn');
   const box = document.getElementById('dsContent');
-  const hint = document.getElementById('dsHint');
   if (!btn || !box) return;
   btn.addEventListener('click', function(){
-    const open = box.hidden;               // si estaba cerrada, se abre
-    btn.classList.toggle('open', open);
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    hint.textContent = open ? 'Toca para cerrar 🤎' : 'Toca para abrir 💌';
-    if (open) {
-      box.hidden = false;
-      box.classList.remove('show'); void box.offsetWidth; box.classList.add('show');
-      setTimeout(function(){ box.scrollIntoView({behavior:'smooth', block:'start'}); }, 350);
-    } else {
-      box.hidden = true; box.classList.remove('show');
-    }
+    setSpecialDaysOpen(box.hidden, true);
   });
 })();
 </script>

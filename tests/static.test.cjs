@@ -102,3 +102,16 @@ test('Orden de lectura: día a día, historia, sorpresas y carta final',()=>{
   assert.equal((main.match(/class="story-chapter"/g)||[]).length,3);
   assert.equal((main.match(/class="love-nav-group"/g)||[]).length,3);
 });
+
+
+test('Las razones conservan sus textos y la sorpresa de cuatro meses está en la carpeta',()=>{
+  const html=read('index.html'), main=read('js/main.js');
+  assert.match(html,/<ul id="reasonsGrid" class="reasons"/);
+  assert.match(main,/icon\.textContent = r\.emoji/);
+  assert.match(main,/text\.textContent = r\.text/);
+  const folder=html.slice(html.indexOf('id="dsContent"'),html.indexOf('<!-- ================= CÁPSULA DEL TIEMPO'));
+  assert.match(folder,/<section[^>]+id="cuatroMeses"/);
+  assert.match(folder,/href="cuatro-meses\.html"/);
+  assert.match(html,/3 días guardados/);
+  assert.match(main,/section\.closest\('#dsContent'\)/);
+});

@@ -202,3 +202,12 @@ Esta fase no elimina contenido ni agrega todavía cartas o funciones nuevas. Las
 - Sorpresas: días especiales (con el contenido plegado intacto), cuatro meses, cápsula, minijuego y carta final como cierre emotivo.
 - Menú Más agrupado en las mismas secciones; las 15 anclas originales siguen siendo únicas. Se mantiene el enlace directo a Recuerdos. No se cambia contenido, comportamiento ni almacenamiento.
 - `npm test`: 26/26 aprobadas, incluida comprobación del orden y acceso directo a Planes. La CI del rediseño anterior fue exitosa; pendiente CI de esta versión y revisión del dueño en el mismo Deploy Preview PR 7.
+
+
+## Razones y aniversario dentro del rediseño editorial (19/12/2026)
+
+- Se conserva el rediseño editorial del PR 7, los tres capítulos y sus grupos de navegación. No se usa el PR 8 como base porque partía de producción y no incluía este diseño.
+- Las 11 razones conservan sus textos e iconos; se presentan como tarjetas con medallones, tres columnas en escritorio y dos en móvil, con los colores del rediseño. Se respeta la preferencia de movimiento reducido.
+- «Feliz 4 meses» queda dentro de la carpeta Días especiales (3 sorpresas), conservando su fecha, página y acceso directo desde el menú. La navegación abre la carpeta automáticamente. Se mantiene el orden de capítulos y todas las demás secciones.
+
+- `npm test`: 27/27 aprobadas en una copia de los archivos fuente, incluidas las pruebas de orden de capítulos y de la carpeta. Chromium sigue sin ejecutable en este entorno (la ejecución anterior quedó bloqueada); se añade una prueba funcional al conjunto de Playwright para CI. Pendiente revisión visual del mismo Deploy Preview del PR 7. No se modifica producción, Netlify ni almacenamiento real.

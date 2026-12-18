@@ -505,3 +505,23 @@ test('Rediseño: fechas antes de los formularios y navegación sin tapar el perf
     } finally {await context.close()}
   }
 });
+
+
+test('Tarjetas de razones adaptables y acceso directo a cuatro meses guardado', async () => {
+  const {context,page,errors} = await open(390);
+  try {
+    await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();
+    const cards=page.locator('#reasonsGrid .reason-card');
+    assert.ok(await cards.count()>0);
+    assert.equal(await cards.count(),await cards.locator('.emoji').count());
+    assert.ok((await cards.first().innerText()).includes('Tus ojos'));
+    assert.equal(await page.locator('#reasonsGrid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2);
+    assert.equal(await page.locator('#cuatroMeses').isVisible(),false);
+    await page.locator('#loveNavToggle').click();
+    await page.locator('#loveNav a[href="#cuatroMeses"]').click();
+    assert.equal(await page.locator('#dsFolderBtn').getAttribute('aria-expanded'),'true');
+    assert.equal(await page.locator('#cuatroMeses').isVisible(),true);
+    assert.equal(await page.locator('#cuatroMeses a').getAttribute('href'),'cuatro-meses.html');
+    assert.deepEqual(errors,[]);
+  } finally { await context.close(); }
+});

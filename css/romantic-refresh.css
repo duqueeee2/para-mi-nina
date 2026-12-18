@@ -230,3 +230,53 @@ footer { color:#b398a2; padding-bottom:110px; }
   .story-chapter { width: calc(100% - 32px); gap: 10px; }
   .story-chapter h2 { font-size: .68rem; }
 }
+
+
+/* Tarjetas de razones: continuación de la misma paleta editorial. */
+#razones .reason-title-heart{color:var(--pink2);font-size:.7em}
+#razones .reasons{
+  list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;margin:28px auto 0;max-width:900px;
+}
+#razones .reason{
+  position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:154px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  text-align:center;padding:20px 16px;border:1px solid var(--rose-stroke);border-radius:20px;
+  background:radial-gradient(ellipse at 50% 0%,#e6a1ad22,transparent 68%),linear-gradient(155deg,#3a2733,#241922);
+  box-shadow:0 10px 28px #10081040;
+}
+#razones .reason:nth-child(3n+2){
+  background:radial-gradient(ellipse at 50% 0%,#d5a58c25,transparent 68%),linear-gradient(155deg,#3a2b2c,#251b22);
+  border-color:#d5a58c44;
+}
+#razones .reason:nth-child(3n){
+  background:radial-gradient(ellipse at 50% 0%,#c7a7df20,transparent 68%),linear-gradient(155deg,#35283c,#251b2b);
+  border-color:#c7a7df38;
+}
+#razones .reason .emoji{
+  display:grid;place-items:center;flex:none;width:54px;height:54px;border-radius:16px;
+  margin:0;font-size:1.7rem;line-height:1;background:#f1bcc51a;border:1px solid #f1bcc538;
+  box-shadow:inset 0 1px #ffffff1a,0 6px 14px #10081035;
+}
+#razones .reason p{color:var(--text);font-size:.95rem;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
+#razones .reason-card{opacity:0;transform:none;translate:0 16px;transition:opacity .5s ease,translate .5s cubic-bezier(.16,.84,.44,1),border-color .25s ease,box-shadow .25s ease}
+#razones .reason-card.show{opacity:1;translate:0}
+@media (hover:hover) and (pointer:fine){
+  #razones .reason-card.show:hover{translate:0 -4px;border-color:#f1bcc588;box-shadow:0 16px 30px #10081055}
+}
+#dsContent > #cuatroMeses{
+  min-height:auto;padding:clamp(48px,8vw,98px) clamp(16px,5vw,45px);
+  scroll-margin-top:calc(72px + env(safe-area-inset-top,0px));
+}
+#dsContent > #cuatroMeses:focus-visible{outline:2px solid var(--pink2);outline-offset:-2px}
+#dsContent > #cuatroMeses h2{font:600 clamp(2.45rem,6vw,4.2rem)/1.06 var(--serif);letter-spacing:-.025em;margin-bottom:14px}
+@media (max-width:600px){
+  #razones .reasons{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:24px}
+  #razones .reason{min-height:132px;padding:16px 10px;gap:10px;border-radius:17px}
+  #razones .reason .emoji{width:46px;height:46px;border-radius:14px;font-size:1.45rem}
+  #razones .reason p{font-size:.88rem}
+  #razones .reason:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){
+  #razones .reason-card{opacity:1;translate:0!important;transition:none}
+}
