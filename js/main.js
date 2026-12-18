@@ -70,7 +70,8 @@ if (timeline) {
 
 // Estrellas
 const stars=document.getElementById('stars');
-for(let i=0;i<90;i++){
+const starCount = matchMedia('(max-width: 600px)').matches ? 45 : 90;
+for(let i=0;i<starCount;i++){
   const s=document.createElement('i'); s.className='star';
   s.style.left=Math.random()*100+'%'; s.style.top=Math.random()*100+'%';
   s.style.animationDelay=Math.random()*3+'s';
@@ -78,7 +79,8 @@ for(let i=0;i<90;i++){
 }
 
 // Fecha de inicio
-const startDate=new Date('2026-08-05T00:00:00');
+// Medianoche de Colombia; ajustar la hora si se conoce la exacta.
+const startDate=new Date('2026-08-05T00:00:00-05:00');
 
 // Candado de la sección especial: se abre sola desde el 19 de septiembre
 const loveDayUnlockDate = new Date('2026-09-19T00:00:00');
@@ -105,7 +107,12 @@ function start(){
   document.getElementById('content').style.display='block';
   document.querySelector('.hero').style.minHeight='80vh';
   setTimeout(()=>document.querySelector('#content section .reveal').classList.add('show'),100);
-  window.scrollTo({top:window.innerHeight*.8,behavior:'smooth'});
+  const target = Array.from(document.querySelectorAll('#loveNav a')).find(a => a.hash === location.hash);
+  if (target) {
+    focusLoveSection(document.getElementById(target.hash.slice(1)));
+  } else {
+    document.getElementById('content').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
 }
 
 const observer=new IntersectionObserver(entries=>{
@@ -115,43 +122,118 @@ document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 
 function openLetter(){
   document.getElementById('secret').classList.add('open');
-  document.getElementById('secret').scrollIntoView({behavior:'smooth',block:'center'});
+  document.getElementById('secret').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'});
 }
-
-let currentSong = 0;
-
-function loadSong(i){
-  const audio = document.getElementById('audioPlayer');
-  const label = document.getElementById('musicTrackLabel');
-  const counter = document.getElementById('musicCounter');
-  const prevBtn = document.getElementById('prevBtn');
-  const nextBtn = document.getElementById('nextBtn');
-
-  if(!playlist.length){
-    label.textContent = 'Agrega su primera canción 🎵';
-    counter.textContent = '0 / 0';
-    audio.style.display = 'none';
-    prevBtn.disabled = true; nextBtn.disabled = true;
-    return;
-  }
-
-  audio.style.display = 'block';
-  prevBtn.disabled = false; nextBtn.disabled = false;
-  currentSong = ((i % playlist.length) + playlist.length) % playlist.length;
-  const song = playlist[currentSong];
-  audio.src = song.src;
-  label.textContent = `${song.title} — ${song.artist}`;
-  counter.textContent = `${currentSong + 1} / ${playlist.length}`;
-}
-
-function nextSong(e){ if(e) e.stopPropagation(); loadSong(currentSong + 1); }
-function prevSong(e){ if(e) e.stopPropagation(); loadSong(currentSong - 1); }
 
 function toggleMusicPlayer(){
   const body = document.getElementById('musicBody');
   const icon = document.getElementById('musicToggleIcon');
   const open = body.classList.toggle('open');
+  body.inert = !open;
+  document.querySelector('.music-header').setAttribute('aria-expanded', String(open));
   icon.textContent = open ? '▼' : '▲';
 }
 
-loadSong(0);
+
+
+// Navegación accesible: no abre ni modifica datos románticos.
+function focusLoveSection(section) {
+  if (!section) return;
+  section.querySelector('.reveal')?.classList.add('show');
+  section.focus({preventScroll:true});
+  section.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
+(function initLoveNav(){
+  const nav = document.getElementById('loveNav');
+  const toggle = document.getElementById('loveNavToggle');
+  const menu = document.getElementById('loveNavMenu');
+  if (!nav || !toggle || !menu) return;
+  function setOpen(open) {
+    menu.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+  toggle.addEventListener('click', () => setOpen(menu.hidden));
+  nav.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = document.getElementById(link.hash.slice(1));
+    if (!target) return;
+    event.preventDefault();
+    setOpen(false);
+    if (document.getElementById('musicBody').classList.contains('open')) toggleMusicPlayer();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    focusLoveSection(target);
+  });
+  document.addEventListener('click', event => {
+    if (!nav.contains(event.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !menu.hidden) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  window.addEventListener('popstate', () => {
+    if (document.getElementById('content').style.display !== 'block') return;
+    const link = Array.from(nav.querySelectorAll('a')).find(a => a.hash === location.hash);
+    if (link) focusLoveSection(document.getElementById(link.hash.slice(1)));
+  });
+})();
+
+
+// Cargar el museo completo solo cuando alguien lo solicita.
+(function deferMuseum(){
+  const button = document.getElementById('museoOpenBtn');
+  const status = document.getElementById('museoDeferredStatus');
+  if (!button || !status) return;
+  let pending = null;
+  function openDeferredMuseum() {
+    if (pending) return pending;
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    status.hidden = false;
+    status.textContent = 'Preparando tus recuerdos…';
+    pending = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'js/museo.js';
+      script.onload = () => {
+        if (window.abrirMuseo !== openDeferredMuseum && typeof window.abrirMuseo === 'function') resolve();
+        else { script.remove(); reject(new Error('museum')); }
+      };
+      script.onerror = () => { script.remove(); reject(new Error('museum')); };
+      document.head.appendChild(script);
+    }).then(() => {
+      button.removeEventListener('click', openDeferredMuseum);
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+      status.hidden = true;
+      window.abrirMuseo();
+    }, () => {
+      pending = null;
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+      status.textContent = 'No pudimos cargar el museo. Toca de nuevo para reintentar. 💗';
+    });
+    return pending;
+  }
+  window.abrirMuseo = openDeferredMuseum;
+  button.addEventListener('click', openDeferredMuseum);
+})();
+
+// Pausa efectos continuos fuera de pantalla, no las transiciones de cartas.
+(function pauseDecorations(){
+  const sections = document.querySelectorAll('section');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => entry.target.classList.toggle('effects-paused', !entry.isIntersecting));
+    }, {rootMargin:'80px 0px'});
+    sections.forEach(section => {
+      section.classList.add('effects-paused');
+      observer.observe(section);
+    });
+  }
+  const syncVisibility = () => document.documentElement.classList.toggle('page-backgrounded', document.hidden);
+  document.addEventListener('visibilitychange', syncVisibility);
+  syncVisibility();
+})();
+

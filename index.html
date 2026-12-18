@@ -4,10 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Para mi niña ❤️</title>
+<meta name="theme-color" content="#15101b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/heart-192.png">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/profile-menu.css">
+<link rel="stylesheet" href="css/rincon.css">
 <link rel="stylesheet" href="css/museo.css">
 <link rel="stylesheet" href="css/capsula.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
 /* ===== Sección: Feliz Día (3 meses) ===== */
@@ -395,6 +401,20 @@
 </style>
 </head>
 <body>
+<div class="couple-account" id="coupleAccount">
+  <button type="button" id="accountToggle" class="account-toggle" aria-label="Menú de perfil" aria-expanded="false" aria-controls="accountMenu">
+    <span id="accountAvatar" class="account-avatar" aria-hidden="true"></span><span id="accountUnread" class="account-unread" hidden></span>
+  </button>
+  <div id="accountMenu" class="account-menu" hidden>
+    <div class="account-menu-heading"><strong id="accountName">Nuestro espacio</strong><small id="accountHandle">Acceso privado</small></div>
+    <a href="nosotros.html#profiles" data-profile-dest="profiles">Mi perfil</a>
+    <a href="nosotros.html#editar" data-profile-dest="editar">Editar perfil</a>
+    <a href="nosotros.html#chat" data-profile-dest="chat">Chat privado</a>
+    <a href="nosotros.html#letters" data-profile-dest="letters">Cartas y dedicatorias</a>
+    <a href="nosotros.html" id="accountLogin">Iniciar sesión</a>
+    <button type="button" id="logout" hidden>Salir</button>
+  </div>
+</div>
 
 <div id="stars"></div>
 
@@ -416,7 +436,31 @@
 
 <main id="content" style="display:none">
 
-<section>
+<nav class="love-nav" id="loveNav" aria-label="Explorar nuestra historia">
+  <div class="love-nav-bar">
+    <a href="#tiempoContigo">Nosotros</a>
+    <a href="#recuerdos">Recuerdos</a>
+    <a href="#diasEspeciales">Sorpresas</a>
+    <button type="button" id="loveNavToggle" aria-expanded="false" aria-controls="loveNavMenu">Más <span aria-hidden="true">⌄</span></button>
+  </div>
+  <div class="love-nav-menu" id="loveNavMenu" hidden>
+    <a href="#comienzo"><span aria-hidden="true">🤎</span> El comienzo</a>
+    <a href="#razones"><span aria-hidden="true">♡</span> Por qué te amo</a>
+    <a href="#juegoCorazones"><span aria-hidden="true">🎮</span> Minijuego</a>
+    <a href="#nuestraHistoria"><span aria-hidden="true">📖</span> Línea de tiempo</a>
+    <a href="#cuatroMeses"><span aria-hidden="true">💌</span> Cuatro meses</a>
+    <a href="#capsula"><span aria-hidden="true">⏳</span> Cápsula del tiempo</a>
+    <a href="#cartaFinal"><span aria-hidden="true">💗</span> Nuestra carta</a>
+    <a href="#calendarioPareja"><span aria-hidden="true">🗓️</span> Calendario</a>
+    <a href="#valesPareja"><span aria-hidden="true">🎟️</span> Vales de amor</a>
+    <a href="#diarioPareja"><span aria-hidden="true">📔</span> Diario</a>
+    <a href="#rinconElla"><span aria-hidden="true">🎨</span> Su rincón</a>
+    <a href="#constelacion"><span aria-hidden="true">✨</span> Constelación</a>
+    <a href="#limites"><span aria-hidden="true">🌷</span> Acuerdos</a>
+  </div>
+</nav>
+
+<section id="comienzo" tabindex="-1">
   <div class="container reveal" data-anim="up">
     <div class="card">
       <div class="eyebrow">El comienzo</div>
@@ -432,7 +476,7 @@
   </div>
 </section>
 
-<section>
+<section id="tiempoContigo" tabindex="-1">
   <div class="container reveal" data-anim="scale">
     <div class="eyebrow">Desde aquel día</div>
     <h2>Tiempo contigo</h2>
@@ -447,7 +491,7 @@
   </div>
 </section>
 
-<section>
+<section id="recuerdos" tabindex="-1">
   <div class="container reveal" data-anim="left">
     <div class="eyebrow">📸 Nuestros momentos</div>
     <h2>Recuerdos que quiero guardar</h2>
@@ -457,11 +501,12 @@
       <h3>Museo de nuestros recuerdos</h3>
       <p>Entra, camina y recorre cada sala en 3D. Aquí viven todos nuestros recuerdos, fotos y videos: cada sala es una colección y cada cuadro guarda una historia.</p>
       <button class="btn" id="museoOpenBtn" type="button">Entrar al museo 3D ✨</button>
+      <p id="museoDeferredStatus" role="status" hidden></p>
     </div>
   </div>
 </section>
 
-<section>
+<section id="razones" tabindex="-1">
   <div class="container reveal" data-anim="scale">
     <div class="eyebrow">💗 Razones</div>
     <h2>Por qué te amo</h2>
@@ -471,7 +516,7 @@
 </section>
 
 
-<section class="game-section">
+<section class="game-section" id="juegoCorazones" tabindex="-1">
   <div class="container reveal" data-anim="up">
     <div class="eyebrow">🎮 Un regalito para ti</div>
     <h2>Atrapa los corazones</h2>
@@ -490,7 +535,7 @@
     </a>
   </div>
 </section>
-<section class="love-day">
+<section class="love-day" id="nuestraHistoria" tabindex="-1">
   <div class="container reveal" data-anim="left">
     <div class="eyebrow">Desde que te conocí...</div>
     <h2>Nuestra línea de tiempo</h2>
@@ -499,7 +544,7 @@
   </div>
 </section>
 
-<section class="game-section" id="cuatroMeses">
+<section class="game-section" id="cuatroMeses" tabindex="-1">
   <div class="container reveal" data-anim="up">
     <div class="eyebrow">🤎 5 de diciembre</div>
     <h2>Feliz 4 meses</h2>
@@ -519,7 +564,7 @@
   </div>
 </section>
 
-<section class="ds-section" id="diasEspeciales">
+<section class="ds-section" id="diasEspeciales" tabindex="-1">
   <div class="container reveal" data-anim="up">
     <div class="eyebrow">📁 Una carpeta para guardarlos</div>
     <h2 class="ds-title">Días especiales</h2>
@@ -652,7 +697,7 @@
 </div>
 
 <!-- ================= CÁPSULA DEL TIEMPO ================= -->
-<section class="cp-section" id="capsula">
+<section class="cp-section" id="capsula" tabindex="-1">
   <div class="container reveal" data-anim="up">
     <div class="eyebrow">⏳ Un mensaje hacia el futuro</div>
     <h2 class="cp-title">Cápsula del tiempo</h2>
@@ -777,7 +822,7 @@
 <div class="cp-lightbox" id="cpLightbox" hidden><button type="button" id="cpLbClose" aria-label="Cerrar">✕</button><img id="cpLbImg" alt=""></div>
 
 
-<section>
+<section id="cartaFinal" tabindex="-1">
   <div class="container reveal" data-anim="up">
     <div class="eyebrow">Hay algo más...</div>
     <h2>Una última cosa para ti</h2>
@@ -848,7 +893,7 @@
 <!-- =====================================================
      🤍 ACTUALIZACIÓN DE LÍMITES
      Esposo (izquierda) | Esposa (derecha). Los dos pueden escribir.
-     Se guarda en el servidor (netlify/functions/limites.mjs).
+     Modo local o compartido mediante /api/rincon.
      ===================================================== -->
 <style>
 .lm-section{min-height:auto;padding:90px 16px 110px}
@@ -910,7 +955,120 @@
 }
 </style>
 
-<section class="lm-section" id="limites">
+<section class="rincon-section" id="calendarioPareja" tabindex="-1">
+  <div class="container reveal" data-anim="up">
+    <div class="eyebrow">Nuestros días</div><h2>Calendario de nosotros</h2>
+    <div class="rincon-panel rincon-sync" id="syncPanel">
+      <h3>Nuestro rincón compartido</h3>
+      <p><a class="btn" href="nosotros.html">Entrar a nuestro espacio privado ♡</a></p>
+      <p id="syncHelp" class="rincon-note">Entra con su clave privada para compartir planes, vales, diario y límites. Sin conectar, tus cambios se quedan en este navegador.</p>
+      <form id="syncForm" class="rincon-form">
+        <label>Clave de pareja<input id="syncCode" type="password" autocomplete="off" maxlength="43" minlength="43" required spellcheck="false" autocapitalize="none"></label>
+        <button class="btn" id="syncConnect" type="submit">Conectar los dos 💗</button>
+      </form>
+      <div id="syncActions" hidden>
+        <p class="rincon-note">Conectados al rincón compartido. Los cambios aparecen en el otro celular al actualizar o automáticamente mientras la página está abierta. Los datos locales siguen separados.</p>
+        <div class="rincon-sync-actions">
+          <button type="button" class="rincon-action" id="syncRefresh">Actualizar</button>
+          <button type="button" class="rincon-action" id="syncLogout">Salir del rincón</button>
+        </div>
+      </div>
+      <p id="syncStatus" class="rincon-status" role="status"></p>
+    </div>
+    <div class="rincon-dates">
+      <article class="rincon-date"><span>Próximo mes juntos</span><strong id="nextMonthDate"></strong><small id="nextMonthCount"></small></article>
+      <article class="rincon-date"><span>Próximo aniversario</span><strong id="nextYearDate"></strong><small id="nextYearCount"></small></article>
+    </div>
+    <div class="rincon-panel">
+      <h3>Planeemos una cita</h3>
+      <p class="rincon-note" id="planMode">Tus planes se guardan únicamente en este navegador.</p>
+      <form class="rincon-form" id="planForm">
+        <label>Plan<input id="planTitle" required maxlength="80" placeholder="Una tarde de películas"></label>
+        <label>Fecha<input id="planDate" type="date" required></label>
+        <button class="btn" type="submit">Guardar plan</button>
+      </form>
+      <p class="rincon-status" role="status" id="planStatus"></p>
+      <ul class="rincon-list" id="planList"></ul>
+    </div>
+  </div>
+</section>
+<section class="rincon-section" id="valesPareja" tabindex="-1">
+  <div class="container reveal" data-anim="up">
+    <div class="eyebrow">Para consentirte</div><h2>Vales de amor</h2>
+    <p class="rincon-note" id="voucherMode">Marca los vales que quieras usar. El estado se guarda solo en este dispositivo.</p>
+    <div class="rincon-vouchers" id="voucherGrid"></div>
+    <p class="rincon-status" id="voucherStatus" role="status"></p>
+  </div>
+</section>
+<section class="rincon-section" id="diarioPareja" tabindex="-1">
+  <div class="container reveal" data-anim="up">
+    <div class="eyebrow">Cada día cuenta</div><h2>Diario de recuerdos</h2>
+    <div class="rincon-panel">
+      <p class="rincon-note" id="diaryMode">Escribe un recuerdo y añade una foto si quieres. No se sube nada a internet desde este diario; queda en este navegador y se puede borrar.</p>
+      <form class="rincon-form" id="diaryForm">
+        <label>Fecha<input id="diaryDate" type="date" required></label>
+        <label>Título<input id="diaryTitle" maxlength="80" required placeholder="Un día bonito"></label>
+        <label>Recuerdo<textarea id="diaryText" maxlength="1500" rows="4" required placeholder="¿Qué quisieras recordar de hoy?"></textarea></label>
+        <label>Foto opcional<input id="diaryPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <button type="submit" class="btn" id="diarySave">Guardar recuerdo</button>
+      </form>
+      <p class="rincon-status" role="status" id="diaryStatus"></p>
+    </div>
+    <div class="rincon-diary" id="diaryList"></div>
+  </div>
+</section>
+<section class="rincon-section" id="rinconElla" tabindex="-1">
+  <div class="container reveal" data-anim="up">
+    <h2>El rincón de mi niña</h2>
+    <p>Un espacio para dejarme un pedacito de ti, como tú quieras. 🤎</p>
+    <div class="rincon-panel">
+      <p id="ellaMode" class="rincon-note">Conecta el rincón compartido para ver sus publicaciones.</p>
+      <a href="#calendarioPareja" id="ellaConnect">Conectar con la clave de pareja</a>
+      <div id="ellaSession" hidden>
+        <button type="button" class="rincon-action" id="ellaRefresh">Actualizar rincón</button>
+        <form class="rincon-form" id="ellaUnlock">
+          <label>Clave de edición de ella<input id="ellaKey" type="password" autocomplete="off" minlength="43" maxlength="43" required></label>
+          <button class="rincon-action" type="submit">Entrar como autora</button>
+        </form>
+        <button type="button" class="rincon-action" id="ellaLock" hidden>Cerrar edición</button>
+        <form class="rincon-form" id="ellaForm" hidden>
+          <label>Publicar<select id="ellaType"><option value="text">Texto o carta</option><option value="photo">Foto</option><option value="audio">Audio</option><option value="drawing">Dibujo</option></select></label>
+          <label>Título<input id="ellaTitle" maxlength="80" required></label>
+          <label>Mensaje<textarea id="ellaText" maxlength="3000" rows="4" placeholder="Escribe lo que quieras..."></textarea></label>
+          <label id="ellaPhotoArea" hidden>Foto<input id="ellaPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <div id="ellaAudioArea" hidden>
+            <label>Archivo de audio (hasta 1,5 MB)<input id="ellaAudio" type="file" accept="audio/mpeg,audio/mp4,audio/webm,audio/ogg,audio/wav,.m4a,.mp3,.ogg,.wav,.webm"></label>
+            <div class="rincon-sync-actions"><button type="button" class="rincon-action" id="ellaRecord">Grabar voz</button><button type="button" class="rincon-action" id="ellaStop" disabled>Detener</button></div>
+            <audio id="ellaAudioPreview" controls hidden></audio>
+          </div>
+          <div id="ellaDrawingArea" hidden>
+            <div class="rincon-sync-actions"><label>Color<input id="ellaColor" type="color" value="#713e49"></label><label>Grosor<input id="ellaBrush" type="range" min="2" max="22" value="7"></label><button type="button" class="rincon-action" id="ellaClear">Borrar dibujo</button></div>
+            <canvas id="ellaCanvas" width="640" height="420" aria-label="Lienzo para dibujar con el dedo o ratón"></canvas>
+          </div>
+          <button type="submit" class="btn" id="ellaSave">Publicar para nosotros</button>
+          <button type="button" class="rincon-action" id="ellaCancel" hidden>Cancelar edición</button>
+        </form>
+      </div>
+      <p id="ellaStatus" role="status" class="rincon-status"></p>
+    </div>
+    <div id="ellaEntries" class="rincon-diary"></div>
+  </div>
+</section>
+<section class="rincon-section" id="constelacion" tabindex="-1">
+  <div class="container reveal" data-anim="up">
+    <div class="eyebrow">Nuestro universo</div><h2>Constelación de recuerdos</h2>
+    <p>Cada estrella guarda un momento de nuestra historia. Toca una para recordarlo.</p>
+    <div class="rincon-sky" id="memorySky" aria-label="Estrellas de nuestra historia"></div>
+    <article class="rincon-panel rincon-starlight" id="starDetail" aria-live="polite">
+      <h3>Elige una estrella</h3><p>Un recuerdo está esperando por ti.</p>
+    </article>
+    <div class="rincon-install">
+      <button type="button" class="btn" id="installLove" hidden>Instalar nuestra página ♡</button>
+      <p id="installHelp" class="rincon-note">Puedes añadir esta página a la pantalla de inicio desde el menú de tu navegador.</p>
+    </div>
+  </div>
+</section>
+<section class="lm-section" id="limites" tabindex="-1">
   <div class="container reveal" data-anim="up">
     <div class="eyebrow">Nuestros acuerdos</div>
     <h2>Actualización de límites</h2>
@@ -938,114 +1096,15 @@
       </div>
     </div>
 
+    <p class="lm-sub" id="lmMode"></p>
+    <a href="#calendarioPareja" id="lmConnect">Conectar el rincón compartido</a>
+    <button type="button" class="rincon-action" id="lmImport" hidden>Compartir límites de este dispositivo</button>
+    <button type="button" class="rincon-action" id="lmRefresh" hidden>Actualizar límites</button>
     <p class="lm-status" id="lmStatus" aria-live="polite"></p>
   </div>
 </section>
 
-<script>
-(function(){
-  'use strict';
-  const API = '/api/limites', LS = 'limitesLocal';
-  const root = document.getElementById('limites');
-  if (!root) return;
-  const status = document.getElementById('lmStatus');
-  let data = { esposo: [], esposa: [] };
-  let offline = false, editing = null;
 
-  const fmt = ms => new Date(ms).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
-  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
-  const norm = d => ({ esposo: Array.isArray(d && d.esposo) ? d.esposo : [], esposa: Array.isArray(d && d.esposa) ? d.esposa : [] });
-  const clean = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 400);
-
-  function say(msg, warn){ status.textContent = msg || ''; status.classList.toggle('warn', !!warn); }
-  function saveLocal(){ try { localStorage.setItem(LS, JSON.stringify(data)); } catch(e){} }
-  function loadLocal(){ try { return norm(JSON.parse(localStorage.getItem(LS))); } catch(e){ return norm(null); } }
-
-  // ---- Servidor, con respaldo en este dispositivo si no hay conexión ----
-  async function call(method, opts){
-    opts = opts || {};
-    const url = API + (opts.query || '');
-    const r = await fetch(url, {
-      method, cache: 'no-store',
-      headers: opts.body ? { 'content-type': 'application/json' } : undefined,
-      body: opts.body ? JSON.stringify(opts.body) : undefined
-    });
-    if (!r.ok) throw new Error('http ' + r.status);
-    return norm(await r.json());
-  }
-  async function load(){
-    try { data = await call('GET'); offline = false; say(''); saveLocal(); }
-    catch(e){ data = loadLocal(); offline = true; say('Sin conexión con el servidor: por ahora se guarda solo en este dispositivo.', true); }
-    render();
-  }
-  async function act(method, opts, localFn){
-    if (!offline) {
-      try { data = await call(method, opts); saveLocal(); say('Guardado 🤎'); render(); return true; }
-      catch(e){ offline = true; say('No se pudo guardar en el servidor: queda solo en este dispositivo.', true); }
-    }
-    localFn(); saveLocal(); render(); return true;
-  }
-
-  // ---- Pantalla ----
-  function render(){
-    root.querySelectorAll('.lm-col').forEach(col => {
-      const side = col.dataset.side, ul = col.querySelector('.lm-list');
-      ul.textContent = '';
-      const items = data[side];
-      if (!items.length) {
-        const li = document.createElement('li'); li.className = 'lm-empty'; li.textContent = 'Aún no hay límites escritos.';
-        ul.appendChild(li); return;
-      }
-      items.forEach(it => ul.appendChild(editing && editing.id === it.id && editing.side === side ? editRow(side, it) : row(side, it)));
-    });
-  }
-  function row(side, it){
-    const li = document.createElement('li'); li.className = 'lm-item';
-    const p = document.createElement('p'); p.textContent = it.text;
-    const meta = document.createElement('div'); meta.className = 'lm-meta';
-    const date = document.createElement('span'); date.className = 'lm-date';
-    date.textContent = it.edited ? 'Actualizado ' + fmt(it.edited) : fmt(it.ts);
-    const acts = document.createElement('div'); acts.className = 'lm-acts';
-    const ed = document.createElement('button'); ed.type = 'button'; ed.textContent = 'Editar';
-    ed.onclick = () => { editing = { side, id: it.id }; render(); };
-    const del = document.createElement('button'); del.type = 'button'; del.className = 'lm-del'; del.textContent = 'Borrar';
-    del.onclick = () => {
-      if (!del.classList.contains('sure')) { del.classList.add('sure'); del.textContent = '¿Seguro?'; setTimeout(() => { del.classList.remove('sure'); del.textContent = 'Borrar'; }, 3000); return; }
-      act('DELETE', { query: '?side=' + side + '&id=' + encodeURIComponent(it.id) }, () => { data[side] = data[side].filter(x => x.id !== it.id); });
-    };
-    acts.append(ed, del); meta.append(date, acts); li.append(p, meta); return li;
-  }
-  function editRow(side, it){
-    const li = document.createElement('li'); li.className = 'lm-item';
-    const ta = document.createElement('textarea'); ta.maxLength = 400; ta.value = it.text;
-    const btns = document.createElement('div'); btns.className = 'lm-edit-btns';
-    const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'Cancelar';
-    cancel.onclick = () => { editing = null; render(); };
-    const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = 'Guardar';
-    ok.onclick = () => {
-      const text = clean(ta.value); if (!text) return;
-      editing = null;
-      act('PATCH', { body: { side, id: it.id, text } }, () => { const x = data[side].find(y => y.id === it.id); if (x) { x.text = text; x.edited = Date.now(); } });
-    };
-    btns.append(cancel, ok); li.append(ta, btns); setTimeout(() => ta.focus(), 0); return li;
-  }
-
-  // ---- Agregar ----
-  root.querySelectorAll('.lm-col').forEach(col => {
-    const side = col.dataset.side, ta = col.querySelector('textarea'), btn = col.querySelector('.lm-add');
-    async function add(){
-      const text = clean(ta.value); if (!text) { ta.focus(); return; }
-      btn.disabled = true;
-      await act('POST', { body: { side, text } }, () => { data[side].push({ id: uid(), text, ts: Date.now() }); });
-      ta.value = ''; btn.disabled = false;
-    }
-    btn.addEventListener('click', add);
-    ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); add(); } });
-  });
-
-  load();
-})();
-</script>
 
 </main>
 
@@ -1055,26 +1114,60 @@
 </footer>
 
 <div class="music-player" id="musicPlayer">
-  <div class="music-header" onclick="toggleMusicPlayer()">
+  <button type="button" class="music-header" onclick="toggleMusicPlayer()" aria-expanded="false" aria-controls="musicBody">
     <span class="music-icon">🎵</span>
-    <span class="music-title" id="musicTrackLabel">Nuestra playlist</span>
-    <span class="music-toggle" id="musicToggleIcon">▲</span>
-  </div>
-  <div class="music-body" id="musicBody">
-    <div class="music-controls">
-      <button class="music-btn" id="prevBtn" onclick="prevSong(event)">⏮</button>
-      <span class="music-counter" id="musicCounter">0 / 0</span>
-      <button class="music-btn" id="nextBtn" onclick="nextSong(event)">⏭</button>
-    </div>
-    <div class="music-embed-wrap" id="musicEmbedWrap">
-      <audio id="audioPlayer" style="width:100%" controls preload="metadata"></audio>
+    <span class="music-title" id="musicTrackLabel">Nuestra playlist · Spotify</span>
+    <span class="music-toggle" id="musicToggleIcon" aria-hidden="true">▲</span>
+    <span id="spotifyProgress" class="music-progress" hidden aria-hidden="true"></span>
+  </button>
+  <div class="music-body" id="musicBody" inert>
+    <div id="spotifyMusic" role="region" aria-label="Nuestra playlist de Spotify">
+      <a id="spotifyLogin" href="nosotros.html" hidden>Inicia sesión para escuchar nuestra música</a>
+      <div id="spotifySdkTrack" hidden>
+        <img id="spotifyCover" alt="" hidden>
+        <div><strong id="spotifyTrackName">Nuestra playlist</strong><small id="spotifyTrackArtist">Spotify</small></div>
+      </div>
+      <div id="spotifySdkControls" class="spotify-sdk-controls" hidden>
+        <button type="button" id="spotifyPrev" aria-label="Canción anterior" disabled>⏮</button>
+        <button type="button" id="spotifyNext" aria-label="Canción siguiente" disabled>⏭</button>
+        <div class="music-volume" id="spotifyVolumeRow" hidden>
+          <label for="spotifyVolume">Volumen</label>
+          <input id="spotifyVolume" type="range" min="0" max="100" step="1" value="30" disabled>
+          <output id="spotifyVolumeValue" for="spotifyVolume">30%</output>
+        </div>
+      </div>
+      <div id="spotifyEmbed" hidden></div>
+      <div class="spotify-actions" id="spotifyActions" hidden>
+        <button type="button" id="spotifyPlay" disabled>Reproducir</button>
+        <a id="spotifyLink" target="_blank" rel="noopener noreferrer">Abrir en Spotify ↗</a>
+      </div>
+      <p id="spotifyNotice" role="status">Aún no hay una playlist de Spotify.</p>
+      <p id="spotifyVolumeNote" class="spotify-volume-note" hidden>Volumen: usa los controles de tu dispositivo hasta conectar Spotify.</p>
+      <details id="spotifyConnection" hidden>
+        <summary>Conexión de Spotify</summary>
+        <p id="spotifyConnectionStatus" class="spotify-volume-note">Pendiente de configurar la conexión directa.</p>
+        <p class="spotify-volume-note">Al conectar, autorizas a Spotify a compartir los permisos de cuenta y reproducción necesarios para escuchar desde esta página. Los tokens se guardan cifrados y vinculados a tu sesión; al desconectar se eliminan de esta aplicación. El servicio está sujeto a las <a href="https://www.spotify.com/legal/end-user-agreement/" target="_blank" rel="noopener noreferrer">condiciones de Spotify</a> y su <a href="https://www.spotify.com/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">política de privacidad</a>. Puedes retirar el permiso desde <a href="https://www.spotify.com/account/apps/" target="_blank" rel="noopener noreferrer">tus aplicaciones de Spotify</a>.</p>
+        <button type="button" class="spotify-connection-btn" id="spotifyConnect" hidden>Conectar mi Spotify</button>
+        <button type="button" class="spotify-connection-btn" id="spotifyDisconnect" hidden>Desconectar Spotify</button>
+      </details>
+      <details id="spotifySettings" hidden>
+        <summary>Administrar playlist</summary>
+        <form id="spotifyForm" hidden>
+          <label for="spotifyUrl">Enlace de nuestra playlist</label>
+          <input id="spotifyUrl" type="text" inputmode="url" autocomplete="off" maxlength="500" placeholder="https://open.spotify.com/playlist/…">
+          <div class="spotify-actions"><button type="submit">Guardar playlist</button><button type="button" id="spotifyRemove">Quitar</button></div>
+        </form>
+      </details>
     </div>
   </div>
 </div>
 
 <script src="js/data.js"></script>
 <script src="js/main.js"></script>
-<script src="js/museo.js"></script>
+<script src="js/ella-space.js"></script>
+<script src="js/rincon.js"></script>
+<script src="js/profile-menu.js" defer></script>
+<script src="js/spotify-player.js" defer></script>
 <script src="js/capsula.js"></script>
 <script>
 // =====================================================
@@ -1156,3 +1249,8 @@
 </script>
 </body>
 </html>
+
+
+
+
+

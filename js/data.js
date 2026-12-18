@@ -119,3 +119,10 @@ const playlist = [
   {src:"FOR EVA.m4a", title:"For Eva", artist:"Camilo"},
   {src:"MILO J - M.A.I.m4a", title:"M.A.I", artist:"Milo J"},
 ];
+
+const romanticVouchers = [
+  {id:"abrazo", icon:"🫂", title:"Un abrazo muyy largo", text:"Para quedarnos abrazados un buen rato."},
+  {id:"pelis", icon:"🎬", title:"Una tarde de películas", text:"Tú eliges la película y yo preparo los mimos."},
+  {id:"cita", icon:"🌷", title:"Una cita sorpresa", text:"Planearemos juntos un día bonito."},
+  {id:"antojo", icon:"🍪", title:"Un antojito juntos", text:"Algo rico y un rato para conversar."}
+];

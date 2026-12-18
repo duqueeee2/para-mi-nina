@@ -148,8 +148,9 @@
     THREE_LOADING = new Promise((res, rej) => {
       const s = document.createElement('script');
       s.src = THREE_URL;
-      s.onload = () => (window.THREE ? res() : rej(new Error('three')));
-      s.onerror = () => { THREE_LOADING = null; rej(new Error('three')); };
+      const fail = () => { s.remove(); THREE_LOADING = null; rej(new Error('three')); };
+      s.onload = () => (window.THREE ? res() : fail());
+      s.onerror = fail;
       document.head.appendChild(s);
     });
     return THREE_LOADING;
@@ -550,30 +551,39 @@
     if (p.item.type === 'video') return loadVideoPoster(p);
     const img = new Image();
     img.decoding = 'async';
+    let active = true;
+    const cleanup = () => {
+      active = false; img.onload = img.onerror = null; p.cancelLoad = null;
+    };
+    p.cancelLoad = () => {
+      cleanup(); img.removeAttribute('src'); p.state = 'idle';
+    };
     const finish = () => {
-      if (p.state !== 'loading') return;
+      if (!active || p.state !== 'loading') return;
       const s = Math.min(1, TEX_MAX / Math.max(img.naturalWidth, img.naturalHeight));
       const w = Math.max(2, Math.round(img.naturalWidth * s)), h = Math.max(2, Math.round(img.naturalHeight * s));
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       c.getContext('2d').drawImage(img, 0, 0, w, h);
       const tex = new THREE.CanvasTexture(c); tex.anisotropy = aniso;
       if (LOW) { tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; }
-      p.state = 'ready'; setPaintingTexture(p, tex, w / h);
+      cleanup(); p.state = 'ready'; setPaintingTexture(p, tex, w / h);
     };
     img.onload = () => { if (img.decode) img.decode().then(finish, finish); else finish(); };
-    img.onerror = () => { p.state = 'error'; };
+    img.onerror = () => { if (active) { cleanup(); p.state = 'error'; } };
     img.src = p.item.src;
   }
   function loadVideoPoster(p) {
     const v = document.createElement('video');
-    v.muted = true; v.playsInline = true; v.preload = isTouch ? 'metadata' : 'auto'; v.setAttribute('playsinline', '');
-    let done = false;
-    const end = ok => {
+    v.muted = true; v.playsInline = true; v.preload = 'metadata'; v.setAttribute('playsinline', '');
+    let done = false, timeout;
+    const end = (ok, cancelled = false) => {
       if (done) return; done = true;
-      if (!ok && p.state === 'loading') p.state = 'error';
+      clearTimeout(timeout); p.cancelLoad = null;
+      if (!ok && p.state === 'loading') p.state = cancelled ? 'idle' : 'error';
       try { v.removeAttribute('src'); v.load(); } catch (e) { /* nada */ }
     };
-    v.addEventListener('loadedmetadata', () => { try { v.currentTime = Math.min(0.3, (v.duration || 1) / 2); } catch (e) { end(false); } });
+    p.cancelLoad = () => end(false, true);
+    v.addEventListener('loadedmetadata', () => { if (done) return; try { v.currentTime = Math.min(0.3, (v.duration || 1) / 2); } catch (e) { end(false); } });
     v.addEventListener('seeked', () => {
       if (done || p.state !== 'loading') return end(false);
       const w = v.videoWidth || 320, h = v.videoHeight || 240, s = Math.min(1, TEX_MAX / Math.max(w, h));
@@ -587,10 +597,11 @@
       p.state = 'ready'; setPaintingTexture(p, tex, c.width / c.height); end(true);
     });
     v.addEventListener('error', () => end(false));
-    setTimeout(() => end(false), 7000);
+    timeout = setTimeout(() => end(false), 7000);
     v.src = p.item.src;
   }
   function releasePainting(p) {
+    if (p.state === 'loading' && p.cancelLoad) { p.cancelLoad(); return; }
     if (p.state !== 'ready' || !p.tex) return;
     p.tex.dispose(); p.tex = null;
     p.imgMat.map = placeholderTex(p.item.type === 'video'); p.imgMat.needsUpdate = true;
@@ -1143,7 +1154,7 @@
     ui.media.innerHTML = '';
     let el;
     if (it.type === 'video') { el = document.createElement('video'); el.controls = true; el.playsInline = true; el.setAttribute('playsinline', ''); el.autoplay = true; el.src = it.src; }
-    else { el = document.createElement('img'); el.alt = p.title; el.src = it.src; }
+    else { el = document.createElement('img'); el.alt = p.title; el.decoding = 'async'; el.src = it.src; }
     ui.media.appendChild(el);
     ui.eyebrow.textContent = p.room.label + ' · ' + p.room.title;
     ui.title.textContent = p.title;
@@ -1163,7 +1174,7 @@
   function stepDetail(d) {
     if (!detailPainting) return;
     const list = detailPainting.room.paintings, np = list[detailPainting.index + d];
-    if (np) { const v = ui.media.querySelector('video'); if (v) v.pause(); openDetail(np); loadPainting(np); }
+    if (np) { const v = ui.media.querySelector('video'); if (v) v.pause(); openDetail(np); }
   }
 
   // ---------- Bucle principal ----------
@@ -1304,10 +1315,16 @@
     loadTimer += dt;
     if (loadTimer > (LOW ? 0.7 : 0.4)) {
       loadTimer = 0; let started = 0;
+      // Límite global, incluyendo peticiones pendientes de cuadros anteriores.
+      let pending = paintings.filter(p => p.state === 'loading').length;
+      const maxPending = isTouch || LOW ? 2 : 4;
       for (let i = 0; i < paintings.length; i++) {
         const p = paintings[i], fr = p.fr || (p.fr = paintingFrame(p)), d = Math.hypot(fr.x - view.x, fr.z - view.z), vis = p.room.group.visible;
-        if (p.state === 'idle' && vis && d < 24 && started < (LOW ? 1 : 2)) { loadPainting(p); started++; }
-        else if (p.state === 'ready' && (d > 40 || (!vis && d > 26)) && p !== detailPainting) releasePainting(p);
+        if (p.state === 'idle' && vis && d < 24 && pending < maxPending && started < (LOW ? 1 : 2)) { loadPainting(p); started++; pending++; }
+        else if ((p.state === 'ready' || p.state === 'loading') && (d > 40 || (!vis && d > 26)) && p !== detailPainting) {
+          if (p.state === 'loading') pending--;
+          releasePainting(p);
+        }
       }
     }
     mapTimer += dt; if (mapTimer > (LOW ? 0.2 : 0.1)) { mapTimer = 0; drawMap(); }
@@ -1354,7 +1371,7 @@
     if (ui.detail) { ui.detail.classList.remove('open'); ui.media.innerHTML = ''; }
     if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (er) { /* nada */ } }
     plock = false; hoverPos = null; root.classList.remove('plock');
-    paintings.forEach(p => { p.hoverT = 0; releasePainting(p); });   // libera memoria de las fotos al salir
+    paintings.forEach(p => { p.hoverT = 0; releasePainting(p); if (p.state === 'error') p.state = 'idle'; });   // libera memoria de las fotos al salir
     keys.clear(); joy.x = joy.y = 0; mv.f = mv.s = 0; look.id = null; tween = null; locked = false;
     root.classList.remove('open', 'playing');
     document.body.style.overflow = '';
@@ -1369,3 +1386,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.abrirMuseo = openMuseum;
 })();
+
