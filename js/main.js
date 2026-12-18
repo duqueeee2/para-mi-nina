@@ -18,8 +18,9 @@ function renderReasons(){
   const grid = document.getElementById('reasonsGrid');
   if(!grid) return;
 
+  grid.replaceChildren();
   if(!loveReasons.length){
-    const empty = document.createElement('p');
+    const empty = document.createElement('li');
     empty.className = 'reason-empty';
     empty.textContent = 'Esto apenas empieza... pronto va a estar lleno de razones ❤️';
     grid.appendChild(empty);
@@ -27,10 +28,19 @@ function renderReasons(){
   }
 
   loveReasons.forEach((r, i) => {
-    const card = document.createElement('div');
+    const card = document.createElement('li');
     card.className = 'reason reason-card';
-    card.style.transitionDelay = (i * 0.08) + 's';
-    card.innerHTML = `<div class="emoji">${r.emoji || '💗'}</div><p>${r.text}</p>`;
+    card.style.transitionDelay = Math.min(i % 3, 2) * 0.08 + 's';
+
+    const icon = document.createElement('span');
+    icon.className = 'emoji';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = r.emoji || '💗';
+
+    const text = document.createElement('p');
+    text.textContent = r.text;
+
+    card.append(icon, text);
     grid.appendChild(card);
     reasonObserver.observe(card);
   });
@@ -136,9 +146,32 @@ function toggleMusicPlayer(){
 
 
 
+// Abrir o cerrar la carpeta también al navegar a una sorpresa guardada.
+let specialDaysScrollTimer;
+function setSpecialDaysOpen(open, scroll = false) {
+  const button = document.getElementById('dsFolderBtn');
+  const box = document.getElementById('dsContent');
+  const hint = document.getElementById('dsHint');
+  if (!button || !box || !hint) return;
+  clearTimeout(specialDaysScrollTimer);
+  button.classList.toggle('open', open);
+  button.setAttribute('aria-expanded', String(open));
+  hint.textContent = open ? 'Toca para cerrar 🤎' : 'Toca para abrir 💌';
+  box.hidden = !open;
+  box.classList.remove('show');
+  if (open && scroll) {
+    box.classList.add('show');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    specialDaysScrollTimer = setTimeout(() => {
+      if (!box.hidden) box.scrollIntoView({behavior:reduced?'instant':'smooth', block:'start'});
+    }, reduced ? 0 : 350);
+  }
+}
+
 // Navegación accesible: no abre ni modifica datos románticos.
 function focusLoveSection(section) {
   if (!section) return;
+  if (section.closest('#dsContent')) setSpecialDaysOpen(true);
   section.querySelector('.reveal')?.classList.add('show');
   section.focus({preventScroll:true});
   section.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});

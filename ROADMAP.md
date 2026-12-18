@@ -186,3 +186,28 @@ Esta fase no elimina contenido ni agrega todavía cartas o funciones nuevas. Las
 
 - Solo el usuario Duque0508 en el dominio de producción guarda su conexión de Spotify entre sesiones; la autorización PKCE sigue ligada a la sesión que la inicia, los tokens siguen cifrados y nunca se comparten con AmorMio ni con el entorno de prueba. Si existe una autorización previa de la sesión del administrador, se migra al registro individual de producción al consultarla. Desconectar Spotify retira esa vinculación de todos los dispositivos del administrador; cerrar sesión en la página solo cierra la sesión web. La playlist continúa disponible para ambos con el reproductor integrado; cada cuenta Premium puede vincularse por separado para controles directos. La autorización puede caducar o ser revocada por Spotify; en ese caso se permite volver a conectar.
 - Se adaptan pruebas de servidor para migración, persistencia, renovación, revocación, aislamiento y desconexión concurrente; se prueba la interfaz del administrador y la opción de Spotify de AmorMio con SDK simulado. No se cambian los secretos de Netlify ni se comparte una suscripción Premium.
+
+## Rediseño editorial — propuesta para revisión (19/12/2026)
+
+- Portada más íntima en vino, rosa empolvado y marfil; tipografía editorial, espaciado uniforme, botones con bordes suaves y contraste reforzado. Se conservan las cartas, fechas y medios, animaciones de las sorpresas, museo y juego.
+- Nuestros planes muestra primero las fechas importantes y después el acceso compartido y el formulario de cita en dos columnas cuando hay espacio; en móvil sigue el orden natural de lectura. Se preservan los identificadores y controles de sincronización.
+- Spotify se acopla abajo a la derecha en escritorio y se centra en móvil, conservando el embed oficial de 152 px, controles, estados y avisos de autorización. El espacio privado mantiene su fondo claro, con una paleta cálida coherente.
+- Sin modificaciones a JavaScript, almacenamiento, autenticación, OAuth ni configuración Netlify. No se escribe en datos reales. Este PR es únicamente una propuesta visual: el nuevo Deploy Preview, si se genera, puede mostrar el acceso privado no disponible porque el backend de pruebas está limitado al host del PR 2. No ampliar esa autorización ni reutilizar los datos de producción para revisar el diseño.
+- `npm test`: 25/25 aprobadas. Playwright intentado, bloqueado al iniciar Chromium porque el ejecutable real no existe en este entorno. Se añaden comprobaciones de orden, anchos y acceso táctil para CI; pendiente revisar visualmente la vista de prueba con medios y Spotify real. Mantener el PR en borrador hasta la aprobación del dueño.
+
+## Orden por prioridad — revisión del dueño (19/12/2026)
+
+- Día a día: tiempo juntos, planes (acceso directo en el menú), rincón de ella, diario y acuerdos.
+- Historia: comienzo, línea de tiempo, museo, razones y constelación.
+- Sorpresas: días especiales (con el contenido plegado intacto), cuatro meses, cápsula, minijuego y carta final como cierre emotivo.
+- Menú Más agrupado en las mismas secciones; las 15 anclas originales siguen siendo únicas. Se mantiene el enlace directo a Recuerdos. No se cambia contenido, comportamiento ni almacenamiento.
+- `npm test`: 26/26 aprobadas, incluida comprobación del orden y acceso directo a Planes. La CI del rediseño anterior fue exitosa; pendiente CI de esta versión y revisión del dueño en el mismo Deploy Preview PR 7.
+
+
+## Razones y aniversario dentro del rediseño editorial (19/12/2026)
+
+- Se conserva el rediseño editorial del PR 7, los tres capítulos y sus grupos de navegación. No se usa el PR 8 como base porque partía de producción y no incluía este diseño.
+- Las 11 razones conservan sus textos e iconos; se presentan como tarjetas con medallones, tres columnas en escritorio y dos en móvil, con los colores del rediseño. Se respeta la preferencia de movimiento reducido.
+- «Feliz 4 meses» queda dentro de la carpeta Días especiales (3 sorpresas), conservando su fecha, página y acceso directo desde el menú. La navegación abre la carpeta automáticamente. Se mantiene el orden de capítulos y todas las demás secciones.
+
+- `npm test`: 27/27 aprobadas en una copia de los archivos fuente, incluidas las pruebas de orden de capítulos y de la carpeta. Chromium sigue sin ejecutable en este entorno (la ejecución anterior quedó bloqueada); se añade una prueba funcional al conjunto de Playwright para CI. Pendiente revisión visual del mismo Deploy Preview del PR 7. No se modifica producción, Netlify ni almacenamiento real.

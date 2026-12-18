@@ -90,3 +90,28 @@ test('Datos históricos de vales conservados y manifiesto instalable con recurso
   assert.doesNotMatch(read('love-sw.js'),/caches\.|cache\.put/);
 });
 
+
+test('Orden de lectura: día a día, historia, sorpresas y carta final',()=>{
+  const html=read('index.html');
+  const main=html.match(/<main id="content"[\s\S]*?<\/main>/)[0];
+  const ids=[...main.matchAll(/<section[^>]+id="([^"]+)"[^>]+tabindex="-1"/g)].map(x=>x[1]);
+  assert.deepEqual(ids,['tiempoContigo','calendarioPareja','rinconElla','diarioPareja','limites','comienzo','nuestraHistoria','recuerdos','razones','constelacion','diasEspeciales','cuatroMeses','capsula','juegoCorazones','cartaFinal']);
+  assert.match(main,/<section[^>]*id="diasEspeciales"[\s\S]*?<\/section>\s*<div class="ds-content" id="dsContent" hidden>/);
+  const primary=main.match(/<div class="love-nav-bar">[\s\S]*?<\/div>/)[0];
+  assert.match(primary,/href="#calendarioPareja"/);
+  assert.equal((main.match(/class="story-chapter"/g)||[]).length,3);
+  assert.equal((main.match(/class="love-nav-group"/g)||[]).length,3);
+});
+
+
+test('Las razones conservan sus textos y la sorpresa de cuatro meses está en la carpeta',()=>{
+  const html=read('index.html'), main=read('js/main.js');
+  assert.match(html,/<ul id="reasonsGrid" class="reasons"/);
+  assert.match(main,/icon\.textContent = r\.emoji/);
+  assert.match(main,/text\.textContent = r\.text/);
+  const folder=html.slice(html.indexOf('id="dsContent"'),html.indexOf('<!-- ================= CÁPSULA DEL TIEMPO'));
+  assert.match(folder,/<section[^>]+id="cuatroMeses"/);
+  assert.match(folder,/href="cuatro-meses\.html"/);
+  assert.match(html,/3 días guardados/);
+  assert.match(main,/section\.closest\('#dsContent'\)/);
+});
