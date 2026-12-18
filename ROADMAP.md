@@ -186,3 +186,10 @@ Esta fase no elimina contenido ni agrega todavía cartas o funciones nuevas. Las
 
 - Solo el usuario Duque0508 en el dominio de producción guarda su conexión de Spotify entre sesiones; la autorización PKCE sigue ligada a la sesión que la inicia, los tokens siguen cifrados y nunca se comparten con AmorMio ni con el entorno de prueba. Si existe una autorización previa de la sesión del administrador, se migra al registro individual de producción al consultarla. Desconectar Spotify retira esa vinculación de todos los dispositivos del administrador; cerrar sesión en la página solo cierra la sesión web. La playlist continúa disponible para ambos con el reproductor integrado; cada cuenta Premium puede vincularse por separado para controles directos. La autorización puede caducar o ser revocada por Spotify; en ese caso se permite volver a conectar.
 - Se adaptan pruebas de servidor para migración, persistencia, renovación, revocación, aislamiento y desconexión concurrente; se prueba la interfaz del administrador y la opción de Spotify de AmorMio con SDK simulado. No se cambian los secretos de Netlify ni se comparte una suscripción Premium.
+
+
+## Razones y días especiales (19/12/2026)
+
+- Se conservan las 11 razones y sus emojis originales; ahora son tarjetas con iconos en pequeños recuadros, colores rosa, marrón y lavanda, tres columnas en escritorio y dos en móvil. Se mantiene la animación de aparición y se respeta la preferencia de movimiento reducido.
+- Se archiva «Feliz 4 meses» en Días especiales (3 sorpresas), sin cambiar su contenido ni su fecha; el acceso del menú sigue funcionando y abre la carpeta automáticamente.
+- Verificación en una copia de los archivos fuente del repositorio: `npm test` pasó las 26 pruebas. `npm run test:browser` se intentó con Chromium, pero el ejecutable real no está instalado en este entorno; las 23 pruebas de navegador quedaron bloqueadas en el arranque, incluida la nueva prueba de tarjetas y navegación. Próximo paso: correrlas con Chromium disponible y revisar la presentación móvil antes de fusionar o publicar. No se modificó Netlify ni el almacenamiento real.

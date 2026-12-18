@@ -102,16 +102,43 @@ p{color:var(--muted);line-height:1.8}
 .event.locked-event .dot{background:linear-gradient(145deg,#6b5560,#2a1f26);box-shadow:0 0 0 4px #ffffff0f,0 0 16px #00000055}
 .event.locked-event .content{opacity:.9;border-style:dashed}
 
-.reasons{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;margin-top:30px}
-.reason{
-  text-align:left;padding:22px;border:1px solid var(--line);border-radius:20px;
-  background:#ffffff05;transition:.25s;
+/* Por qué te amo: pequeñas tarjetas, cada una con su propio icono. */
+#razones .container{max-width:940px}
+#razones h2{margin-bottom:16px}
+.reason-title-heart{color:var(--pink2);font-size:.7em;vertical-align:baseline}
+#razones .container > p{max-width:620px;margin:0 auto}
+.reasons{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;
+  margin:34px auto 0;list-style:none;padding:0;
 }
-.reason:hover{transform:translateY(-5px);border-color:#ff5f9e66}
-.reason .emoji{font-size:1.8rem}.reason h3{margin:10px 0 5px}.reason p{font-size:.85rem;line-height:1.5}
-.reason-card{opacity:0;transform:translateY(22px);transition:.7s cubic-bezier(.16,.84,.44,1)}
-.reason-card.show{opacity:1;transform:none}
+.reason{
+  position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:154px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  text-align:center;padding:21px 16px;border:1px solid #ff9ac333;border-radius:22px;
+  background:radial-gradient(ellipse at 50% 0%,#ff5f9e18,transparent 66%),linear-gradient(155deg,#261b2b,#17111c);
+  box-shadow:0 12px 30px #0003;
+}
+.reason:nth-child(3n+2){
+  background:radial-gradient(ellipse at 50% 0%,#c79a7b25,transparent 68%),linear-gradient(155deg,#2b2026,#191319);
+  border-color:#d8a58a44;
+}
+.reason:nth-child(3n){
+  background:radial-gradient(ellipse at 50% 0%,#c7a7fa20,transparent 68%),linear-gradient(155deg,#231e31,#17121e);
+  border-color:#c7a7fa38;
+}
+.reason .emoji{
+  display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:18px;
+  font-size:1.75rem;line-height:1;background:#ffcee319;border:1px solid #ffcee332;
+  box-shadow:inset 0 1px #ffffff1a,0 8px 16px #0003;
+}
+.reason p{color:var(--text);font-size:.95rem;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
+.reason-card{opacity:0;translate:0 16px;transition:opacity .5s ease,translate .5s cubic-bezier(.16,.84,.44,1),border-color .25s ease,box-shadow .25s ease}
+.reason-card.show{opacity:1;translate:0}
+@media (hover:hover) and (pointer:fine){
+  .reason-card.show:hover{translate:0 -4px;border-color:#ff9ac388;box-shadow:0 16px 32px #ff5f9e14}
+}
 .reason-empty{color:var(--muted);font-size:.85rem;text-align:center;grid-column:1/-1;padding:20px 0}
+@media (prefers-reduced-motion:reduce){.reason-card{translate:0!important}}
 
 .counter{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:30px 0}
 .timebox{padding:18px;border:1px solid var(--line);border-radius:18px;background:#ffffff05}
@@ -211,7 +238,11 @@ footer{padding:45px 20px 95px;text-align:center;color:#776a73;font-size:.75rem}
 .music-note{font-size:.65rem;color:var(--muted);text-align:center;margin-top:8px}
 
 @media(max-width:600px){
-  .reasons{grid-template-columns:1fr}
+  .reasons{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:24px}
+  .reason{min-height:132px;padding:16px 10px;gap:10px;border-radius:17px}
+  .reason .emoji{width:46px;height:46px;border-radius:14px;font-size:1.45rem}
+  .reason p{font-size:.88rem}
+  .reason:last-child:nth-child(odd){grid-column:1/-1}
   .counter{grid-template-columns:repeat(3,1fr)}
   .timebox{padding:12px 5px}.timebox strong{font-size:1.5rem}
   .card{padding:25px 18px}
@@ -375,16 +406,18 @@ footer{padding:45px 20px 95px;text-align:center;color:#776a73;font-size:.75rem}
 }
 .love-nav-menu[hidden] { display: none; }
 .love-nav-menu a { justify-content: flex-start; text-align: left; padding: 8px; }
-#content > section[id] {
+#content > section[id],
+#dsContent > section[id] {
   scroll-margin-top: calc(72px + env(safe-area-inset-top, 0px));
 }
-#content > section[id]:focus-visible {
+#content > section[id]:focus-visible,
+#dsContent > section[id]:focus-visible {
   outline: 2px solid var(--pink2);
   outline-offset: -2px;
 }
 html:has(#loveNav) { scroll-padding-bottom: 88px; }
 @media (max-width: 600px) {
-  #content > section { min-height: auto; padding-block: 52px; }
+  #content > section, #dsContent > #cuatroMeses { min-height: auto; padding-block: 52px; }
   .love-nav { padding-inline: 6px; }
   .love-nav a, .love-nav button { font-size: .76rem; }
   .love-nav-menu a { font-size: .85rem; }
