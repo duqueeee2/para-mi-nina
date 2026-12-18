@@ -173,3 +173,7 @@ Esta fase no elimina contenido ni agrega todavía cartas o funciones nuevas. Las
 ## Ajuste de credenciales por solicitud del dueño
 
 - Se admite un PIN de cuatro dígitos únicamente para AmorMio en producción; Duque0508 conserva su contraseña y requisito de mínimo 12 caracteres, y el entorno de prueba no admite PIN. Se limita la cuenta a cinco intentos por hora y las sesiones de AmorMio quedan vinculadas a su credencial vigente. No se guarda el PIN ni el hash real en Git, y no se alteran datos compartidos. El PIN es fácil de adivinar; se recomienda una contraseña más larga para proteger recuerdos y mensajes privados.
+
+## Ajuste de nombre del calendario
+
+- La sección y su acceso de navegación pasan a llamarse «Nuestros planes». Se conserva el ID interno `calendarioPareja`, las fechas, los vales, el almacenamiento y toda su lógica. Se actualizan las pruebas Playwright que seleccionan el enlace por su etiqueta visible.
