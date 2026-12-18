@@ -40,15 +40,14 @@
     ella.sessionChanged();
     $('syncForm').hidden=shared()||accountMode;$('syncActions').hidden=!shared();
     $('planMode').textContent=shared()?'Los planes son compartidos entre ustedes.':'Tus planes se guardan únicamente en este navegador.';
-    $('voucherMode').textContent=shared()?'Los dos pueden ver y cambiar el estado de los vales.':'Marca los vales que quieras usar. El estado se guarda solo en este dispositivo.';
     $('lmMode').textContent=shared()?'Los acuerdos son compartidos entre ustedes.':'Sin conectar: los acuerdos se guardan únicamente en este dispositivo.';
     $('lmConnect').hidden=shared();$('lmRefresh').hidden=!shared();updateImport();
     $('diaryMode').textContent=shared()?'Los recuerdos y fotos se almacenan en Netlify y los pueden ver ambos. Borrarlos los quita del rincón compartido.':'Escribe un recuerdo y añade una foto si quieres. No se sube nada a internet desde este diario; queda en este navegador y se puede borrar.';
   };
   const setBusy=value=>{syncBusy=value;for(const id of ['syncConnect','syncRefresh','syncLogout','lmRefresh','lmImport'])$(id).disabled=value;};
   function applyShared(state){
-    plans=state.plans;redeemed=state.redeemed;diary=state.diary;
-    renderPlans();renderVouchers();renderDiary();
+    plans=state.plans;diary=state.diary;
+    renderPlans();renderDiary();
     const next=state.limits;
     if(JSON.stringify(limits)!==JSON.stringify(next)){limits=next;renderLimits();}
     updateImport();
@@ -58,12 +57,12 @@
     limits=readLimits();editingLimit=null;$('lmStatus').textContent='';
     document.querySelectorAll('#limites .lm-write textarea').forEach(x=>x.value='');renderLimits();
     plans=read(planKey).filter(p=>p&&typeof p.id==='string'&&typeof p.title==='string'&&dateValid(p.date));
-    redeemed=read(voucherKey).filter(x=>typeof x==='string');
+
     diary=read(diaryKey).filter(e=>e&&typeof e.id==='string'&&typeof e.title==='string'&&typeof e.text==='string'&&dateValid(e.date));
     $('syncCode').value='';$('planForm').reset();$('planDate').value=today();
     $('diaryForm').reset();$('diaryDate').value=today();
-    for(const status of [planStatus,voucherStatus,diaryStatus])status.textContent='';
-    renderPlans();renderVouchers();renderDiary();modes();syncStatus.textContent=message;
+    for(const status of [planStatus,diaryStatus])status.textContent='';
+    renderPlans();renderDiary();modes();syncStatus.textContent=message;
   }
   async function requestShared(code,op,etag){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
@@ -120,23 +119,6 @@
     if(await change(planKey,next,{type:'plan.add',entry},planStatus)){if(!shared()){plans=next;renderPlans();}$('planTitle').value='';planStatus.textContent=shared()?'Plan compartido guardado.':'Plan guardado en este dispositivo.';}
   });
   renderPlans();
-
-  // Vales reversibles, sin notificar ni canjear en un servidor.
-  const voucherKey='miNina.vouchers.v1', voucherStatus=$('voucherStatus');
-  let redeemed=read(voucherKey).filter(x=>typeof x==='string');
-  function renderVouchers(){
-    const grid=$('voucherGrid');grid.replaceChildren();
-    romanticVouchers.forEach(v=>{
-      const used=redeemed.includes(v.id), card=node('article',undefined,'rincon-coupon'+(used?' redeemed':''));
-      const b=button(used?'Desmarcar':'Marcar como usado',async()=>{
-        const next=used?redeemed.filter(x=>x!==v.id):[...redeemed,v.id];
-        if(await change(voucherKey,next,{type:'voucher.set',id:v.id,used:!used},voucherStatus)){if(!shared()){redeemed=next;renderVouchers();}voucherStatus.textContent=used?'Vale disponible de nuevo.':shared()?'Vale compartido marcado como usado.':'Vale marcado como usado en este dispositivo.';grid.querySelector('[data-voucher="'+v.id+'"]')?.focus();}
-      });
-      b.dataset.voucher=v.id; b.setAttribute('aria-label',(used?'Desmarcar ':'Marcar como usado ')+v.title);
-      card.append(node('span',v.icon),node('strong',v.title),node('p',v.text),node('small',used?'Usado':'Disponible'),b); grid.append(card);
-    });
-  }
-  renderVouchers();
 
   // Fotos pequeñas y locales: no se realizan solicitudes de red.
   const diaryKey='miNina.diary.v1', diaryStatus=$('diaryStatus');
@@ -288,7 +270,7 @@
       const res=await fetch('/api/couple?action=session',{cache:'no-store'}),data=await res.json();
       accountMode=(res.ok&&['Duque0508','AmorMio'].includes(data.user))||res.status===401||!!data.accountMode;
       if(!accountMode)return;
-      $('syncHelp').textContent='Entra a nuestro espacio privado con tu propio usuario para sincronizar planes, vales, diario y acuerdos.';
+      $('syncHelp').textContent='Entra a nuestro espacio privado con tu propio usuario para sincronizar planes, diario y acuerdos.';
       if(res.ok){
         const code='account:'+data.user;
         if(sharedCode===code)return;

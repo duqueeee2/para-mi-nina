@@ -55,8 +55,8 @@ test('La navegación incluye destinos únicos dentro de la sorpresa', () => {
   const html=read('index.html');
   const nav=html.match(/<nav class="love-nav"[\s\S]*?<\/nav>/)[0];
   const targets=[...nav.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);
-  assert.equal(new Set(targets).size,16);
-  assert.doesNotMatch(html,/cartasCuando|cuandoGrid|cuandoDialog|Ábreme cuando/);
+  assert.equal(new Set(targets).size,15);
+  assert.doesNotMatch(html,/cartasCuando|cuandoGrid|cuandoDialog|Ábreme cuando|valesPareja|voucherGrid|Vales de amor/);
   for (const id of targets) {
     assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
     assert.match(html,new RegExp('<section[^>]+id="'+id+'"[^>]+tabindex="-1"'));
@@ -77,7 +77,7 @@ test('El módulo del museo no bloquea la carga inicial y las fotos conservan sus
 });
 
 
-test('Vales y manifiesto instalable con recursos locales',()=>{
+test('Datos históricos de vales conservados y manifiesto instalable con recursos locales',()=>{
   const data=vm.runInNewContext(read('js/data.js')+'\n({ vouchers:romanticVouchers })');
   assert.equal(new Set(data.vouchers.map(v=>v.id)).size,4);
   const manifest=JSON.parse(read('manifest.webmanifest'));
