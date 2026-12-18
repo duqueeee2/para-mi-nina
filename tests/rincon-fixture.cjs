@@ -9,6 +9,7 @@ function fixture(){
       reads++;const rec=records.get(name+':'+key);
       return rec?structuredClone(rec):null;
     },
+    async delete(key){records.delete(name+':'+key);},
     async setJSON(key,data,condition){
       const k=name+':'+key,existing=records.get(k);
       if(condition.onlyIfNew&&existing || condition.onlyIfMatch&&condition.onlyIfMatch!==existing?.etag)return {modified:false};
@@ -18,3 +19,4 @@ function fixture(){
   return {getStore,records,get reads(){return reads;}};
 }
 module.exports={fixture,secret};
+

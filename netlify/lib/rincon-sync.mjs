@@ -1,3 +1,4 @@
+import {accountModeRequested,authenticatedUser} from './couple-api.mjs';
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 const VOUCHERS = new Set(['abrazo','pelis','cita','antojo']);
@@ -118,11 +119,17 @@ export function createHandler({getStore,resolveAccess=accessFor,env=process.env}
   return async req=>{
     try{
       const url=new URL(req.url), access=resolveAccess(url,env);
-      if(!access || !validKey(access.secret))return json({error:'not_configured'},503);
+      if(!access)return json({error:'not_configured'},503);
+      const accountMode=accountModeRequested(url,env);
+      if(accountMode){if(!await authenticatedUser(req,getStore,env))return json({error:'unauthorized'},401);}
+      else {
+      if(!validKey(access.secret))return json({error:'not_configured'},503);
       // Secret is supplied only in Authorization, never query or source code.
       const auth=req.headers.get('authorization')||'';
       const key=auth.startsWith('Bearer ')?auth.slice(7):'';
       if(!validKey(key)||!timingSafeEqual(digest(key),digest(access.secret)))return json({error:'unauthorized'},401);
+      }
+      if(accountMode&&req.method==='POST'&&req.headers.get('origin')!==url.origin)return json({error:'origin'},403);
       if(!['GET','POST'].includes(req.method))return json({error:'method'},405,{allow:'GET, POST'});
       if(req.headers.has('origin')&&req.headers.get('origin')!==url.origin)return json({error:'origin'},403);
       const op=req.method==='POST'?validate(await body(req)):null;
@@ -152,3 +159,4 @@ export function createHandler({getStore,resolveAccess=accessFor,env=process.env}
     }
   };
 }
+

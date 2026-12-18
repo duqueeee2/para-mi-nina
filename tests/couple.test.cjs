@@ -1,0 +1,61 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {randomBytes,randomUUID}=require('node:crypto');
+const {fixture}=require('./rincon-fixture.cjs');
+const base='https://deploy-preview-2--mi-mujeer.netlify.app';
+const pw={Duque0508:'fake-password-for-duque',AmorMio:'fake-password-for-amor'};
+async function setup(){
+ const {hashPassword}=await import('../netlify/lib/couple-session.mjs');
+ const {createCoupleHandler}=await import('../netlify/lib/couple-api.mjs');
+ const f=fixture(),env={COUPLE_PREVIEW_SESSION_KEY:randomBytes(32).toString('base64url'),COUPLE_PREVIEW_DUQUE_HASH:await hashPassword(pw.Duque0508),COUPLE_PREVIEW_AMOR_HASH:await hashPassword(pw.AmorMio),RINCON_SYNC_PREVIEW_KEY:'A'.repeat(43),ELLA_PREVIEW_KEY:'B'.repeat(43)};
+ const h=createCoupleHandler({env,getStore:f.getStore});
+ const req=(op=null,cookie='',query='',origin=base,host=base)=>h(new Request(host+'/api/couple'+query,{method:op?'POST':'GET',headers:{...(op?{'content-type':'application/json',origin}:{}),...(cookie?{cookie}:{})},body:op?JSON.stringify(op):undefined}));
+ const login=async user=>{const r=await req({user,password:pw[user]},'','?action=login');assert.equal(r.status,200);const c=r.headers.get('set-cookie');assert.match(c,/Secure; HttpOnly; SameSite=Strict/);return c.split(';')[0];};
+ return {env,f,req,login};
+}
+test('Cuentas cerradas, contraseña, cookie, origen, host y revocación',async()=>{
+ const {req,login}=await setup();
+ assert.equal((await req()).status,401);
+ assert.equal((await req({user:'tercero',password:'fake-password-other'},'','?action=login')).status,401);
+ assert.equal((await req({user:'Duque0508',password:'incorrect-fake-password'},'','?action=login')).status,401);
+ assert.equal((await req({user:'Duque0508',password:pw.Duque0508},'','?action=login','https://wrong.example')).status,403);
+ const a=await login('Duque0508');assert.equal((await req(null,a+'x')).status,401);
+ assert.equal((await req(null,a,'?action=session')).status,200);
+ assert.equal((await req(null,a,'','', 'https://mi-mujeer.netlify.app')).status,503);
+ assert.equal((await req({},a,'?action=logout')).status,200);
+ assert.equal((await req(null,a)).status,401);
+});
+test('Dos cuentas: edición solo propia, chat, foto/audio, carta, dedicatoria, avisos y lectura',async()=>{
+ const {req,login}=await setup();const a=await login('Duque0508'),b=await login('AmorMio');
+ await req({type:'profile',user:'AmorMio',name:'Perfil A',bio:'Bio A'},a);
+ let data=await (await req(null,b)).json();assert.equal(data.profiles.Duque0508.name,'Perfil A');assert.equal(data.profiles.AmorMio.name,'AmorMio');
+ const id=randomUUID(),photo={mime:'image/jpeg',base64:Buffer.from([255,216,255,217]).toString('base64')};
+ const audio={mime:'audio/mpeg',base64:Buffer.from('ID3fixture').toString('base64')};
+ const sends=[{type:'send',id,kind:'chat',text:'Hola ficticio',attachment:photo},{type:'send',id:randomUUID(),kind:'chat',text:'Audio ficticio',attachment:audio},{type:'send',id:randomUUID(),kind:'letter',text:'Carta ficticia'},{type:'send',id:randomUUID(),kind:'dedication',text:'Dedicatoria ficticia'}];
+ for(const op of sends)assert.equal((await req(op,a)).status,200);
+ data=await (await req(null,b)).json();assert.equal(data.messages.length,4);assert.equal(data.unread,4);assert.equal(data.messages[0].from,'Duque0508');assert.equal(data.messages[0].attachment,undefined);
+ assert.equal((await req(null,'','?media='+id)).status,401);
+ assert.equal((await req(null,b,'?media='+id)).headers.get('content-type'),'image/jpeg');
+ assert.equal((await req({type:'remove',id},b)).status,403);
+ await req({type:'read',through:data.seq},b);assert.equal((await (await req(null,b)).json()).unread,0);
+ assert.equal((await req({type:'remove',id},a)).status,200);
+});
+test('Cuenta individual sustituye las claves antiguas y solo AmorMio edita su rincón',async()=>{
+ const {f,env,login}=await setup(),a=await login('Duque0508'),b=await login('AmorMio');
+ const {createHandler}=await import('../netlify/lib/rincon-sync.mjs'),{createEllaHandler}=await import('../netlify/lib/ella-space.mjs');
+ const handlers={rincon:createHandler({getStore:f.getStore,env}),ella:createEllaHandler({getStore:f.getStore,env})};
+ const call=(path,op,cookie='',extra={})=>handlers[path](new Request(base+'/api/'+path,{method:op?'POST':'GET',headers:{cookie,...(op?{'content-type':'application/json',origin:base}:{}),...extra},body:op?JSON.stringify(op):undefined}));
+ assert.equal((await call('rincon',null,'',{authorization:'Bearer '+env.RINCON_SYNC_PREVIEW_KEY})).status,401);
+ assert.equal((await call('rincon',{type:'voucher.set',id:'abrazo',used:true},a)).status,200);
+ assert.deepEqual((await (await call('rincon',null,b)).json()).redeemed,['abrazo']);
+ const op={type:'add',id:'fixture-ella-123456789',kind:'text',title:'Prueba',text:'Ficticio',media:null};
+ assert.equal((await call('ella',op,a,{'x-ella-key':env.ELLA_PREVIEW_KEY})).status,403);
+ assert.equal((await call('ella',op,b)).status,200);
+ assert.equal((await (await call('ella',null,a)).json()).canEdit,false);
+ assert.equal((await (await call('ella',null,b)).json()).canEdit,true);
+});
+test('La configuración incompleta no habilita cuentas ni conserva acceso por clave',async()=>{
+ const {createCoupleHandler}=await import('../netlify/lib/couple-api.mjs');const {createHandler}=await import('../netlify/lib/rincon-sync.mjs');const f=fixture(),env={COUPLE_PREVIEW_DUQUE_HASH:'bad',RINCON_SYNC_PREVIEW_KEY:'A'.repeat(43)};
+ const h=createCoupleHandler({getStore:f.getStore,env});assert.equal((await h(new Request(base+'/api/couple'))).status,503);
+ const r=createHandler({getStore:f.getStore,env});assert.equal((await r(new Request(base+'/api/rincon',{headers:{authorization:'Bearer '+env.RINCON_SYNC_PREVIEW_KEY}}))).status,401);
+});

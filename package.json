@@ -7,11 +7,12 @@
     "@netlify/blobs-sync": "npm:@netlify/blobs@11.1.7"
   },
   "scripts": {
-    "test": "node --test tests/static.test.cjs tests/rincon-sync.test.cjs tests/ella-space.test.cjs",
-    "test:browser": "node --test tests/smoke.test.cjs"
+    "test": "node --test tests/static.test.cjs tests/rincon-sync.test.cjs tests/ella-space.test.cjs tests/couple.test.cjs",
+    "test:browser": "node --test tests/smoke.test.cjs tests/couple-browser.test.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"
   }
 }
+
 

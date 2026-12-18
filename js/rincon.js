@@ -32,13 +32,13 @@
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)dates();});
   setInterval(dates,60000);
   // Private session: no secret or shared data is persisted on the device.
-  let sharedCode=null, syncBusy=false, syncTag=null;
+  let sharedCode=null, syncBusy=false, syncTag=null, accountMode=false;
   const syncStatus=$('syncStatus');
   const shared=()=>sharedCode!==null;
   const ella=initEllaSpace({getCode:()=>sharedCode});
   const modes=()=>{
     ella.sessionChanged();
-    $('syncForm').hidden=shared();$('syncActions').hidden=!shared();
+    $('syncForm').hidden=shared()||accountMode;$('syncActions').hidden=!shared();
     $('planMode').textContent=shared()?'Los planes son compartidos entre ustedes.':'Tus planes se guardan únicamente en este navegador.';
     $('voucherMode').textContent=shared()?'Los dos pueden ver y cambiar el estado de los vales.':'Marca los vales que quieras usar. El estado se guarda solo en este dispositivo.';
     $('lmMode').textContent=shared()?'Los acuerdos son compartidos entre ustedes.':'Sin conectar: los acuerdos se guardan únicamente en este dispositivo.';
@@ -68,7 +68,7 @@
   async function requestShared(code,op,etag){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
     try{
-      const headers={Authorization:'Bearer '+code};
+      const headers=code.startsWith('account:')?{}:{Authorization:'Bearer '+code};
       if(op)headers['Content-Type']='application/json';
       else if(etag)headers['If-None-Match']=etag;
       const res=await fetch('/api/rincon',{method:op?'POST':'GET',headers,body:op?JSON.stringify(op):undefined,cache:'no-store',signal:controller.signal,redirect:'error'});
@@ -282,7 +282,22 @@
     }catch(e){syncStatus.textContent=e.message||'No se pudo conectar.';}
     finally{setBusy(false);}
   });
-  $('syncLogout').addEventListener('click',()=>{if(!syncBusy&&!$('diarySave').disabled)leaveShared();});
+  $('syncLogout').addEventListener('click',async()=>{if(syncBusy||$('diarySave').disabled)return;if(accountMode){try{const res=await fetch('/api/couple?action=logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(!res.ok&&res.status!==401)throw Error();}catch{syncStatus.textContent='No se pudo cerrar la sesión. Reintenta.';return;}}leaveShared();});
+  async function connectAccount(){
+    try{
+      const res=await fetch('/api/couple?action=session',{cache:'no-store'}),data=await res.json();
+      accountMode=res.ok||res.status===401||!!data.accountMode;
+      if(!accountMode)return;
+      $('syncHelp').textContent='Entra a nuestro espacio privado con tu propio usuario para sincronizar planes, vales, diario y acuerdos.';
+      if(res.ok){
+        const code='account:'+data.user;
+        if(sharedCode===code)return;
+        const state=await requestShared(code);sharedCode=code;editingLimit=null;applyShared(state);renderLimits();syncStatus.textContent='Sesión individual conectada.';
+      }
+      modes();
+    }catch{/* Existing local mode remains usable while offline. */}
+  }
+  connectAccount();
   $('syncRefresh').addEventListener('click',()=>refreshShared(true));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshShared(false);});
   setInterval(()=>refreshShared(false),30000);
@@ -311,3 +326,4 @@
   window.addEventListener('appinstalled',()=>{install.hidden=true;help.textContent='¡Nuestra página ya está instalada!';});
   if('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('./love-sw.js').catch(()=>{});
 })();
+

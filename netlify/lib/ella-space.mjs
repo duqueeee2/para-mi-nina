@@ -1,3 +1,4 @@
+import {accountModeRequested,authenticatedUser} from './couple-api.mjs';
 import {createHash,timingSafeEqual} from 'node:crypto';
 import {accessFor} from './rincon-sync.mjs';
 const KEY=/^[A-Za-z0-9_-]{43}$/;
@@ -39,12 +40,22 @@ export function createEllaHandler({getStore,resolveAccess=resolveElla,env=proces
  return async req=>{
   try{
    const url=new URL(req.url),access=resolveAccess(url,env);
-   if(!access||!KEY.test(access.secret??'')||!KEY.test(access.writer??'')||access.secret===access.writer)return json({error:'not_configured'},503);
-   const auth=req.headers.get('authorization')||'';
-   if(!auth.startsWith('Bearer ')||!matches(auth.slice(7),access.secret))return json({error:'unauthorized'},401);
+   if(!access)return json({error:'not_configured'},503);
+   const accountMode=accountModeRequested(url,env);
+   let canEdit=false;
+   if(accountMode){
+    const user=await authenticatedUser(req,getStore,env);
+    if(!user)return json({error:'unauthorized'},401);
+    canEdit=user==='AmorMio';
+    if(req.method==='POST'&&req.headers.get('origin')!==url.origin)return json({error:'origin'},403);
+   }else{
+    if(!KEY.test(access.secret??'')||!KEY.test(access.writer??'')||access.secret===access.writer)return json({error:'not_configured'},503);
+    const auth=req.headers.get('authorization')||'';
+    if(!auth.startsWith('Bearer ')||!matches(auth.slice(7),access.secret))return json({error:'unauthorized'},401);
+    const supplied=req.headers.get('x-ella-key');canEdit=matches(supplied,access.writer);
+    if(supplied!==null&&!canEdit)return json({error:'writer_required'},403);
+   }
    if(req.headers.has('origin')&&req.headers.get('origin')!==url.origin)return json({error:'origin'},403);
-   const supplied=req.headers.get('x-ella-key'),canEdit=matches(supplied,access.writer);
-   if(supplied!==null&&!canEdit)return json({error:'writer_required'},403);
    if(!['GET','POST'].includes(req.method))return json({error:'method'},405);
    if(req.method==='POST'&&!canEdit)return json({error:'writer_required'},403);
    const op=req.method==='POST'?await parse(req):null;
@@ -85,3 +96,4 @@ export function createEllaHandler({getStore,resolveAccess=resolveElla,env=proces
   }catch{return json({error:'server'},500);}
  };
 }
+

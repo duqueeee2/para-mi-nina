@@ -64,8 +64,8 @@ function initEllaSpace({getCode}){
   async function request(code,secret,op,media){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
     try{
-      const headers={Authorization:'Bearer '+code};
-      if(secret)headers['X-Ella-Key']=secret;
+      const account=code.startsWith('account:'),headers=account?{}:{Authorization:'Bearer '+code};
+      if(secret&&!account)headers['X-Ella-Key']=secret;
       if(op)headers['Content-Type']='application/json';
       const res=await fetch('/api/ella'+(media?'?media='+encodeURIComponent(media):''),{method:op?'POST':'GET',headers,body:op?JSON.stringify(op):undefined,cache:'no-store',redirect:'error',signal:controller.signal});
       if(!res.ok){
@@ -77,8 +77,9 @@ function initEllaSpace({getCode}){
   }
   function modes(){
     $('ellaConnect').hidden=!!pair;$('ellaSession').hidden=!pair;
-    $('ellaUnlock').hidden=!!writer;$('ellaLock').hidden=!writer;form.hidden=!writer;
-    $('ellaMode').textContent=!pair?'Conecta el rincón compartido para ver sus publicaciones.':writer?'Este espacio es tuyo. Solo tú puedes publicar, editar y borrar.':'Puedes leer y escuchar sus publicaciones. Solo ella puede editarlas con su clave personal.';
+    const account=pair?.startsWith('account:');
+    $('ellaUnlock').hidden=!!writer||!!account;$('ellaLock').hidden=!writer||!!account;form.hidden=!writer;
+    $('ellaMode').textContent=!pair?'Conecta el rincón compartido para ver sus publicaciones.':writer?'Este espacio es tuyo. Solo tú puedes publicar, editar y borrar.':'Puedes leer y escuchar sus publicaciones. Solo ella puede editarlas desde su cuenta.';
   }
   function render(){
     release();list.replaceChildren();
@@ -122,14 +123,14 @@ function initEllaSpace({getCode}){
   }
   function sessionChanged(){
     const code=getCode();if(code===pair)return;
-    epoch++;pair=code;writer=null;busy=false;revision=-1;items=[];resetForm();$('ellaKey').value='';status.textContent='';modes();render();
+    epoch++;pair=code;writer=code==='account:AmorMio'?'account':null;busy=false;revision=-1;items=[];resetForm();$('ellaKey').value='';status.textContent='';modes();render();
     if(pair)refresh(true);
   }
   async function refresh(manual=false){
     if(!pair||busy||document.hidden)return;
     const current=epoch;busy=true;if(manual)status.textContent='Actualizando…';
     try{const data=await request(pair,writer);if(epoch!==current)return;apply(data);status.textContent='Rincón actualizado.';}
-    catch(e){if(epoch===current){if(e.status===403&&writer)lock();status.textContent=e.message;}}
+    catch(e){if(epoch===current){if((e.status===403||e.status===401)&&writer)lock();status.textContent=e.message;}}
     finally{if(epoch===current)busy=false;}
   }
   $('ellaRefresh').onclick=()=>refresh(true);
@@ -189,3 +190,4 @@ function initEllaSpace({getCode}){
   setInterval(()=>refresh(),30000);modes();typeChanged();
   return {sessionChanged};
 }
+

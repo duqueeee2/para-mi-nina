@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="same-origin">
+<title>Nosotros · Mi niña</title><link rel="stylesheet" href="css/nosotros.css"><script src="js/nosotros.js" defer></script>
+</head>
+<body>
+<header class="top"><a href="index.html" class="back">← Nuestra historia</a><strong>Nosotros ♡</strong><button id="logout" hidden>Salir</button></header>
+<main>
+<section id="login" class="login card">
+ <div class="heart" aria-hidden="true">♡</div><h1>Un mundo de dos.</h1><p>Este rincón es solamente para nosotros.</p>
+ <form id="loginForm">
+  <label>Usuario<select id="user" autocomplete="username"><option>Duque0508</option><option>AmorMio</option></select></label>
+  <label>Contraseña<input type="password" id="password" autocomplete="current-password" minlength="12" maxlength="256" required></label>
+  <button class="primary">Entrar a nuestro mundo</button>
+ </form>
+</section>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="space" hidden>
+ <nav aria-label="Nuestro espacio" class="tabs">
+  <button data-tab="profiles" aria-pressed="true">Perfiles</button><button data-tab="chat" aria-pressed="false">Chat <span id="unread"></span></button><button data-tab="letters" aria-pressed="false">Cartas ♡</button>
+ </nav>
+ <section id="profiles">
+  <h1>Dos almas, una historia.</h1>
+  <div id="profileCards" class="profiles"></div>
+  <details class="card edit"><summary>Editar mi perfil</summary>
+   <form id="profileForm"><label>Nombre<input id="name" required maxlength="48"></label><label>Sobre mí<textarea id="bio" maxlength="500" rows="3"></textarea></label>
+   <label>Foto de perfil<input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label><label>Portada<input type="file" id="cover" accept="image/jpeg,image/png,image/webp"></label>
+   <label class="check"><input type="checkbox" id="removePhoto"> Quitar foto</label><label class="check"><input type="checkbox" id="removeCover"> Quitar portada</label>
+   <button class="primary">Guardar mi perfil</button></form>
+  </details>
+ </section>
+ <section id="chat" hidden><h1>Entre tú y yo</h1><div class="card conversation"><div id="chatList" class="messages"></div>
+  <form id="chatForm" class="compose"><label>Mensaje<textarea id="chatText" maxlength="4000" rows="2" placeholder="Escríbeme algo bonito..."></textarea></label><label>Foto o audio<input id="chatMedia" type="file" accept="image/jpeg,image/png,image/webp,audio/*"></label><button class="primary">Enviar</button></form>
+  </div></section>
+ <section id="letters" hidden><h1>Palabras para guardar</h1><div id="letterList" class="letters"></div><form id="letterForm" class="card"><h2>Escribir para mi amor</h2><label>Tipo<select id="letterKind"><option value="letter">Carta</option><option value="dedication">Dedicatoria</option></select></label><label>Título<input id="letterTitle" maxlength="100"></label><label>Mensaje<textarea id="letterText" maxlength="4000" rows="6" required></textarea></label><button class="primary">Enviar con amor</button></form></section>
+ <div class="foot"><button id="refresh">Actualizar</button><button id="read">Marcar todo como leído</button></div>
+</section>
+</main>
+</body></html>

@@ -8,14 +8,14 @@ const root = resolve(__dirname,'..');
 const read = p => readFileSync(join(root,p),'utf8');
 
 test('Sintaxis de scripts y funciones de Netlify', () => {
-  const files = ['data.js','limites.mjs','love-sw.js','netlify/lib/rincon-sync.mjs','netlify/lib/ella-space.mjs', ...readdirSync(join(root,'js')).map(x=>'js/'+x), ...readdirSync(join(root,'netlify/functions')).map(x=>'netlify/functions/'+x)];
+  const files = ['data.js','limites.mjs','love-sw.js','netlify/lib/rincon-sync.mjs','netlify/lib/ella-space.mjs','netlify/lib/couple-session.mjs','netlify/lib/couple-api.mjs', ...readdirSync(join(root,'js')).map(x=>'js/'+x), ...readdirSync(join(root,'netlify/functions')).map(x=>'netlify/functions/'+x)];
   for (const file of files.filter(f=>/\.[cm]?js$/.test(f))) {
     const check = spawnSync(process.execPath,['--check',join(root,file)], {encoding:'utf8'});
     assert.equal(check.status,0,file+' '+check.stderr);
   }
 });
 test('Scripts en línea y referencias locales CSS/JS de las páginas principales', () => {
-  for (const file of ['index.html','juego.html']) {
+  for (const file of ['index.html','juego.html','nosotros.html']) {
     const html = read(file);
     for (const [,attrs,body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
       if (!/\bsrc=/.test(attrs)) new vm.Script(body,{filename:file});
@@ -88,3 +88,4 @@ test('Vales y manifiesto instalable con recursos locales',()=>{
   }
   assert.doesNotMatch(read('love-sw.js'),/caches\.|cache\.put/);
 });
+
