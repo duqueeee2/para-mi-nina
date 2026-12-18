@@ -479,3 +479,25 @@ test('Spotify SDK enlazado: volumen real, inicial 30%, pausa y sin audio local',
   assert.deepEqual(errors,[]);
  }finally{await context.close();}
 });
+
+test('Rediseño: fechas antes de los formularios y navegación sin tapar el perfil', async () => {
+  for (const width of [320,390,1280]) {
+    const {context,page,errors}=await open(width);
+    try {
+      await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();
+      await page.locator('#calendarioPareja').scrollIntoViewIfNeeded();
+      const layout=await page.evaluate(()=>{
+        const rect=s=>document.querySelector(s).getBoundingClientRect();
+        const dates=rect('#calendarioPareja .rincon-dates'), sync=rect('#syncPanel'), plan=rect('#planForm');
+        const nav=rect('#loveNavToggle'), profile=rect('#accountToggle'), player=rect('#musicPlayer');
+        return {datesBottom:dates.bottom,syncTop:sync.top,syncRight:sync.right,planLeft:plan.left,planTop:plan.top,navRight:nav.right,profileLeft:profile.left,playerLeft:player.left,playerRight:player.right,viewport:innerWidth};
+      });
+      assert.ok(layout.datesBottom<=layout.syncTop+1,JSON.stringify(layout));
+      if(width>=1280)assert.ok(layout.syncRight<layout.planLeft,JSON.stringify(layout));
+      else assert.ok(layout.planTop>layout.syncTop,JSON.stringify(layout));
+      assert.ok(layout.navRight<=layout.profileLeft+1,JSON.stringify(layout));
+      assert.ok(layout.playerLeft>=0&&layout.playerRight<=layout.viewport+1,JSON.stringify(layout));
+      assert.deepEqual(errors,[]);
+    } finally {await context.close()}
+  }
+});

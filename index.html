@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/rincon.css">
 <link rel="stylesheet" href="css/museo.css">
 <link rel="stylesheet" href="css/capsula.css">
+<link rel="stylesheet" href="css/romantic-refresh.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
@@ -958,10 +959,15 @@
 <section class="rincon-section" id="calendarioPareja" tabindex="-1">
   <div class="container reveal" data-anim="up">
     <div class="eyebrow">Nuestros días</div><h2>Nuestros planes</h2>
+    <div class="rincon-dates">
+      <article class="rincon-date"><span>Próximo mes juntos</span><strong id="nextMonthDate"></strong><small id="nextMonthCount"></small></article>
+      <article class="rincon-date"><span>Próximo aniversario</span><strong id="nextYearDate"></strong><small id="nextYearCount"></small></article>
+    </div>
+    <div class="plans-layout">
     <div class="rincon-panel rincon-sync" id="syncPanel">
       <h3>Nuestro rincón compartido</h3>
-      <p><a class="btn" href="nosotros.html">Entrar a nuestro espacio privado ♡</a></p>
       <p id="syncHelp" class="rincon-note">Entra con su clave privada para compartir planes, diario y límites. Sin conectar, tus cambios se quedan en este navegador.</p>
+      <p class="sync-entry"><a class="btn" href="nosotros.html">Entrar a nuestro espacio privado ♡</a></p>
       <form id="syncForm" class="rincon-form">
         <label>Clave de pareja<input id="syncCode" type="password" autocomplete="off" maxlength="43" minlength="43" required spellcheck="false" autocapitalize="none"></label>
         <button class="btn" id="syncConnect" type="submit">Conectar los dos 💗</button>
@@ -975,10 +981,6 @@
       </div>
       <p id="syncStatus" class="rincon-status" role="status"></p>
     </div>
-    <div class="rincon-dates">
-      <article class="rincon-date"><span>Próximo mes juntos</span><strong id="nextMonthDate"></strong><small id="nextMonthCount"></small></article>
-      <article class="rincon-date"><span>Próximo aniversario</span><strong id="nextYearDate"></strong><small id="nextYearCount"></small></article>
-    </div>
     <div class="rincon-panel">
       <h3>Planeemos una cita</h3>
       <p class="rincon-note" id="planMode">Tus planes se guardan únicamente en este navegador.</p>
@@ -989,6 +991,7 @@
       </form>
       <p class="rincon-status" role="status" id="planStatus"></p>
       <ul class="rincon-list" id="planList"></ul>
+    </div>
     </div>
   </div>
 </section>
