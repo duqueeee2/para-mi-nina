@@ -1,6 +1,6 @@
 # Plan de mejoras — Para mi niña
 
-Base: main, commit 6fcde958b49f3deba54057758ccfdceda1d30cb8. Plan inicial en [ChatGPT](https://chatgpt.com/space/page_1779de794e188191a62ecbde5cd658cc). Actualización: 17 de diciembre de 2026.
+Base: main, commit 6fcde958b49f3deba54057758ccfdceda1d30cb8. Plan inicial en [ChatGPT]([plan original privado en ChatGPT]). Actualización: 17 de diciembre de 2026.
 
 ## Hallazgos de esta fase
 
@@ -169,3 +169,7 @@ Esta fase no elimina contenido ni agrega todavía cartas o funciones nuevas. Las
 - CI fase 12.2: 21/21 estáticas y API, 22/22 Playwright. El dueño indicó que Spotify funciona en la prueba real; el navegador remoto carecía de DRM y no verificó audio ni volumen. Antes de activar producción se comprueban cambios con fixtures aislados. No se escribe en cápsulas o acuerdos reales.
 
 - Verificación local de producción: 22/22 pruebas de código y servidor; Chromium ausente en este entorno, la suite Playwright se verifica en CI. Aviso de permisos y desconexión incluido en el panel Spotify.
+
+## Ajuste de credenciales por solicitud del dueño
+
+- Se admite un PIN de cuatro dígitos únicamente para AmorMio en producción; Duque0508 conserva su contraseña y requisito de mínimo 12 caracteres, y el entorno de prueba no admite PIN. Se limita la cuenta a cinco intentos por hora y las sesiones de AmorMio quedan vinculadas a su credencial vigente. No se guarda el PIN ni el hash real en Git, y no se alteran datos compartidos. El PIN es fácil de adivinar; se recomienda una contraseña más larga para proteger recuerdos y mensajes privados.

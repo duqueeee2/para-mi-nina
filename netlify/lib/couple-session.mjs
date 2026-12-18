@@ -3,15 +3,15 @@ import {promisify} from 'node:util';
 const derive=promisify(scrypt);
 export const USERS=Object.freeze(['Duque0508','AmorMio']);
 const TTL=60*60*24*30;
-const validPassword=p=>typeof p==='string'&&p.length>=12&&p.length<=256;
-export async function hashPassword(password){
- if(!validPassword(password))throw new Error('Invalid password length');
+export const validPassword=(p,allowPin=false)=>typeof p==='string'&&((p.length>=12&&p.length<=256)||(allowPin&&/^\d{4}$/.test(p)));
+export async function hashPassword(password,{allowPin=false}={}){
+ if(!validPassword(password,allowPin))throw new Error('Invalid password length');
  const salt=randomBytes(16);
  const hash=await derive(password,salt,64);
  return salt.toString('hex')+':'+hash.toString('hex');
 }
-export async function verifyPassword(password,record){
- if(!validPassword(password)||typeof record!=='string'||!/^[a-f0-9]{32}:[a-f0-9]{128}$/.test(record))return false;
+export async function verifyPassword(password,record,{allowPin=false}={}){
+ if(!validPassword(password,allowPin)||typeof record!=='string'||!/^[a-f0-9]{32}:[a-f0-9]{128}$/.test(record))return false;
  const [salt,hash]=record.split(':');
  return timingSafeEqual(await derive(password,Buffer.from(salt,'hex'),64),Buffer.from(hash,'hex'));
 }
