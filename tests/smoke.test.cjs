@@ -198,11 +198,12 @@ test('Constelación y retiro de Ábreme cuando: consultar recuerdos sin la secci
     assert.deepEqual(errors,[]);
   } finally {await context.close();}
 });
-test('Calendario y vales: guardar, recargar, revertir',async()=>{
+test('Nuestros planes y vales: guardar, recargar, revertir',async()=>{
   const {context,page,errors}=await open(390);
   try {
     await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();
-    await go(page,'Calendario');
+    await go(page,'Nuestros planes');
+    await page.getByRole('heading',{name:'Nuestros planes',exact:true}).waitFor();
     assert.match(await page.locator('#nextMonthCount').textContent(),/Falta|Es hoy/);
     await page.locator('#planTitle').fill('Plan ficticio de prueba');
     await page.locator('#planDate').fill('2027-02-10');
@@ -213,7 +214,7 @@ test('Calendario y vales: guardar, recargar, revertir',async()=>{
     assert.equal(await page.locator('.rincon-coupon.redeemed').count(),1);
     await page.goto(base+'/');
     await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();
-    await go(page,'Calendario');
+    await go(page,'Nuestros planes');
     assert.match(await page.locator('#planList').textContent(),/Plan ficticio de prueba/);
     await page.getByRole('button',{name:'Quitar plan Plan ficticio de prueba'}).click();
     assert.match(await page.locator('#planList').textContent(),/Todavía no hay planes/);
@@ -266,7 +267,7 @@ test('PWA: manifiesto, worker y aviso sin conexión sin almacenar contenido',asy
 test('Rincón privado: dos celulares, datos locales separados y foto, cerrar sesión',async()=>{
   const a=await open(390),b=await open(375);
   try{
-    for(const {page} of [a,b]){await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();await go(page,'Calendario');}
+    for(const {page} of [a,b]){await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();await go(page,'Nuestros planes');}
     await a.page.locator('#planTitle').fill('Solo local');
     await a.page.getByRole('button',{name:'Guardar plan'}).click();
     await a.page.getByText('Plan guardado en este dispositivo.').waitFor();
@@ -298,12 +299,12 @@ test('Rincón privado: dos celulares, datos locales separados y foto, cerrar ses
     await a.page.locator('#diaryPhoto').setInputFiles(path.join(root,'icons/heart-512.png'));
     await a.page.locator('#diarySave').click();
     await a.page.getByText('Recuerdo compartido guardado.').waitFor();
-    await go(b.page,'Calendario');await b.page.locator('#syncRefresh').click();await go(b.page,'Diario');
+    await go(b.page,'Nuestros planes');await b.page.locator('#syncRefresh').click();await go(b.page,'Diario');
     await b.page.getByText('Foto de prueba compartida').waitFor();
     assert.match(await b.page.locator('#diaryList img').getAttribute('src'),/^data:image\/jpeg;base64,/);
     b.page.once('dialog',d=>d.accept());await b.page.getByRole('button',{name:'Borrar recuerdo'}).click();
     await b.page.getByText('Recuerdo eliminado para ambos.').waitFor();
-    await go(a.page,'Calendario');await a.page.locator('#syncRefresh').click();await a.page.getByText('Rincón actualizado.').waitFor();
+    await go(a.page,'Nuestros planes');await a.page.locator('#syncRefresh').click();await a.page.getByText('Rincón actualizado.').waitFor();
     await a.page.locator('#diaryList article').waitFor({state:'detached'});
     assert.equal(await a.page.locator('#diaryList article').count(),0);
     await a.page.locator('#syncLogout').click();await a.page.getByText('Sesión privada cerrada.',{exact:false}).waitFor();
@@ -323,7 +324,7 @@ test('Límites: compartir locales con permiso y sincronizar alta, edición y bor
     await col(a.page,'esposo').getByRole('button',{name:'Agregar'}).click();
     await a.page.getByText('Límite guardado solo en este dispositivo.').waitFor();
     for(const {page} of [a,b]){
-      await go(page,'Calendario');await page.locator('#syncCode').fill(secret);
+      await go(page,'Nuestros planes');await page.locator('#syncCode').fill(secret);
       await page.locator('#syncConnect').click();await page.getByText('Rincón compartido conectado.').waitFor();
       await go(page,'Acuerdos');
     }
@@ -350,7 +351,7 @@ test('Límites: compartir locales con permiso y sincronizar alta, edición y bor
     await a.page.getByText('Rincón actualizado.').last().waitFor();
     await col(a.page,'esposa').getByText('Acuerdo B editado',{exact:true}).waitFor({state:'detached'});
     assert.doesNotMatch(await col(a.page,'esposa').textContent(),/Acuerdo B editado/);
-    await go(a.page,'Calendario');await a.page.locator('#syncLogout').click();await go(a.page,'Acuerdos');
+    await go(a.page,'Nuestros planes');await a.page.locator('#syncLogout').click();await go(a.page,'Acuerdos');
     await a.page.getByText('Acuerdo local ficticio').waitFor();
     assert.equal(await a.page.evaluate(()=>localStorage.getItem('limitesLocal').includes('Acuerdo ficticio B')),false);
     assert.deepEqual(a.errors,[]);assert.deepEqual(b.errors,[]);
@@ -361,7 +362,7 @@ test('Su rincón: solo ella escribe; el lector ve textos, fotos, dibujos y audio
  const a=await open(390),b=await open(375);
  try{
   for(const {page} of [a,b]){
-   await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();await go(page,'Calendario');
+   await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();await go(page,'Nuestros planes');
    await page.locator('#syncCode').fill(secret);await page.locator('#syncConnect').click();
    await page.getByText('Rincón compartido conectado.').waitFor();await go(page,'Su rincón');
    await page.locator('#ellaStatus').filter({hasText:'Rincón actualizado.'}).waitFor();
