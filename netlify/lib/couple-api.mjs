@@ -1,5 +1,5 @@
 import {createHash,randomBytes} from 'node:crypto';
-import {USERS,verifyPassword,issueSession,readSession,sessionCookie,clearSessionCookie} from './couple-session.mjs';
+import {USERS,validPassword,verifyPassword,issueSession,readSession,sessionCookie,clearSessionCookie} from './couple-session.mjs';
 import {spotifyStatus,spotifyAuth,clearSpotify} from './spotify-auth.mjs';
 
 const DEPLOYMENTS=Object.freeze({
@@ -15,6 +15,7 @@ const MAX_BODY=2200000;
 const headers={'cache-control':'private, no-store','x-content-type-options':'nosniff'};
 const json=(data,status=200,extra={})=>new Response(JSON.stringify(data),{status,headers:{...headers,'content-type':'application/json; charset=utf-8',...extra}});
 const hash=s=>createHash('sha256').update(s).digest('hex');
+const pinAllowed=(config,user)=>config.name==='couple-production-v1'&&user==='AmorMio';
 const cookie=req=>req.headers.get('cookie')?.split(';').map(x=>x.trim()).find(x=>x.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);
 export function accountModeRequested(url,env=process.env){
  const d=deployment(url);
@@ -46,7 +47,7 @@ export async function authenticatedUser(req,getStore,env=process.env){
  const token=cookie(req),session=readSession(token,config.key);if(!session||!session.nonce)return null;
  const record=(await get(storeFor(getStore,config),'session-'+hash(token)))?.data;
  // The server-side record makes logout actually revoke the cookie.
- return record?.user===session.user&&record.exp===session.exp?session.user:null;
+ return record?.user===session.user&&record.exp===session.exp&&(!pinAllowed(config,session.user)||record.credential===hash(config.hashes[session.user]))?session.user:null;
 }
 const blank=()=>({seq:0,profiles:Object.fromEntries(USERS.map(user=>[user,{name:user,bio:'',photo:null,cover:null}])),messages:[],read:{Duque0508:0,AmorMio:0}});
 const textOk=(s,n)=>typeof s==='string'&&s.length<=n;
@@ -109,17 +110,19 @@ export function createCoupleHandler({getStore,env=process.env,spotifyFetch=fetch
    const seed=url.hostname==='mi-mujeer.netlify.app'&&playlistValid(env.COUPLE_PRODUCTION_SPOTIFY_PLAYLIST_ID)?env.COUPLE_PRODUCTION_SPOTIFY_PLAYLIST_ID:null;
    const initialState=()=>({...blank(),...(seed?{spotifyPlaylist:seed}:{})});
    if(req.method==='POST'&&action==='login'){
-    const op=await parse(req,4096);if(!op||!USERS.includes(op.user)||typeof op.password!=='string'||op.password.length<12||op.password.length>256)return json({error:'credentials'},401);
+    const op=await parse(req,4096);if(!op||!USERS.includes(op.user))return json({error:'credentials'},401);
+    const allowPin=pinAllowed(config,op.user);
+    if(!validPassword(op.password,allowPin))return json({error:'credentials'},401);
     // A shared per-account attempt budget survives concurrent serverless invocations.
-    const now=Date.now(),window=15*60*1000;
+    const now=Date.now(),window=(allowPin?60:15)*60*1000,limit=allowPin?5:8;
     const rate=await change(store,'attempts-'+op.user,()=>({start:now,count:0}),s=>{
      const current=now-s.start>=window?{start:now,count:0}:s;
-     return current.count>=8?{error:'rate',status:429}:{next:{...current,count:current.count+1}};
+     return current.count>=limit?{error:'rate',status:429}:{next:{...current,count:current.count+1}};
     });
     if(rate.error)return json({error:rate.error},rate.status);
-    if(!await verifyPassword(op.password,config.hashes[op.user]))return json({error:'credentials'},401);
+    if(!await verifyPassword(op.password,config.hashes[op.user],{allowPin}))return json({error:'credentials'},401);
     const token=issueSession(op.user,config.key),session=readSession(token,config.key);
-    await store.setJSON('session-'+hash(token),{user:session.user,exp:session.exp},{onlyIfNew:true});
+    await store.setJSON('session-'+hash(token),{user:session.user,exp:session.exp,...(allowPin?{credential:hash(config.hashes[session.user])}:{})},{onlyIfNew:true});
     return json({user:session.user},200,{'set-cookie':sessionCookie(token)});
    }
    const user=await authenticatedUser(req,getStore,env);

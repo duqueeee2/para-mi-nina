@@ -143,3 +143,31 @@ test('Producción aislada: cuentas, playlist inicial, OAuth y datos compartidos'
  assert.equal((await get(r,'/api/rincon',a,base)).status,401);
  assert.equal((await req(null,a,'?action=session','https://other.example','https://other.example')).status,503);
 });
+
+test('PIN de cuatro cifras solo para AmorMio en producción, con límite y revocación por cambio de clave',async()=>{
+ const {hashPassword}=await import('../netlify/lib/couple-session.mjs');
+ const live='https://mi-mujeer.netlify.app',pin='0385',nextPin='9423';
+ await assert.rejects(()=>hashPassword(pin));
+ const pinHash=await hashPassword(pin,{allowPin:true});
+ const {env,req}=await setup({env:{
+  COUPLE_PRODUCTION_SESSION_KEY:randomBytes(32).toString('base64url'),
+  COUPLE_PRODUCTION_DUQUE_HASH:await hashPassword('prod-fake-duque-password'),
+  COUPLE_PRODUCTION_AMOR_HASH:pinHash
+ }});
+ const prod=(op=null,cookie='',q='')=>req(op,cookie,q,live,live);
+ const login=(user,password)=>prod({user,password},'','?action=login');
+ assert.equal((await req({user:'AmorMio',password:pin},'','?action=login')).status,401);
+ assert.equal((await login('Duque0508',pin)).status,401);
+ const admin=await login('Duque0508','prod-fake-duque-password');
+ assert.equal(admin.status,200);
+ const old=await login('AmorMio',pin);assert.equal(old.status,200);
+ const oldCookie=old.headers.get('set-cookie').split(';')[0],adminCookie=admin.headers.get('set-cookie').split(';')[0];
+ env.COUPLE_PRODUCTION_AMOR_HASH=await hashPassword(nextPin,{allowPin:true});
+ assert.equal((await prod(null,oldCookie,'?action=session')).status,401);
+ assert.equal((await prod(null,adminCookie,'?action=session')).status,200);
+ assert.equal((await login('AmorMio',pin)).status,401);
+ assert.equal((await login('AmorMio',nextPin)).status,200);
+ assert.equal((await login('AmorMio','0001')).status,401);
+ assert.equal((await login('AmorMio','0002')).status,401);
+ assert.equal((await login('AmorMio',nextPin)).status,429);
+});

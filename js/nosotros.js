@@ -5,7 +5,7 @@ const status=msg=>$('status').textContent=msg;
 async function api(query='',op){
  const res=await fetch('/api/couple'+query,{method:op?'POST':'GET',headers:op?{'Content-Type':'application/json'}:{},body:op?JSON.stringify(op):undefined,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(18000)});
  const data=await res.json().catch(()=>({}));
- if(!res.ok){const e=new Error(({not_configured:'El acceso privado aún necesita activarse en Netlify.',credentials:'Usuario o contraseña incorrectos.',rate:'Demasiados intentos; espera 15 minutos.',unauthorized:'Inicia sesión para continuar.',limit:'El espacio está lleno. Borra mensajes antiguos o envía un archivo más pequeño.',conflict:'Otro cambio llegó al mismo tiempo. Reintenta.',invalid:'Revisa el texto o el formato del archivo.'})[data.error]||'No se pudo completar la solicitud.');e.code=res.status;throw e;}return data;
+ if(!res.ok){const e=new Error(({not_configured:'El acceso privado aún necesita activarse en Netlify.',credentials:'Usuario o contraseña incorrectos.',rate:'Demasiados intentos; espera antes de volver a intentar.',unauthorized:'Inicia sesión para continuar.',limit:'El espacio está lleno. Borra mensajes antiguos o envía un archivo más pequeño.',conflict:'Otro cambio llegó al mismo tiempo. Reintenta.',invalid:'Revisa el texto o el formato del archivo.'})[data.error]||'No se pudo completar la solicitud.');e.code=res.status;throw e;}return data;
 }
 function setSession(user){
  generation++;self=user;state=null;$('login').hidden=!!user;$('space').hidden=!user;$('logout').hidden=!user;document.dispatchEvent(new Event('couple:session'));
