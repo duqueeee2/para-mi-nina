@@ -198,7 +198,7 @@ test('Constelación y retiro de Ábreme cuando: consultar recuerdos sin la secci
     assert.deepEqual(errors,[]);
   } finally {await context.close();}
 });
-test('Nuestros planes y vales: guardar, recargar, revertir',async()=>{
+test('Nuestros planes: guardar, recargar, eliminar sin modificar vales anteriores',async()=>{
   const {context,page,errors}=await open(390);
   try {
     await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();
@@ -209,19 +209,16 @@ test('Nuestros planes y vales: guardar, recargar, revertir',async()=>{
     await page.locator('#planDate').fill('2027-02-10');
     await page.getByRole('button',{name:'Guardar plan'}).click();
     await page.getByText('Plan guardado en este dispositivo.').waitFor();
-    await go(page,'Vales de amor');
-    await page.locator('[data-voucher="abrazo"]').click();
-    assert.equal(await page.locator('.rincon-coupon.redeemed').count(),1);
+    assert.equal(await page.locator('#valesPareja, a[href="#valesPareja"]').count(),0);
+    await page.evaluate(()=>localStorage.setItem('miNina.vouchers.v1',JSON.stringify(['abrazo'])));
     await page.goto(base+'/');
     await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();
     await go(page,'Nuestros planes');
     assert.match(await page.locator('#planList').textContent(),/Plan ficticio de prueba/);
     await page.getByRole('button',{name:'Quitar plan Plan ficticio de prueba'}).click();
     assert.match(await page.locator('#planList').textContent(),/Todavía no hay planes/);
-    await go(page,'Vales de amor');
-    assert.equal(await page.locator('.rincon-coupon.redeemed').count(),1);
-    await page.locator('[data-voucher="abrazo"]').click();
-    assert.equal(await page.locator('.rincon-coupon.redeemed').count(),0);
+    assert.equal(await page.locator('#valesPareja, a[href="#valesPareja"]').count(),0);
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('miNina.vouchers.v1'))),['abrazo']);
     assert.deepEqual(errors,[]);
   } finally {await context.close();}
 });
@@ -286,13 +283,7 @@ test('Rincón privado: dos celulares, datos locales separados y foto, cerrar ses
     await a.page.getByText('Plan compartido guardado.').waitFor();
     await b.page.locator('#syncRefresh').click();
     await b.page.getByText('Cita compartida de prueba').waitFor();
-    await go(b.page,'Vales de amor');
-    await b.page.locator('[data-voucher="abrazo"]').click();
-    await b.page.getByText('Vale compartido marcado como usado.').waitFor();
-    await a.page.locator('#syncRefresh').click();
-    await go(a.page,'Vales de amor');
-    await a.page.locator('.rincon-coupon.redeemed').waitFor({state:'visible'});
-    assert.equal(await a.page.locator('.rincon-coupon.redeemed').count(),1);
+    for(const {page} of [a,b])assert.equal(await page.locator('#valesPareja, a[href="#valesPareja"]').count(),0);
     await go(a.page,'Diario');
     await a.page.locator('#diaryTitle').fill('Foto de prueba compartida');
     await a.page.locator('#diaryText').fill('Solo datos ficticios.');

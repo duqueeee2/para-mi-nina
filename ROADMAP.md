@@ -177,3 +177,7 @@ Esta fase no elimina contenido ni agrega todavía cartas o funciones nuevas. Las
 ## Ajuste de nombre del calendario
 
 - La sección y su acceso de navegación pasan a llamarse «Nuestros planes». Se conserva el ID interno `calendarioPareja`, las fechas, los vales, el almacenamiento y toda su lógica. Se actualizan las pruebas Playwright que seleccionan el enlace por su etiqueta visible.
+
+## Retiro de la sección de vales de amor
+
+- Por solicitud del dueño, se retiran la sección y el enlace del menú, las referencias visibles y la lógica de renderizado/canje del frontend. Se conservan los datos históricos locales y compartidos, la definición original y el contrato del servidor; no se ejecutan operaciones de borrado ni se cambian otras funciones. Las pruebas verifican ausencia de la sección y conservación de los datos locales previos, además de la sincronización de planes y recuerdos.
