@@ -1118,6 +1118,7 @@
     <span class="music-icon">🎵</span>
     <span class="music-title" id="musicTrackLabel">Nuestra playlist</span>
     <span class="music-toggle" id="musicToggleIcon" aria-hidden="true">▲</span>
+    <span id="spotifyProgress" class="music-progress" hidden aria-hidden="true"></span>
   </button>
   <div class="music-body" id="musicBody" inert>
     <div id="spotifyOptions" hidden>
@@ -1135,20 +1136,29 @@
     <div class="music-embed-wrap" id="musicEmbedWrap">
       <audio id="audioPlayer" style="width:100%" controls preload="none"></audio>
     </div>
+    <div class="music-volume">
+      <label for="musicVolume">Volumen</label>
+      <input id="musicVolume" type="range" min="0" max="100" step="1" value="30">
+      <output id="musicVolumeValue" for="musicVolume">30%</output>
     </div>
-    <section id="spotifyMusic" hidden aria-label="Nuestra playlist de Spotify">
-      <p id="spotifyNotice" role="status">Aún no hay una playlist de Spotify.</p>
+    </div>
+    <div id="spotifyMusic" role="region" hidden aria-label="Nuestra playlist de Spotify">
       <div id="spotifyEmbed" hidden></div>
       <div class="spotify-actions" id="spotifyActions" hidden>
         <button type="button" id="spotifyPlay" disabled>Reproducir</button>
         <a id="spotifyLink" target="_blank" rel="noopener noreferrer">Abrir en Spotify ↗</a>
       </div>
-      <form id="spotifyForm" hidden>
-        <label for="spotifyUrl">Enlace de nuestra playlist</label>
-        <input id="spotifyUrl" type="text" inputmode="url" autocomplete="off" maxlength="500" placeholder="https://open.spotify.com/playlist/…">
-        <div class="spotify-actions"><button type="submit">Guardar playlist</button><button type="button" id="spotifyRemove">Quitar</button></div>
-      </form>
-    </section>
+      <p id="spotifyNotice" role="status">Aún no hay una playlist de Spotify.</p>
+      <p id="spotifyVolumeNote" class="spotify-volume-note" hidden>Volumen de Spotify: usa los controles de tu dispositivo.</p>
+      <details id="spotifySettings" hidden>
+        <summary>Administrar playlist</summary>
+        <form id="spotifyForm" hidden>
+          <label for="spotifyUrl">Enlace de nuestra playlist</label>
+          <input id="spotifyUrl" type="text" inputmode="url" autocomplete="off" maxlength="500" placeholder="https://open.spotify.com/playlist/…">
+          <div class="spotify-actions"><button type="submit">Guardar playlist</button><button type="button" id="spotifyRemove">Quitar</button></div>
+        </form>
+      </details>
+    </div>
   </div>
 </div>
 

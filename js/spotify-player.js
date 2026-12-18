@@ -6,11 +6,39 @@
   const local = $('localMusic'), audio = $('audioPlayer'), embed = $('spotifyEmbed');
   const notice = $('spotifyNotice'), form = $('spotifyForm'), input = $('spotifyUrl');
   const play = $('spotifyPlay'), link = $('spotifyLink'), actions = $('spotifyActions'), label = $('musicTrackLabel');
+  const progress = $('spotifyProgress'), settings = $('spotifySettings'), volumeNote = $('spotifyVolumeNote');
+  const volume = $('musicVolume'), volumeValue = $('musicVolumeValue');
+  let desiredVolume = 30;
+  try {
+    const saved = localStorage.getItem('couple.music.volume');
+    if (saved !== null && Number.isFinite(Number(saved))) desiredVolume = Math.max(0, Math.min(100, Number(saved)));
+  } catch {}
+  function setLocalVolume(value) {
+    try { audio.volume = value / 100; } catch {}
+    if (Math.abs(audio.volume - value / 100) > .02) {
+      volume.disabled = true; volumeValue.textContent = 'Dispositivo';
+      volume.setAttribute('aria-label','Volumen: controla el sonido desde tu dispositivo');
+    } else {
+      volume.value = String(Math.round(audio.volume * 100));
+      volumeValue.textContent = volume.value + '%';
+    }
+  }
+  setLocalVolume(desiredVolume);
+  volume.addEventListener('input', () => {
+    const value = Number(volume.value); setLocalVolume(value);
+    if (!volume.disabled) try { localStorage.setItem('couple.music.volume', String(value)); } catch {}
+  });
+  audio.addEventListener('volumechange', () => {
+    if (volume.disabled) return;
+    volume.value = String(Math.round(audio.volume * 100));
+    volumeValue.textContent = volume.value + '%';
+    try { localStorage.setItem('couple.music.volume', volume.value); } catch {}
+  });
   const valid = id => typeof id === 'string' && /^[A-Za-z0-9]{22}$/.test(id);
   const playlistUrl = id => 'https://open.spotify.com/playlist/' + id;
   let playlistId = null, user = null, mode = 'local', localLabel = label.textContent;
   let controller = null, apiPromise, generation = 0, ready = false, started = false, wantPlay = false, waiting = false;
-  let requestVersion = 0;
+  let requestVersion = 0, playing = false;
   function parseLink(value) {
     const text = value.trim();
     if (text.startsWith('spotify:playlist:')) {
@@ -39,6 +67,8 @@
     ++generation; ready = false; wantPlay = false; waiting = false;
     if (controller) { try { controller.destroy(); } catch {} }
     controller = null; embed.replaceChildren(); play.disabled = true;
+    playing = false; play.textContent = 'Reproducir';
+    progress.hidden = true; progress.style.setProperty('--spotify-progress','0%');
   }
   function openPlayer() {
     if (!$('musicBody').classList.contains('open')) toggleMusicPlayer();
@@ -48,10 +78,10 @@
     wantPlay = true;
     audio.pause();
     if (!ready || !controller) {
-      notice.textContent = 'Cargando Spotify. Si no arranca, toca el reproductor.';
+      notice.textContent = 'Cargando Spotify…';
       return;
     }
-    notice.textContent = 'Si no comienza, toca reproducir en Spotify.';
+    notice.textContent = 'Si no comienza, toca el reproductor.';
     try { controller.play(); } catch { notice.textContent = 'Toca reproducir en el reproductor de Spotify.'; }
   }
   function fallback(at) {
@@ -79,16 +109,24 @@
         c.addListener('ready', () => {
           if (at !== generation) return;
           ready = true; waiting = false; play.disabled = false;
-          notice.textContent = 'Lista para escuchar. Spotify puede pedirte iniciar sesión.';
+          notice.textContent = 'Lista para escuchar.';
           if (wantPlay) tryPlay();
         });
         c.addListener('playback_started', () => {
           if (at !== generation) return;
-          audio.pause(); notice.textContent = 'Escuchando nuestra playlist.';
+          audio.pause(); playing = true; play.textContent = 'Pausar'; notice.textContent = 'Escuchando nuestra playlist.';
         });
         c.addListener('playback_update', e => {
-          if (at === generation && e.data && e.data.isPaused === false) {
-            audio.pause(); notice.textContent = 'Escuchando nuestra playlist.';
+          if (at !== generation || !e.data) return;
+          if (typeof e.data.isPaused === 'boolean') {
+            playing = !e.data.isPaused;
+            play.textContent = playing ? 'Pausar' : 'Reproducir';
+            if (playing) audio.pause();
+            notice.textContent = playing ? 'Escuchando nuestra playlist.' : 'En pausa.';
+          }
+          if (Number.isFinite(e.data.position) && Number.isFinite(e.data.duration) && e.data.duration > 0) {
+            progress.hidden = false;
+            progress.style.setProperty('--spotify-progress', Math.max(0, Math.min(100, 100 * e.data.position / e.data.duration)) + '%');
           }
         });
       });
@@ -119,9 +157,9 @@
     const changed = playlistId !== nextId;
     user = nextUser; playlistId = nextId;
     options.hidden = !user;
-    form.hidden = user !== 'Duque0508'; input.value = playlistId && user === 'Duque0508' ? playlistUrl(playlistId) : '';
+    settings.hidden = form.hidden = user !== 'Duque0508'; if (user !== 'Duque0508' || !playlistId) settings.open = user === 'Duque0508' && !playlistId; input.value = playlistId && user === 'Duque0508' ? playlistUrl(playlistId) : '';
     $('spotifyRemove').disabled = !playlistId;
-    embed.hidden = actions.hidden = !playlistId;
+    embed.hidden = actions.hidden = volumeNote.hidden = !playlistId;
     if (playlistId) link.href = playlistUrl(playlistId); else link.removeAttribute('href');
     if (!user) select('local');
     else if (playlistId && mode === 'local' && changed) select('spotify');
@@ -145,13 +183,20 @@
       const r = await fetch('/api/couple?action=spotify', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'spotify.set',playlistId:id}),cache:'no-store',redirect:'error'});
       if (!r.ok) throw Error('No se pudo guardar. Comprueba tu sesión e inténtalo de nuevo.');
       apply(await r.json()); if (mode !== 'spotify') select('spotify');
+      if (id) settings.open = false;
       if (!id) notice.textContent = 'Playlist retirada. Pueden seguir escuchando sus canciones.';
     } catch (e) { notice.textContent = e.message; }
     finally { for (const b of form.querySelectorAll('button')) b.disabled = false; $('spotifyRemove').disabled = !playlistId; }
   }
   $('localMode').addEventListener('click', () => select('local'));
   $('spotifyMode').addEventListener('click', () => select('spotify'));
-  play.addEventListener('click', tryPlay);
+  play.addEventListener('click', () => {
+    if (playing && ready && controller) {
+      try { controller.pause(); } catch { notice.textContent = 'Usa los controles del reproductor.'; }
+      return;
+    }
+    tryPlay();
+  });
   form.addEventListener('submit', e => {
     e.preventDefault(); const id = parseLink(input.value);
     if (!id) { notice.textContent = 'Pega un enlace válido de una playlist de Spotify.'; return; }

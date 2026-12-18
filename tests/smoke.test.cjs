@@ -92,6 +92,10 @@ test('Playlist: abrir con teclado, avanzar y retroceder sin reproducción autom�
     await page.keyboard.press('Enter');
     assert.equal(await toggle.getAttribute('aria-expanded'),'true');
     const initial = await page.locator('#musicTrackLabel').textContent();
+    assert.equal(await page.locator('#audioPlayer').evaluate(a=>a.volume),.3);
+    await page.locator('#musicVolume').fill('22');
+    assert.equal(await page.locator('#audioPlayer').evaluate(a=>a.volume),.22);
+    assert.equal(await page.locator('#musicVolumeValue').textContent(),'22%');
     await page.locator('#musicPlayer #nextBtn').click();
     assert.notEqual(await page.locator('#musicTrackLabel').textContent(),initial);
     await page.locator('#musicPlayer #prevBtn').click();
@@ -99,6 +103,8 @@ test('Playlist: abrir con teclado, avanzar y retroceder sin reproducción autom�
     assert.equal(await page.locator('#audioPlayer').evaluate(a=>a.paused),true);
     await toggle.click();
     assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+    await page.reload();
+    await page.waitForFunction(()=>document.getElementById('audioPlayer').volume===.22);
     assert.deepEqual(errors,[]);
   } finally { await context.close(); }
 });
@@ -418,7 +424,7 @@ test('Menú superior en portada y Spotify compartido con reproductor simulado', 
       await route.fulfill({json:{user,playlistId}});
     });
     await context.route('https://open.spotify.com/embed/iframe-api/v1', route=>route.fulfill({contentType:'application/javascript',body:
-      'window.onSpotifyIframeApiReady({createController(node,opts,cb){const listeners={};const c={addListener(k,v){listeners[k]=v},play(){window.fakePlays=(window.fakePlays||0)+1;listeners.playback_started?.()},destroy(){window.fakeDestroyed=true}};cb(c);setTimeout(()=>listeners.ready?.(),0)}});'}));
+      'window.onSpotifyIframeApiReady({createController(node,opts,cb){const listeners={};const frame=document.createElement("iframe");frame.srcdoc="<p>Playlist ficticia</p>";frame.title="Spotify simulado";node.replaceWith(frame);const c={addListener(k,v){listeners[k]=v},play(){window.fakePlays=(window.fakePlays||0)+1;listeners.playback_started?.();listeners.playback_update?.({data:{isPaused:false,position:30000,duration:120000}})},pause(){listeners.playback_update?.({data:{isPaused:true,position:30000,duration:120000}})},destroy(){window.fakeDestroyed=true;frame.remove()}};cb(c);setTimeout(()=>listeners.ready?.(),0)}});'}));
     await page.reload();
     await page.locator('.music-header').click();
     await page.locator('#spotifyMode').click();
@@ -430,9 +436,26 @@ test('Menú superior en portada y Spotify compartido con reproductor simulado', 
     await page.getByRole('button',{name:'Guardar playlist'}).click();
     await page.waitForFunction(()=>!document.getElementById('spotifyPlay').disabled);
     assert.equal(playlistId,fakeId);
+    assert.equal(await page.locator('#spotifySettings').evaluate(e=>e.open),false);
+    for (const width of [390,320]) {
+      await page.setViewportSize({width,height:800});
+      const measures=await page.locator('#spotifyMusic').evaluate(e=>{
+        const frame=e.querySelector('iframe').getBoundingClientRect(), panel=e.getBoundingClientRect();
+        return {display:getComputedStyle(e).display,height:panel.height,width:panel.width,frameWidth:frame.width,frameHeight:frame.height};
+      });
+      assert.equal(measures.display,'block');
+      assert.ok(measures.height<350,JSON.stringify(measures));
+      assert.ok(measures.frameWidth>=measures.width-2 && measures.frameHeight===152,JSON.stringify(measures));
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    }
+    await page.setViewportSize({width:390,height:800});
     await page.locator('.music-header').click();
     await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();
     await page.waitForFunction(()=>window.fakePlays===1);
+    await page.getByRole('button',{name:'Pausar',exact:true}).waitFor();
+    assert.equal(await page.locator('#spotifyProgress').evaluate(e=>e.style.getPropertyValue('--spotify-progress')),'25%');
+    await page.locator('#spotifyPlay').click();
+    await page.getByRole('button',{name:'Reproducir',exact:true}).waitFor();
     await page.locator('#loveNav').getByRole('link',{name:'Recuerdos'}).click();
     assert.equal(await page.evaluate(()=>window.fakeDestroyed),undefined);
     await page.locator('.music-header').click();
@@ -443,6 +466,7 @@ test('Menú superior en portada y Spotify compartido con reproductor simulado', 
     await page.locator('.music-header').click();
     await page.locator('#spotifyLink').waitFor();
     assert.equal(await page.locator('#spotifyForm').isVisible(),false);
+    assert.equal(await page.locator('#spotifySettings').isVisible(),false);
     assert.equal(await page.locator('#spotifyLink').getAttribute('href'),'https://open.spotify.com/playlist/'+fakeId);
     assert.deepEqual(errors,[]);
   } finally { await context.close(); }

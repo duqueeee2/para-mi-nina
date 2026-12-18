@@ -409,16 +409,31 @@ html:has(#loveNav) { scroll-padding-bottom: 88px; }
 #museoDeferredStatus { margin-top: 12px; font-size: .85rem; }
 
 
-/* Shared Spotify playlist; the original audio remains available as an alternative. */
-.music-body.open{max-height:min(65vh,560px);max-height:min(65dvh,560px);overflow:auto;overscroll-behavior:contain}
-.music-source,.spotify-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
-.music-source button,.spotify-actions button,.spotify-actions a{flex:1;min-height:40px;padding:8px;border-radius:10px;border:1px solid #916478;background:#362536;color:#fce5ef;font:inherit;font-size:.8rem;text-align:center;text-decoration:none;cursor:pointer}
-.music-source button[aria-pressed="true"]{background:#f2bfd0;color:#402639;border-color:#f2bfd0}
-.spotify-actions button:disabled{opacity:.5;cursor:default}
-#spotifyMusic{font:inherit;font-size:.82rem;color:#fce5ef}
-#spotifyNotice{margin:8px 0;line-height:1.4}
-#spotifyEmbed{min-height:152px;width:100%}
-#spotifyEmbed iframe{display:block;width:100%;max-width:100%;border:0;border-radius:12px}
-#spotifyForm{display:grid;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid #ffffff24}
+
+/* Compact floating player. Isolated from the full-screen story sections. */
+.music-player{width:min(400px,calc(100vw - 24px));border:1px solid #98647865;box-shadow:0 8px 32px #0008;border-radius:17px;background:#211622f8}
+.music-header{position:relative;min-height:48px;padding:12px 15px;gap:9px}
+.music-icon{display:grid;place-items:center;width:30px;height:30px;flex:none;background:#f2bfd01a;border-radius:9px}
+.music-title{font-weight:500;letter-spacing:.01em}
+.music-progress{position:absolute;bottom:0;left:0;height:2px;width:var(--spotify-progress,0%);background:#f2bfd0;pointer-events:none}
+.music-body{padding-inline:12px}
+.music-body.open{max-height:min(58vh,400px);max-height:min(58dvh,400px);padding-bottom:12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#956b87 transparent}
+.music-source{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;background:#ffffff09;border:1px solid #ffffff12;border-radius:11px;margin:4px 0 10px}
+.music-source button,.spotify-actions button,.spotify-actions a{min-width:0;min-height:42px;padding:8px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:#f6dfe8;font:inherit;font-size:.77rem;text-align:center;text-decoration:none;cursor:pointer}
+.music-source button[aria-pressed="true"]{background:#f2bfd0;color:#402639}
+#spotifyMusic{display:block;min-height:0;padding:0;width:100%;font:inherit;font-size:.78rem;color:#fce5ef}
+#spotifyEmbed{min-height:152px;width:100%;overflow:hidden;border-radius:12px;background:#ffffff08}
+#spotifyEmbed iframe{display:block;width:100%;max-width:100%;height:152px;border:0;border-radius:12px}
+.spotify-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 0}
+.spotify-actions button,.spotify-actions a{display:grid;place-items:center;line-height:1.3;background:#ffffff09;border-color:#ffffff20}
+.spotify-actions button:disabled{opacity:.45;cursor:default}
+#spotifyNotice{margin:8px 0 0;line-height:1.4;color:#e6c8d6}
+.spotify-volume-note{font-size:.72rem;color:#cfb6c5;line-height:1.4;margin-top:5px}
+#spotifySettings{margin-top:9px;border-top:1px solid #ffffff18}
+#spotifySettings summary{cursor:pointer;min-height:42px;padding:12px 0 4px;color:#f2bfd0;font-size:.78rem}
+#spotifyForm{display:grid;gap:6px;padding:5px 0 3px}
 #spotifyUrl{min-width:0;width:100%;border:1px solid #916478;border-radius:9px;padding:10px;background:#251b29;color:#fff;font-size:16px}
-.music-source button:focus-visible,.spotify-actions :focus-visible,#spotifyUrl:focus-visible{outline:2px solid #f3b6cf;outline-offset:2px}
+.music-volume{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:.78rem;color:#f4dce6;padding-top:5px;min-height:44px}
+#musicVolume{min-width:0;width:100%;height:32px;accent-color:#f2bfd0;cursor:pointer}
+#musicVolumeValue{min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+.music-source button:focus-visible,.spotify-actions :focus-visible,#spotifyUrl:focus-visible,#musicVolume:focus-visible,#spotifySettings summary:focus-visible{outline:2px solid #f3b6cf;outline-offset:2px}

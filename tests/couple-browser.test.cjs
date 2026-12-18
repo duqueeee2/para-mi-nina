@@ -35,7 +35,7 @@ test('Dos celulares: inicio de sesión, perfil, chat, carta, avisos y sesión re
   await a.page.getByRole('button',{name:'Chat',exact:true}).click();await a.page.locator('#chatText').fill('Mensaje ficticio');await a.page.getByRole('button',{name:'Enviar',exact:true}).click();await a.page.getByText('Mensaje ficticio',{exact:true}).waitFor();
   await b.page.getByRole('button',{name:'Actualizar',exact:true}).click();await b.page.getByRole('button',{name:'Chat (1)'}).click();await b.page.getByText('Mensaje ficticio',{exact:true}).waitFor();
   await b.page.getByRole('button',{name:'Cartas ♡'}).click();await b.page.locator('#letterTitle').fill('Carta de prueba');await b.page.locator('#letterText').fill('Todo ficticio');await b.page.getByRole('button',{name:'Enviar con amor'}).click();await b.page.getByRole('heading',{name:'Carta de prueba'}).waitFor();
-  await a.page.reload();await a.page.locator('#profileCards article').first().waitFor();await a.page.getByRole('button',{name:'Cartas ♡'}).click();await a.page.getByRole('heading',{name:'Carta de prueba'}).waitFor();
+  await a.page.reload();await a.page.getByRole('button',{name:'Cartas ♡'}).waitFor();await a.page.getByRole('button',{name:'Cartas ♡'}).click();await a.page.getByRole('heading',{name:'Carta de prueba'}).waitFor();
   for(const x of [a,b]){assert.deepEqual(x.errors,[]);assert.ok(await x.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
   await a.page.getByRole('button',{name:'Menú de perfil'}).click();await a.page.getByRole('button',{name:'Salir',exact:true}).click();await a.page.locator('#login').waitFor();await a.page.reload();await a.page.locator('#login').waitFor();assert.equal(await a.page.locator('#space').isVisible(),false);
  }finally{await browser.close();}
