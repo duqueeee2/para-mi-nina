@@ -8,14 +8,14 @@ const root = resolve(__dirname,'..');
 const read = p => readFileSync(join(root,p),'utf8');
 
 test('Sintaxis de scripts y funciones de Netlify', () => {
-  const files = ['data.js','limites.mjs','love-sw.js','netlify/lib/rincon-sync.mjs','netlify/lib/ella-space.mjs','netlify/lib/couple-session.mjs','netlify/lib/couple-api.mjs', ...readdirSync(join(root,'js')).map(x=>'js/'+x), ...readdirSync(join(root,'netlify/functions')).map(x=>'netlify/functions/'+x)];
+  const files = ['data.js','limites.mjs','love-sw.js','netlify/lib/rincon-sync.mjs','netlify/lib/ella-space.mjs','netlify/lib/couple-session.mjs','netlify/lib/couple-api.mjs','netlify/lib/spotify-auth.mjs', ...readdirSync(join(root,'js')).map(x=>'js/'+x), ...readdirSync(join(root,'netlify/functions')).map(x=>'netlify/functions/'+x)];
   for (const file of files.filter(f=>/\.[cm]?js$/.test(f))) {
     const check = spawnSync(process.execPath,['--check',join(root,file)], {encoding:'utf8'});
     assert.equal(check.status,0,file+' '+check.stderr);
   }
 });
 test('Scripts en línea y referencias locales CSS/JS de las páginas principales', () => {
-  for (const file of ['index.html','juego.html','nosotros.html']) {
+  for (const file of ['index.html','juego.html','nosotros.html','spotify-connect.html']) {
     const html = read(file);
     for (const [,attrs,body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
       if (!/\bsrc=/.test(attrs)) new vm.Script(body,{filename:file});
@@ -27,7 +27,7 @@ test('Scripts en línea y referencias locales CSS/JS de las páginas principales
 });
 test('El contenido y los puntos de entrada se conservan',()=>{
   const html=read('index.html');
-  for (const id of ['content','days','reasonsGrid','timeline','museoOpenBtn','dsFolderBtn','capsula','secret','limites','musicPlayer','audioPlayer']) assert.ok(html.includes('id="'+id+'"'),id);
+  for (const id of ['content','days','reasonsGrid','timeline','museoOpenBtn','dsFolderBtn','capsula','secret','limites','musicPlayer','spotifyMusic']) assert.ok(html.includes('id="'+id+'"'),id);
   for (const page of ['juego.html','cuatro-meses.html']) assert.ok(html.includes('href="'+page+'"'),page);
   const counts=vm.runInNewContext(read('js/data.js')+'\n({ reasons:loveReasons.length, timeline:timelineEvents.length, playlist:playlist.length })');
   assert.ok(counts.reasons>0 && counts.timeline>0 && counts.playlist>0);
@@ -46,7 +46,8 @@ test('Reproductor conserva controles, evita precarga y declara estado accesible'
   const html=read('index.html');
   assert.match(html,/<button[^>]*class="music-header"[^>]*aria-expanded="false"[^>]*aria-controls="musicBody"/);
   assert.match(html,/<div[^>]*id="musicBody"[^>]*\binert\b/);
-  assert.match(html,/<audio[^>]*id="audioPlayer"[^>]*preload="none"/);
+  assert.doesNotMatch(html,/id="(?:audioPlayer|localMode|spotifyOptions)"/);
+  assert.match(html,/<input[^>]*id="spotifyVolume"[^>]*type="range"/);
 });
 
 

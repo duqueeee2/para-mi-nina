@@ -1116,40 +1116,39 @@
 <div class="music-player" id="musicPlayer">
   <button type="button" class="music-header" onclick="toggleMusicPlayer()" aria-expanded="false" aria-controls="musicBody">
     <span class="music-icon">🎵</span>
-    <span class="music-title" id="musicTrackLabel">Nuestra playlist</span>
+    <span class="music-title" id="musicTrackLabel">Nuestra playlist · Spotify</span>
     <span class="music-toggle" id="musicToggleIcon" aria-hidden="true">▲</span>
     <span id="spotifyProgress" class="music-progress" hidden aria-hidden="true"></span>
   </button>
   <div class="music-body" id="musicBody" inert>
-    <div id="spotifyOptions" hidden>
-      <div class="music-source" aria-label="Fuente de música">
-        <button type="button" id="localMode" aria-pressed="true">Nuestras canciones</button>
-        <button type="button" id="spotifyMode" aria-pressed="false">Spotify</button>
+    <div id="spotifyMusic" role="region" aria-label="Nuestra playlist de Spotify">
+      <a id="spotifyLogin" href="nosotros.html" hidden>Inicia sesión para escuchar nuestra música</a>
+      <div id="spotifySdkTrack" hidden>
+        <img id="spotifyCover" alt="" hidden>
+        <div><strong id="spotifyTrackName">Nuestra playlist</strong><small id="spotifyTrackArtist">Spotify</small></div>
       </div>
-    </div>
-    <div id="localMusic">
-    <div class="music-controls">
-      <button class="music-btn" id="prevBtn" aria-label="Canción anterior" onclick="prevSong(event)">⏮</button>
-      <span class="music-counter" id="musicCounter">0 / 0</span>
-      <button class="music-btn" id="nextBtn" aria-label="Canción siguiente" onclick="nextSong(event)">⏭</button>
-    </div>
-    <div class="music-embed-wrap" id="musicEmbedWrap">
-      <audio id="audioPlayer" style="width:100%" controls preload="none"></audio>
-    </div>
-    <div class="music-volume">
-      <label for="musicVolume">Volumen</label>
-      <input id="musicVolume" type="range" min="0" max="100" step="1" value="30">
-      <output id="musicVolumeValue" for="musicVolume">30%</output>
-    </div>
-    </div>
-    <div id="spotifyMusic" role="region" hidden aria-label="Nuestra playlist de Spotify">
+      <div id="spotifySdkControls" class="spotify-sdk-controls" hidden>
+        <button type="button" id="spotifyPrev" aria-label="Canción anterior" disabled>⏮</button>
+        <button type="button" id="spotifyNext" aria-label="Canción siguiente" disabled>⏭</button>
+        <div class="music-volume" id="spotifyVolumeRow" hidden>
+          <label for="spotifyVolume">Volumen</label>
+          <input id="spotifyVolume" type="range" min="0" max="100" step="1" value="30" disabled>
+          <output id="spotifyVolumeValue" for="spotifyVolume">30%</output>
+        </div>
+      </div>
       <div id="spotifyEmbed" hidden></div>
       <div class="spotify-actions" id="spotifyActions" hidden>
         <button type="button" id="spotifyPlay" disabled>Reproducir</button>
         <a id="spotifyLink" target="_blank" rel="noopener noreferrer">Abrir en Spotify ↗</a>
       </div>
       <p id="spotifyNotice" role="status">Aún no hay una playlist de Spotify.</p>
-      <p id="spotifyVolumeNote" class="spotify-volume-note" hidden>Volumen de Spotify: usa los controles de tu dispositivo.</p>
+      <p id="spotifyVolumeNote" class="spotify-volume-note" hidden>Volumen: usa los controles de tu dispositivo hasta conectar Spotify.</p>
+      <details id="spotifyConnection" hidden>
+        <summary>Conexión de Spotify</summary>
+        <p id="spotifyConnectionStatus" class="spotify-volume-note">Pendiente de configurar la conexión directa.</p>
+        <button type="button" class="spotify-connection-btn" id="spotifyConnect" hidden>Conectar mi Spotify</button>
+        <button type="button" class="spotify-connection-btn" id="spotifyDisconnect" hidden>Desconectar Spotify</button>
+      </details>
       <details id="spotifySettings" hidden>
         <summary>Administrar playlist</summary>
         <form id="spotifyForm" hidden>

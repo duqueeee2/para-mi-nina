@@ -125,35 +125,6 @@ function openLetter(){
   document.getElementById('secret').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'});
 }
 
-let currentSong = 0;
-
-function loadSong(i){
-  const audio = document.getElementById('audioPlayer');
-  const label = document.getElementById('musicTrackLabel');
-  const counter = document.getElementById('musicCounter');
-  const prevBtn = document.getElementById('prevBtn');
-  const nextBtn = document.getElementById('nextBtn');
-
-  if(!playlist.length){
-    label.textContent = 'Agrega su primera canción 🎵';
-    counter.textContent = '0 / 0';
-    audio.style.display = 'none';
-    prevBtn.disabled = true; nextBtn.disabled = true;
-    return;
-  }
-
-  audio.style.display = 'block';
-  prevBtn.disabled = false; nextBtn.disabled = false;
-  currentSong = ((i % playlist.length) + playlist.length) % playlist.length;
-  const song = playlist[currentSong];
-  audio.src = song.src;
-  label.textContent = `${song.title} — ${song.artist}`;
-  counter.textContent = `${currentSong + 1} / ${playlist.length}`;
-}
-
-function nextSong(e){ if(e) e.stopPropagation(); loadSong(currentSong + 1); }
-function prevSong(e){ if(e) e.stopPropagation(); loadSong(currentSong - 1); }
-
 function toggleMusicPlayer(){
   const body = document.getElementById('musicBody');
   const icon = document.getElementById('musicToggleIcon');
@@ -163,7 +134,6 @@ function toggleMusicPlayer(){
   icon.textContent = open ? '▼' : '▲';
 }
 
-loadSong(0);
 
 
 // Navegación accesible: no abre ni modifica datos románticos.
@@ -266,3 +236,4 @@ function focusLoveSection(section) {
   document.addEventListener('visibilitychange', syncVisibility);
   syncVisibility();
 })();
+

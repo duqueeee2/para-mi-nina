@@ -1,5 +1,6 @@
 import {createHash,randomBytes} from 'node:crypto';
 import {USERS,verifyPassword,issueSession,readSession,sessionCookie,clearSessionCookie} from './couple-session.mjs';
+import {spotifyStatus,spotifyAuth,clearSpotify} from './spotify-auth.mjs';
 
 const HOST='deploy-preview-2--mi-mujeer.netlify.app';
 const HASH=/^[a-f0-9]{32}:[a-f0-9]{128}$/;
@@ -92,7 +93,7 @@ function operation(s,op,user){
  if(Buffer.byteLength(JSON.stringify(next))>5000000)return {error:'limit',status:409};
  return {next,data:summary(next,user)};
 }
-export function createCoupleHandler({getStore,env=process.env}){
+export function createCoupleHandler({getStore,env=process.env,spotifyFetch=fetch}){
  return async req=>{
   try{
    const url=new URL(req.url),config=accountConfig(url,env);
@@ -118,12 +119,20 @@ export function createCoupleHandler({getStore,env=process.env}){
    if(!user)return json({error:'unauthorized'},401);
    if(req.method==='POST'&&action==='logout'){
     await store.delete('session-'+hash(cookie(req)));
+    await clearSpotify(store,hash(cookie(req)));
     return json({ok:true},200,{'set-cookie':clearSessionCookie()});
    }
    if(req.method==='GET'&&action==='session')return json({user});
+   if(action?.startsWith('spotify.auth.')){
+    if(req.method!=='POST')return json({error:'method'},405);
+    const op=await parse(req,12000);
+    if(!op)return json({error:'invalid'},400);
+    const result=await spotifyAuth({action,op,store,session:hash(cookie(req)),env,key:config.key,origin:url.origin,fetcher:spotifyFetch});
+    return json(result.data,result.status??200);
+   }
    if(req.method==='GET'){
     const state=(await get(store,'social-v1'))?.data??blank();
-    if(action==='spotify')return json(spotifyState(state,user));
+    if(action==='spotify')return json({...spotifyState(state,user),...await spotifyStatus(store,hash(cookie(req)),env,config.key)});
     if(action==='menu'){const profile=state.profiles[user];return json({user,name:profile.name,photo:profile.photo,unread:state.messages.filter(m=>m.from!==user&&m.seq>state.read[user]).length});}
     const id=url.searchParams.get('media');
     if(id){
@@ -134,7 +143,7 @@ export function createCoupleHandler({getStore,env=process.env}){
    }
    const op=await parse(req);
    const result=await change(store,'social-v1',blank,s=>operation(s,op,user));
-   return result.error?json({error:result.error},result.status):json(result.data);
+   return result.error?json({error:result.error},result.status):json(op?.type==='spotify.set'?{...result.data,...await spotifyStatus(store,hash(cookie(req)),env,config.key)}:result.data);
   }catch{return json({error:'server'},500);}
  };
 }

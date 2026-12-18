@@ -418,9 +418,7 @@ html:has(#loveNav) { scroll-padding-bottom: 88px; }
 .music-progress{position:absolute;bottom:0;left:0;height:2px;width:var(--spotify-progress,0%);background:#f2bfd0;pointer-events:none}
 .music-body{padding-inline:12px}
 .music-body.open{max-height:min(58vh,400px);max-height:min(58dvh,400px);padding-bottom:12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#956b87 transparent}
-.music-source{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;background:#ffffff09;border:1px solid #ffffff12;border-radius:11px;margin:4px 0 10px}
-.music-source button,.spotify-actions button,.spotify-actions a{min-width:0;min-height:42px;padding:8px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:#f6dfe8;font:inherit;font-size:.77rem;text-align:center;text-decoration:none;cursor:pointer}
-.music-source button[aria-pressed="true"]{background:#f2bfd0;color:#402639}
+.spotify-connection-btn,.spotify-actions button,.spotify-actions a{min-width:0;min-height:42px;padding:8px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:#f6dfe8;font:inherit;font-size:.77rem;text-align:center;text-decoration:none;cursor:pointer}
 #spotifyMusic{display:block;min-height:0;padding:0;width:100%;font:inherit;font-size:.78rem;color:#fce5ef}
 #spotifyEmbed{min-height:152px;width:100%;overflow:hidden;border-radius:12px;background:#ffffff08}
 #spotifyEmbed iframe{display:block;width:100%;max-width:100%;height:152px;border:0;border-radius:12px}
@@ -430,10 +428,22 @@ html:has(#loveNav) { scroll-padding-bottom: 88px; }
 #spotifyNotice{margin:8px 0 0;line-height:1.4;color:#e6c8d6}
 .spotify-volume-note{font-size:.72rem;color:#cfb6c5;line-height:1.4;margin-top:5px}
 #spotifySettings{margin-top:9px;border-top:1px solid #ffffff18}
-#spotifySettings summary{cursor:pointer;min-height:42px;padding:12px 0 4px;color:#f2bfd0;font-size:.78rem}
+#spotifySettings summary,#spotifyConnection summary{cursor:pointer;min-height:42px;padding:12px 0 4px;color:#f2bfd0;font-size:.78rem}
 #spotifyForm{display:grid;gap:6px;padding:5px 0 3px}
 #spotifyUrl{min-width:0;width:100%;border:1px solid #916478;border-radius:9px;padding:10px;background:#251b29;color:#fff;font-size:16px}
 .music-volume{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:.78rem;color:#f4dce6;padding-top:5px;min-height:44px}
-#musicVolume{min-width:0;width:100%;height:32px;accent-color:#f2bfd0;cursor:pointer}
-#musicVolumeValue{min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
-.music-source button:focus-visible,.spotify-actions :focus-visible,#spotifyUrl:focus-visible,#musicVolume:focus-visible,#spotifySettings summary:focus-visible{outline:2px solid #f3b6cf;outline-offset:2px}
+#spotifyVolume{min-width:0;width:100%;height:32px;accent-color:#f2bfd0;cursor:pointer}
+#spotifyVolumeValue{min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+.spotify-connection-btn:focus-visible,.spotify-actions :focus-visible,#spotifyUrl:focus-visible,#spotifyVolume:focus-visible,#spotifySettings summary:focus-visible,#spotifyConnection summary:focus-visible{outline:2px solid #f3b6cf;outline-offset:2px}
+
+#spotifyLogin{display:block;border-radius:9px;background:#f2bfd01a;color:#f2bfd0;padding:10px;text-decoration:none;text-align:center}
+#spotifyConnection{margin-top:6px;border-top:1px solid #ffffff18}
+.spotify-connection-btn{display:block;width:100%;background:#f2bfd01a;border:1px solid #f2bfd045;margin-top:8px}
+#spotifySdkTrack{display:flex;gap:12px;align-items:center;min-height:64px;padding:8px;background:#ffffff08;border-radius:12px;overflow:hidden}
+#spotifyCover{width:56px;height:56px;object-fit:cover;border-radius:8px}
+#spotifySdkTrack div{min-width:0;display:grid;gap:3px;flex:1}
+#spotifySdkTrack strong,#spotifySdkTrack small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#spotifySdkTrack small{color:#cfb6c5}
+.spotify-sdk-controls{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
+.spotify-sdk-controls button{min-height:42px;border:1px solid #ffffff20;border-radius:8px;background:#ffffff09;color:#fce5ef;cursor:pointer}
+#spotifyVolumeRow{grid-column:1/-1}

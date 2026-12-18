@@ -84,27 +84,18 @@ for (const width of [320,375,390,430,1280]) {
     } finally { await context.close(); }
   });
 }
-test('Playlist: abrir con teclado, avanzar y retroceder sin reproducción automática', async () => {
+test('Solo Spotify: barra accesible, sin canciones locales y sin autoplay anónimo', async () => {
   const {context,page,errors} = await open(390);
   try {
     const toggle = page.locator('.music-header');
-    await toggle.focus();
-    await page.keyboard.press('Enter');
+    await toggle.focus(); await page.keyboard.press('Enter');
     assert.equal(await toggle.getAttribute('aria-expanded'),'true');
-    const initial = await page.locator('#musicTrackLabel').textContent();
-    assert.equal(await page.locator('#audioPlayer').evaluate(a=>a.volume),.3);
-    await page.locator('#musicVolume').fill('22');
-    assert.equal(await page.locator('#audioPlayer').evaluate(a=>a.volume),.22);
-    assert.equal(await page.locator('#musicVolumeValue').textContent(),'22%');
-    await page.locator('#musicPlayer #nextBtn').click();
-    assert.notEqual(await page.locator('#musicTrackLabel').textContent(),initial);
-    await page.locator('#musicPlayer #prevBtn').click();
-    assert.equal(await page.locator('#musicTrackLabel').textContent(),initial);
-    assert.equal(await page.locator('#audioPlayer').evaluate(a=>a.paused),true);
+    assert.equal(await page.locator('#audioPlayer').count(),0);
+    assert.equal(await page.locator('#spotifyOptions').count(),0);
+    assert.equal(await page.locator('#spotifyVolumeRow').isVisible(),false);
+    assert.equal(await page.locator('#spotifyEmbed iframe').count(),0);
     await toggle.click();
     assert.equal(await toggle.getAttribute('aria-expanded'),'false');
-    await page.reload();
-    await page.waitForFunction(()=>document.getElementById('audioPlayer').volume===.22);
     assert.deepEqual(errors,[]);
   } finally { await context.close(); }
 });
@@ -427,7 +418,6 @@ test('Menú superior en portada y Spotify compartido con reproductor simulado', 
       'window.onSpotifyIframeApiReady({createController(node,opts,cb){const listeners={};const frame=document.createElement("iframe");frame.srcdoc="<p>Playlist ficticia</p>";frame.title="Spotify simulado";node.replaceWith(frame);const c={addListener(k,v){listeners[k]=v},play(){window.fakePlays=(window.fakePlays||0)+1;listeners.playback_started?.();listeners.playback_update?.({data:{isPaused:false,position:30000,duration:120000}})},pause(){listeners.playback_update?.({data:{isPaused:true,position:30000,duration:120000}})},destroy(){window.fakeDestroyed=true;frame.remove()}};cb(c);setTimeout(()=>listeners.ready?.(),0)}});'}));
     await page.reload();
     await page.locator('.music-header').click();
-    await page.locator('#spotifyMode').click();
     await page.locator('#spotifyUrl').fill('https://example.com/playlist/'+fakeId);
     await page.getByRole('button',{name:'Guardar playlist'}).click();
     await page.getByText('Pega un enlace válido de una playlist de Spotify.').waitFor();
@@ -444,7 +434,7 @@ test('Menú superior en portada y Spotify compartido con reproductor simulado', 
         return {display:getComputedStyle(e).display,height:panel.height,width:panel.width,frameWidth:frame.width,frameHeight:frame.height};
       });
       assert.equal(measures.display,'block');
-      assert.ok(measures.height<350,JSON.stringify(measures));
+      assert.ok(measures.height<405,JSON.stringify(measures));
       assert.ok(measures.frameWidth>=measures.width-2 && measures.frameHeight===152,JSON.stringify(measures));
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     }
@@ -458,9 +448,7 @@ test('Menú superior en portada y Spotify compartido con reproductor simulado', 
     await page.getByRole('button',{name:'Reproducir',exact:true}).waitFor();
     await page.locator('#loveNav').getByRole('link',{name:'Recuerdos'}).click();
     assert.equal(await page.evaluate(()=>window.fakeDestroyed),undefined);
-    await page.locator('.music-header').click();
-    await page.locator('#localMode').click();
-    assert.equal(await page.evaluate(()=>window.fakeDestroyed),true);
+    assert.equal(await page.locator('#localMode').count(),0);
     user='AmorMio';
     await page.reload();
     await page.locator('.music-header').click();
@@ -470,4 +458,26 @@ test('Menú superior en portada y Spotify compartido con reproductor simulado', 
     assert.equal(await page.locator('#spotifyLink').getAttribute('href'),'https://open.spotify.com/playlist/'+fakeId);
     assert.deepEqual(errors,[]);
   } finally { await context.close(); }
+});
+
+test('Spotify SDK enlazado: volumen real, inicial 30%, pausa y sin audio local',async()=>{
+ const {context,page,errors}=await open(390);
+ try{
+  const id='A'.repeat(22);
+  await context.route('**/api/couple?action=spotify',r=>r.fulfill({json:{user:'Duque0508',playlistId:id,spotifyAuth:{available:true,linked:true}}}));
+  await context.route('**/api/couple?action=spotify.auth.token',r=>r.fulfill({json:{accessToken:'synthetic-token'}}));
+  await context.route('https://api.spotify.com/v1/me/player/play?**',r=>r.fulfill({status:204,body:''}));
+  await context.route('https://sdk.scdn.co/spotify-player.js',r=>r.fulfill({contentType:'application/javascript',body:
+    'window.Spotify={Player:class {constructor(o){this.o=o;this.v=o.volume;this.events={};window.testSpotifyVolume=this.v}addListener(k,f){this.events[k]=f}connect(){setTimeout(()=>this.events.ready({device_id:"fake-device"}),0);return Promise.resolve(true)}disconnect(){}activateElement(){return Promise.resolve()}setVolume(v){this.v=v;window.testSpotifyVolume=v;return Promise.resolve()}getVolume(){return Promise.resolve(this.v)}pause(){this.events.player_state_changed({paused:true,position:1000,duration:10000});return Promise.resolve()}resume(){return Promise.resolve()}previousTrack(){return Promise.resolve()}nextTrack(){return Promise.resolve()}}};window.onSpotifyWebPlaybackSDKReady();'}));
+  await page.reload();await page.locator('.music-header').click();
+  await page.locator('#spotifyVolume').waitFor({state:'visible'});
+  await page.waitForFunction(()=>!document.getElementById('spotifyVolume').disabled);
+  assert.equal(await page.evaluate(()=>window.testSpotifyVolume),.3);
+  await page.locator('#spotifyVolume').fill('22');
+  await page.waitForFunction(()=>window.testSpotifyVolume===.22);
+  assert.equal(await page.locator('#spotifyVolumeValue').textContent(),'22%');
+  assert.equal(await page.locator('#spotifyEmbed iframe').count(),0);
+  assert.equal(await page.locator('#audioPlayer').count(),0);
+  assert.deepEqual(errors,[]);
+ }finally{await context.close();}
 });
