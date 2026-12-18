@@ -59,3 +59,19 @@ test('La configuración incompleta no habilita cuentas ni conserva acceso por cl
  const h=createCoupleHandler({getStore:f.getStore,env});assert.equal((await h(new Request(base+'/api/couple'))).status,503);
  const r=createHandler({getStore:f.getStore,env});assert.equal((await r(new Request(base+'/api/rincon',{headers:{authorization:'Bearer '+env.RINCON_SYNC_PREVIEW_KEY}}))).status,401);
 });
+
+test('Spotify: playlist privada compartida, solo Duque puede elegirla y quitarla',async()=>{
+ const {req,login}=await setup();
+ assert.equal((await req(null,'','?action=spotify')).status,401);
+ assert.equal((await req(null,'','?action=menu')).status,401);
+ const a=await login('Duque0508'),b=await login('AmorMio'),id='A'.repeat(22);
+ assert.deepEqual(await (await req(null,b,'?action=spotify')).json(),{user:'AmorMio',playlistId:null});
+ assert.equal((await req({type:'spotify.set',playlistId:id},b)).status,403);
+ assert.equal((await req({type:'spotify.set',playlistId:'https://example.com'},a)).status,400);
+ assert.equal((await req({type:'spotify.set',playlistId:id},a)).status,200);
+ assert.deepEqual(await (await req(null,b,'?action=spotify')).json(),{user:'AmorMio',playlistId:id});
+ assert.deepEqual(await (await req(null,a,'?action=menu')).json(),{user:'Duque0508',name:'Duque0508',photo:null,unread:0});
+ assert.equal((await req({type:'spotify.set',playlistId:null},b)).status,403);
+ assert.equal((await req({type:'spotify.set',playlistId:null},a)).status,200);
+ assert.equal((await (await req(null,b,'?action=spotify')).json()).playlistId,null);
+});

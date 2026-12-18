@@ -22,7 +22,7 @@ test('Dos celulares: inicio de sesión, perfil, chat, carta, avisos y sesión re
      const method=r.method(),response=await handler(new Request(r.url(),{method,headers:await r.allHeaders(),...(method==='POST'?{body:r.postData()}: {})}));
      return route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:Buffer.from(await response.arrayBuffer())});
     }
-    const files={'/nosotros.html':'text/html','/css/nosotros.css':'text/css','/js/nosotros.js':'application/javascript'};
+    const files={'/nosotros.html':'text/html','/css/nosotros.css':'text/css','/js/nosotros.js':'application/javascript','/js/profile-menu.js':'application/javascript','/css/profile-menu.css':'text/css'};
     if(!files[u.pathname])return route.fulfill({status:404,body:''});
     return route.fulfill({contentType:files[u.pathname],body:await fs.readFile(path.join(__dirname,'..',u.pathname.slice(1)))});
    });
@@ -31,12 +31,12 @@ test('Dos celulares: inicio de sesión, perfil, chat, carta, avisos y sesión re
    return {page,ctx,errors};
   }
   const a=await open('Duque0508',390),b=await open('AmorMio',360);
-  await a.page.getByText('Editar mi perfil',{exact:true}).click();await a.page.locator('#name').fill('Duque de prueba');await a.page.getByRole('button',{name:'Guardar mi perfil'}).click();await a.page.getByRole('heading',{name:'Duque de prueba'}).waitFor();
+  await a.page.getByRole('button',{name:'Menú de perfil'}).click();await a.page.getByRole('link',{name:'Editar perfil'}).click();assert.equal(await a.page.locator('#profileEdit').evaluate(e=>e.open),true);await a.page.locator('#name').fill('Duque de prueba');await a.page.getByRole('button',{name:'Guardar mi perfil'}).click();await a.page.getByRole('heading',{name:'Duque de prueba'}).waitFor();
   await a.page.getByRole('button',{name:'Chat',exact:true}).click();await a.page.locator('#chatText').fill('Mensaje ficticio');await a.page.getByRole('button',{name:'Enviar',exact:true}).click();await a.page.getByText('Mensaje ficticio',{exact:true}).waitFor();
   await b.page.getByRole('button',{name:'Actualizar',exact:true}).click();await b.page.getByRole('button',{name:'Chat (1)'}).click();await b.page.getByText('Mensaje ficticio',{exact:true}).waitFor();
   await b.page.getByRole('button',{name:'Cartas ♡'}).click();await b.page.locator('#letterTitle').fill('Carta de prueba');await b.page.locator('#letterText').fill('Todo ficticio');await b.page.getByRole('button',{name:'Enviar con amor'}).click();await b.page.getByRole('heading',{name:'Carta de prueba'}).waitFor();
   await a.page.reload();await a.page.locator('#profileCards article').first().waitFor();await a.page.getByRole('button',{name:'Cartas ♡'}).click();await a.page.getByRole('heading',{name:'Carta de prueba'}).waitFor();
   for(const x of [a,b]){assert.deepEqual(x.errors,[]);assert.ok(await x.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
-  await a.page.getByRole('button',{name:'Salir',exact:true}).click();await a.page.locator('#login').waitFor();await a.page.reload();await a.page.locator('#login').waitFor();assert.equal(await a.page.locator('#space').isVisible(),false);
+  await a.page.getByRole('button',{name:'Menú de perfil'}).click();await a.page.getByRole('button',{name:'Salir',exact:true}).click();await a.page.locator('#login').waitFor();await a.page.reload();await a.page.locator('#login').waitFor();assert.equal(await a.page.locator('#space').isVisible(),false);
  }finally{await browser.close();}
 });

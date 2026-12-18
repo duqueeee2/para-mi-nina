@@ -56,10 +56,17 @@ function media(m,onlyImage=false){
  return ok?{mime:m.mime,base64:m.base64}:null;
 }
 const summary=(s,user)=>({user,seq:s.seq,profiles:s.profiles,messages:s.messages.map(({attachment,...m})=>({...m,mime:attachment?.mime??null})),unread:s.messages.filter(m=>m.from!==user&&m.seq>s.read[user]).length});
+const playlistValid=id=>typeof id==='string'&&/^[A-Za-z0-9]{22}$/.test(id);
+const spotifyState=(s,user)=>({user,playlistId:playlistValid(s.spotifyPlaylist)?s.spotifyPlaylist:null});
 function operation(s,op,user){
  if(!op||typeof op!=='object')return {error:'invalid',status:400};
  let next;
- if(op.type==='profile'){
+ if(op.type==='spotify.set'){
+  if(user!=='Duque0508')return {error:'forbidden',status:403};
+  if(op.playlistId!==null&&!playlistValid(op.playlistId))return {error:'invalid',status:400};
+  next={...s,spotifyPlaylist:op.playlistId,seq:s.seq+1};
+  return {next,data:spotifyState(next,user)};
+ }else if(op.type==='profile'){
   if(!textOk(op.name,48)||!op.name.trim()||!textOk(op.bio,500))return {error:'invalid',status:400};
   const profile={...s.profiles[user],name:op.name.trim(),bio:op.bio.trim()};
   for(const field of ['photo','cover'])if(Object.hasOwn(op,field)){
@@ -116,6 +123,8 @@ export function createCoupleHandler({getStore,env=process.env}){
    if(req.method==='GET'&&action==='session')return json({user});
    if(req.method==='GET'){
     const state=(await get(store,'social-v1'))?.data??blank();
+    if(action==='spotify')return json(spotifyState(state,user));
+    if(action==='menu'){const profile=state.profiles[user];return json({user,name:profile.name,photo:profile.photo,unread:state.messages.filter(m=>m.from!==user&&m.seq>state.read[user]).length});}
     const id=url.searchParams.get('media');
     if(id){
      const attachment=state.messages.find(m=>m.id===id)?.attachment;

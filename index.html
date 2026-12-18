@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/heart-192.png">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/profile-menu.css">
 <link rel="stylesheet" href="css/rincon.css">
 <link rel="stylesheet" href="css/museo.css">
 <link rel="stylesheet" href="css/capsula.css">
@@ -400,6 +401,20 @@
 </style>
 </head>
 <body>
+<div class="couple-account" id="coupleAccount">
+  <button type="button" id="accountToggle" class="account-toggle" aria-label="Menú de perfil" aria-expanded="false" aria-controls="accountMenu">
+    <span id="accountAvatar" class="account-avatar" aria-hidden="true"></span><span id="accountUnread" class="account-unread" hidden></span>
+  </button>
+  <div id="accountMenu" class="account-menu" hidden>
+    <div class="account-menu-heading"><strong id="accountName">Nuestro espacio</strong><small id="accountHandle">Acceso privado</small></div>
+    <a href="nosotros.html#profiles" data-profile-dest="profiles">Mi perfil</a>
+    <a href="nosotros.html#editar" data-profile-dest="editar">Editar perfil</a>
+    <a href="nosotros.html#chat" data-profile-dest="chat">Chat privado</a>
+    <a href="nosotros.html#letters" data-profile-dest="letters">Cartas y dedicatorias</a>
+    <a href="nosotros.html" id="accountLogin">Iniciar sesión</a>
+    <button type="button" id="logout" hidden>Salir</button>
+  </div>
+</div>
 
 <div id="stars"></div>
 
@@ -1105,6 +1120,13 @@
     <span class="music-toggle" id="musicToggleIcon" aria-hidden="true">▲</span>
   </button>
   <div class="music-body" id="musicBody" inert>
+    <div id="spotifyOptions" hidden>
+      <div class="music-source" aria-label="Fuente de música">
+        <button type="button" id="localMode" aria-pressed="true">Nuestras canciones</button>
+        <button type="button" id="spotifyMode" aria-pressed="false">Spotify</button>
+      </div>
+    </div>
+    <div id="localMusic">
     <div class="music-controls">
       <button class="music-btn" id="prevBtn" aria-label="Canción anterior" onclick="prevSong(event)">⏮</button>
       <span class="music-counter" id="musicCounter">0 / 0</span>
@@ -1113,6 +1135,20 @@
     <div class="music-embed-wrap" id="musicEmbedWrap">
       <audio id="audioPlayer" style="width:100%" controls preload="none"></audio>
     </div>
+    </div>
+    <section id="spotifyMusic" hidden aria-label="Nuestra playlist de Spotify">
+      <p id="spotifyNotice" role="status">Aún no hay una playlist de Spotify.</p>
+      <div id="spotifyEmbed" hidden></div>
+      <div class="spotify-actions" id="spotifyActions" hidden>
+        <button type="button" id="spotifyPlay" disabled>Reproducir</button>
+        <a id="spotifyLink" target="_blank" rel="noopener noreferrer">Abrir en Spotify ↗</a>
+      </div>
+      <form id="spotifyForm" hidden>
+        <label for="spotifyUrl">Enlace de nuestra playlist</label>
+        <input id="spotifyUrl" type="text" inputmode="url" autocomplete="off" maxlength="500" placeholder="https://open.spotify.com/playlist/…">
+        <div class="spotify-actions"><button type="submit">Guardar playlist</button><button type="button" id="spotifyRemove">Quitar</button></div>
+      </form>
+    </section>
   </div>
 </div>
 
@@ -1120,6 +1156,8 @@
 <script src="js/main.js"></script>
 <script src="js/ella-space.js"></script>
 <script src="js/rincon.js"></script>
+<script src="js/profile-menu.js" defer></script>
+<script src="js/spotify-player.js" defer></script>
 <script src="js/capsula.js"></script>
 <script>
 // =====================================================

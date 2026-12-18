@@ -407,3 +407,18 @@ html:has(#loveNav) { scroll-padding-bottom: 88px; }
   animation-play-state: paused !important;
 }
 #museoDeferredStatus { margin-top: 12px; font-size: .85rem; }
+
+
+/* Shared Spotify playlist; the original audio remains available as an alternative. */
+.music-body.open{max-height:min(65vh,560px);max-height:min(65dvh,560px);overflow:auto;overscroll-behavior:contain}
+.music-source,.spotify-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.music-source button,.spotify-actions button,.spotify-actions a{flex:1;min-height:40px;padding:8px;border-radius:10px;border:1px solid #916478;background:#362536;color:#fce5ef;font:inherit;font-size:.8rem;text-align:center;text-decoration:none;cursor:pointer}
+.music-source button[aria-pressed="true"]{background:#f2bfd0;color:#402639;border-color:#f2bfd0}
+.spotify-actions button:disabled{opacity:.5;cursor:default}
+#spotifyMusic{font:inherit;font-size:.82rem;color:#fce5ef}
+#spotifyNotice{margin:8px 0;line-height:1.4}
+#spotifyEmbed{min-height:152px;width:100%}
+#spotifyEmbed iframe{display:block;width:100%;max-width:100%;border:0;border-radius:12px}
+#spotifyForm{display:grid;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid #ffffff24}
+#spotifyUrl{min-width:0;width:100%;border:1px solid #916478;border-radius:9px;padding:10px;background:#251b29;color:#fff;font-size:16px}
+.music-source button:focus-visible,.spotify-actions :focus-visible,#spotifyUrl:focus-visible{outline:2px solid #f3b6cf;outline-offset:2px}

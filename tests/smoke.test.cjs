@@ -307,6 +307,7 @@ test('Rincón privado: dos celulares, datos locales separados y foto, cerrar ses
     b.page.once('dialog',d=>d.accept());await b.page.getByRole('button',{name:'Borrar recuerdo'}).click();
     await b.page.getByText('Recuerdo eliminado para ambos.').waitFor();
     await go(a.page,'Calendario');await a.page.locator('#syncRefresh').click();await a.page.getByText('Rincón actualizado.').waitFor();
+    await a.page.locator('#diaryList article').waitFor({state:'detached'});
     assert.equal(await a.page.locator('#diaryList article').count(),0);
     await a.page.locator('#syncLogout').click();await a.page.getByText('Sesión privada cerrada.',{exact:false}).waitFor();
     assert.match(await a.page.locator('#planList').textContent(),/Solo local/);
@@ -350,6 +351,7 @@ test('Límites: compartir locales con permiso y sincronizar alta, edición y bor
     await b.page.getByText('Límite eliminado para ambos.').waitFor();
     await a.page.locator('#lmRefresh').click();
     await a.page.getByText('Rincón actualizado.').last().waitFor();
+    await col(a.page,'esposa').getByText('Acuerdo B editado',{exact:true}).waitFor({state:'detached'});
     assert.doesNotMatch(await col(a.page,'esposa').textContent(),/Acuerdo B editado/);
     await go(a.page,'Calendario');await a.page.locator('#syncLogout').click();await go(a.page,'Acuerdos');
     await a.page.getByText('Acuerdo local ficticio').waitFor();
@@ -394,4 +396,54 @@ test('Su rincón: solo ella escribe; el lector ve textos, fotos, dibujos y audio
   await a.page.locator('#ellaLock').click();assert.equal(await a.page.locator('#ellaForm').isVisible(),false);
   assert.deepEqual(a.errors,[]);assert.deepEqual(b.errors,[]);
  }finally{await a.context.close();await b.context.close();}
+});
+
+
+test('Menú superior en portada y Spotify compartido con reproductor simulado', async () => {
+  const {context,page,errors} = await open(390);
+  try {
+    const menu = page.locator('#accountMenu');
+    await page.getByRole('button',{name:'Menú de perfil'}).click();
+    assert.equal(await menu.isVisible(),true);
+    assert.equal(await menu.getByRole('link',{name:'Editar perfil'}).getAttribute('href'),'nosotros.html#editar');
+    await page.keyboard.press('Escape');
+    assert.equal(await menu.isVisible(),false);
+    const fakeId='A'.repeat(22);
+    let user='Duque0508', playlistId=null, writes=0;
+    await context.route('**/api/couple?action=spotify', async route=>{
+      if (route.request().method()==='POST') {
+        writes++;
+        assert.equal(user,'Duque0508'); playlistId=route.request().postDataJSON().playlistId;
+      }
+      await route.fulfill({json:{user,playlistId}});
+    });
+    await context.route('https://open.spotify.com/embed/iframe-api/v1', route=>route.fulfill({contentType:'application/javascript',body:
+      'window.onSpotifyIframeApiReady({createController(node,opts,cb){const listeners={};const c={addListener(k,v){listeners[k]=v},play(){window.fakePlays=(window.fakePlays||0)+1;listeners.playback_started?.()},destroy(){window.fakeDestroyed=true}};cb(c);setTimeout(()=>listeners.ready?.(),0)}});'}));
+    await page.reload();
+    await page.locator('.music-header').click();
+    await page.locator('#spotifyMode').click();
+    await page.locator('#spotifyUrl').fill('https://example.com/playlist/'+fakeId);
+    await page.getByRole('button',{name:'Guardar playlist'}).click();
+    await page.getByText('Pega un enlace válido de una playlist de Spotify.').waitFor();
+    assert.equal(writes,0);
+    await page.locator('#spotifyUrl').fill('https://open.spotify.com/playlist/'+fakeId+'?si=synthetic');
+    await page.getByRole('button',{name:'Guardar playlist'}).click();
+    await page.waitForFunction(()=>!document.getElementById('spotifyPlay').disabled);
+    assert.equal(playlistId,fakeId);
+    await page.locator('.music-header').click();
+    await page.getByRole('button',{name:'Abrir mi sorpresa'}).click();
+    await page.waitForFunction(()=>window.fakePlays===1);
+    await page.locator('#loveNav').getByRole('link',{name:'Recuerdos'}).click();
+    assert.equal(await page.evaluate(()=>window.fakeDestroyed),undefined);
+    await page.locator('.music-header').click();
+    await page.locator('#localMode').click();
+    assert.equal(await page.evaluate(()=>window.fakeDestroyed),true);
+    user='AmorMio';
+    await page.reload();
+    await page.locator('.music-header').click();
+    await page.locator('#spotifyLink').waitFor();
+    assert.equal(await page.locator('#spotifyForm').isVisible(),false);
+    assert.equal(await page.locator('#spotifyLink').getAttribute('href'),'https://open.spotify.com/playlist/'+fakeId);
+    assert.deepEqual(errors,[]);
+  } finally { await context.close(); }
 });

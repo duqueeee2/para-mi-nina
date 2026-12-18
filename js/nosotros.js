@@ -8,7 +8,7 @@ async function api(query='',op){
  if(!res.ok){const e=new Error(({not_configured:'El acceso privado aún necesita activarse en Netlify.',credentials:'Usuario o contraseña incorrectos.',rate:'Demasiados intentos; espera 15 minutos.',unauthorized:'Inicia sesión para continuar.',limit:'El espacio está lleno. Borra mensajes antiguos o envía un archivo más pequeño.',conflict:'Otro cambio llegó al mismo tiempo. Reintenta.',invalid:'Revisa el texto o el formato del archivo.'})[data.error]||'No se pudo completar la solicitud.');e.code=res.status;throw e;}return data;
 }
 function setSession(user){
- generation++;self=user;state=null;$('login').hidden=!!user;$('space').hidden=!user;$('logout').hidden=!user;
+ generation++;self=user;state=null;$('login').hidden=!!user;$('space').hidden=!user;$('logout').hidden=!user;document.dispatchEvent(new Event('couple:session'));
  if(!user){$('profileCards').replaceChildren();$('chatList').replaceChildren();$('letterList').replaceChildren();$('unread').textContent='';$('profileForm').reset();$('chatForm').reset();$('letterForm').reset();}
 }
 const date=ts=>new Intl.DateTimeFormat('es-CO',{dateStyle:'short',timeStyle:'short'}).format(ts);
@@ -45,7 +45,7 @@ function render(data){if(data.user!==self)return;const changed=!state||state.seq
 function fillProfile(){const p=state.profiles[self];$('name').value=p.name;$('bio').value=p.bio;}
 async function refresh(first=false){
  if(busy||document.hidden)return;const epoch=generation;busy=true;
- try{const data=await api();if(epoch!==generation)return;render(data);if(first)fillProfile();status('');}
+ try{const data=await api();if(epoch!==generation)return;render(data);if(first){fillProfile();applyDestination();}status('');}
  catch(e){if(epoch===generation){if(e.code===401)setSession(null);status(e.message);}}finally{busy=false;}
 }
 async function mutate(op){
@@ -64,9 +64,21 @@ $('loginForm').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;co
  try{const data=await api('?action=login',{user:$('user').value,password:$('password').value});$('password').value='';setSession(data.user);busy=false;await refresh(true);}
  catch(err){status(err.message);}finally{busy=false;submit.disabled=false;$('password').value='';}};
 $('logout').onclick=async()=>{if(busy)return;try{await api('?action=logout',{});setSession(null);status('Sesión cerrada.');}catch(e){status(e.message);}};
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>{x.setAttribute('aria-pressed',String(x===b));$(x.dataset.tab).hidden=x!==b;});});
+function selectTab(value){
+ const dest=['profiles','chat','letters'].includes(value)?value:'profiles';tab=dest;
+ document.querySelectorAll('[data-tab]').forEach(x=>{const selected=x.dataset.tab===dest;x.setAttribute('aria-pressed',String(selected));$(x.dataset.tab).hidden=!selected;});
+}
+function applyDestination(){
+ if(!self)return;
+ const hash=location.hash.slice(1);selectTab(hash==='editar'?'profiles':hash);
+ if(hash==='editar'){const edit=$('profileEdit');edit.open=true;edit.scrollIntoView({block:'start'});$('name').focus({preventScroll:true});}
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{selectTab(b.dataset.tab);history.replaceState(null,'','#'+b.dataset.tab);});
+window.addEventListener('hashchange',applyDestination);
+document.querySelectorAll('[data-profile-dest]').forEach(a=>a.addEventListener('click',()=>{if(location.hash==='#'+a.dataset.profileDest)applyDestination();}));
+
 $('refresh').onclick=()=>refresh();$('read').onclick=()=>state&&mutate({type:'read',through:state.seq});
-$('profileForm').onsubmit=async e=>{e.preventDefault();const button=e.submitter;if(button.disabled||busy)return;button.disabled=true;try{const op={type:'profile',name:$('name').value,bio:$('bio').value};for(const [field,remove] of [['photo','removePhoto'],['cover','removeCover']]){const f=$(field).files[0];if($(remove).checked)op[field]=null;else if(f)op[field]=await image(f);}if(await mutate(op)){e.target.reset();fillProfile();}}catch(err){status(err.message);}finally{button.disabled=false;}};
+$('profileForm').onsubmit=async e=>{e.preventDefault();const button=e.submitter;if(button.disabled||busy)return;button.disabled=true;try{const op={type:'profile',name:$('name').value,bio:$('bio').value};for(const [field,remove] of [['photo','removePhoto'],['cover','removeCover']]){const f=$(field).files[0];if($(remove).checked)op[field]=null;else if(f)op[field]=await image(f);}if(await mutate(op)){e.target.reset();fillProfile();document.dispatchEvent(new Event('couple:session'));}}catch(err){status(err.message);}finally{button.disabled=false;}};
 $('chatForm').onsubmit=async e=>{e.preventDefault();const button=e.submitter;if(button.disabled||busy)return;button.disabled=true;try{const f=$('chatMedia').files[0],attachment=f?await upload(f):null;if(!$('chatText').value.trim()&&!attachment)return;if(await mutate({type:'send',kind:'chat',id:crypto.randomUUID(),text:$('chatText').value,attachment}))e.target.reset();}catch(err){status(err.message);}finally{button.disabled=false;}};
 $('letterForm').onsubmit=async e=>{e.preventDefault();if(await mutate({type:'send',kind:$('letterKind').value,id:crypto.randomUUID(),title:$('letterTitle').value,text:$('letterText').value}))e.target.reset();};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&self)refresh();});setInterval(()=>{if(self)refresh();},12000);

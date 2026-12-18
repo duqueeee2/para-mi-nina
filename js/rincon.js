@@ -286,7 +286,7 @@
   async function connectAccount(){
     try{
       const res=await fetch('/api/couple?action=session',{cache:'no-store'}),data=await res.json();
-      accountMode=res.ok||res.status===401||!!data.accountMode;
+      accountMode=(res.ok&&['Duque0508','AmorMio'].includes(data.user))||res.status===401||!!data.accountMode;
       if(!accountMode)return;
       $('syncHelp').textContent='Entra a nuestro espacio privado con tu propio usuario para sincronizar planes, vales, diario y acuerdos.';
       if(res.ok){
