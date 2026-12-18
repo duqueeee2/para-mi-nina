@@ -181,6 +181,10 @@ test('Efectos decorativos: se pausan lejos de la pantalla y vuelven al entrar', 
 
 
 async function go(page,name){
+  if(name==='Nuestros planes'){
+    await page.locator('#loveNav').getByRole('link',{name:'Nuestros planes',exact:true}).click();
+    return;
+  }
   await page.locator('#loveNavToggle').click();
   await page.locator('#loveNavMenu').getByRole('link',{name}).click();
 }

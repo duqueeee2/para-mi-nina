@@ -90,3 +90,15 @@ test('Datos históricos de vales conservados y manifiesto instalable con recurso
   assert.doesNotMatch(read('love-sw.js'),/caches\.|cache\.put/);
 });
 
+
+test('Orden de lectura: día a día, historia, sorpresas y carta final',()=>{
+  const html=read('index.html');
+  const main=html.match(/<main id="content"[\s\S]*?<\/main>/)[0];
+  const ids=[...main.matchAll(/<section[^>]+id="([^"]+)"[^>]+tabindex="-1"/g)].map(x=>x[1]);
+  assert.deepEqual(ids,['tiempoContigo','calendarioPareja','rinconElla','diarioPareja','limites','comienzo','nuestraHistoria','recuerdos','razones','constelacion','diasEspeciales','cuatroMeses','capsula','juegoCorazones','cartaFinal']);
+  assert.match(main,/<section[^>]*id="diasEspeciales"[\s\S]*?<\/section>\s*<div class="ds-content" id="dsContent" hidden>/);
+  const primary=main.match(/<div class="love-nav-bar">[\s\S]*?<\/div>/)[0];
+  assert.match(primary,/href="#calendarioPareja"/);
+  assert.equal((main.match(/class="story-chapter"/g)||[]).length,3);
+  assert.equal((main.match(/class="love-nav-group"/g)||[]).length,3);
+});
