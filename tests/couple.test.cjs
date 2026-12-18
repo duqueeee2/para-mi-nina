@@ -105,3 +105,41 @@ test('Spotify PKCE: estado de sesión, tokens cifrados aislados y desconexión',
  assert.equal((await req({},a,'?action=spotify.auth.disconnect')).status,200);
  assert.equal((await req({},a,'?action=spotify.auth.token')).status,401);
 });
+
+test('Producción aislada: cuentas, playlist inicial, OAuth y datos compartidos',async()=>{
+ const {hashPassword}=await import('../netlify/lib/couple-session.mjs');
+ const {createHandler}=await import('../netlify/lib/rincon-sync.mjs');
+ const {createEllaHandler}=await import('../netlify/lib/ella-space.mjs');
+ const live='https://mi-mujeer.netlify.app',seed='P'.repeat(22);
+ const {env,f,req,login}=await setup({env:{
+  COUPLE_PRODUCTION_SESSION_KEY:randomBytes(32).toString('base64url'),
+  COUPLE_PRODUCTION_DUQUE_HASH:await hashPassword('prod-fake-duque-password'),
+  COUPLE_PRODUCTION_AMOR_HASH:await hashPassword('prod-fake-amor-password'),
+  COUPLE_PRODUCTION_SPOTIFY_CLIENT_ID:'b'.repeat(32),COUPLE_PREVIEW_SPOTIFY_CLIENT_ID:'a'.repeat(32),
+  COUPLE_PRODUCTION_SPOTIFY_PLAYLIST_ID:seed
+ }});
+ const previewCookie=await login('Duque0508');
+ const prod=(op=null,cookie='',q='')=>req(op,cookie,q,live,live);
+ assert.equal((await prod(null,previewCookie,'?action=session')).status,401);
+ assert.equal((await prod({user:'Duque0508',password:pw.Duque0508},'','?action=login')).status,401);
+ const p=await prod({user:'Duque0508',password:'prod-fake-duque-password'},'','?action=login');
+ const m=await prod({user:'AmorMio',password:'prod-fake-amor-password'},'','?action=login');
+ assert.equal(p.status,200);assert.equal(m.status,200);
+ const a=p.headers.get('set-cookie').split(';')[0],b=m.headers.get('set-cookie').split(';')[0];
+ assert.equal((await req(null,a,'?action=session')).status,401);
+ assert.deepEqual(await (await prod(null,b,'?action=spotify')).json(),{user:'AmorMio',playlistId:seed,spotifyAuth:{available:true,linked:false}});
+ assert.equal((await prod({type:'spotify.set',playlistId:null},a)).status,200);
+ assert.equal((await (await prod(null,b,'?action=spotify')).json()).playlistId,null);
+ assert.equal((await (await req(null,previewCookie,'?action=spotify')).json()).playlistId,null);
+ const auth=await (await prod({},a,'?action=spotify.auth.start')).json(),u=new URL(auth.url);
+ assert.equal(u.searchParams.get('client_id'),'b'.repeat(32));
+ assert.equal(u.searchParams.get('redirect_uri'),live+'/spotify-connect.html');
+ const r=createHandler({getStore:f.getStore,env}),e=createEllaHandler({getStore:f.getStore,env});
+ const get=(h,endpoint,cookie,origin=live)=>h(new Request(origin+endpoint,{headers:{cookie}}));
+ assert.equal((await get(r,'/api/rincon',previewCookie)).status,401);
+ assert.equal((await get(r,'/api/rincon',a)).status,200);
+ assert.equal((await get(e,'/api/ella',a)).status,200);
+ assert.equal((await get(e,'/api/ella',b)).status,200);
+ assert.equal((await get(r,'/api/rincon',a,base)).status,401);
+ assert.equal((await req(null,a,'?action=session','https://other.example','https://other.example')).status,503);
+});

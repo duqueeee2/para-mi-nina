@@ -1,8 +1,11 @@
-// Preview-only OAuth PKCE. Each link is attached to one couple session, never shared.
+// Environment-isolated OAuth PKCE. Each link is attached to one couple session, never shared.
 import {createHash,createCipheriv,createDecipheriv,randomBytes} from 'node:crypto';
 const scopes='streaming user-read-private user-read-email user-modify-playback-state';
 const tokenUrl='https://accounts.spotify.com/api/token';
-const clientId=env=>/^[a-f0-9]{32}$/i.test(env.COUPLE_PREVIEW_SPOTIFY_CLIENT_ID??'')?env.COUPLE_PREVIEW_SPOTIFY_CLIENT_ID:null;
+const clientId=(env,origin)=>{
+ const id=origin==='https://deploy-preview-2--mi-mujeer.netlify.app'?env.COUPLE_PREVIEW_SPOTIFY_CLIENT_ID:origin==='https://mi-mujeer.netlify.app'?env.COUPLE_PRODUCTION_SPOTIFY_CLIENT_ID:null;
+ return /^[a-f0-9]{32}$/i.test(id??'')?id:null;
+};
 const redirect=origin=>origin+'/spotify-connect.html';
 const get=(store,key)=>store.getWithMetadata(key,{type:'json'});
 const keys=session=>({pending:'spotify-pending-'+session,token:'spotify-token-'+session});
@@ -16,8 +19,8 @@ function unseal(record,key,session){
  try{const c=createDecipheriv('aes-256-gcm',cryptKey(key),Buffer.from(record.iv,'base64url'));c.setAAD(Buffer.from(session));c.setAuthTag(Buffer.from(record.tag,'base64url'));return JSON.parse(Buffer.concat([c.update(Buffer.from(record.body,'base64url')),c.final()]).toString('utf8'));}catch{return null;}
 }
 const invalid=(error,status=400)=>({status,data:{error}});
-export async function spotifyStatus(store,session,env,key){
- if(!clientId(env))return {};
+export async function spotifyStatus(store,session,env,key,origin){
+ if(!clientId(env,origin))return {};
  const raw=await get(store,keys(session).token);
  return {spotifyAuth:{available:true,linked:!!(raw&&unseal(raw.data,key,session))}};
 }
@@ -38,7 +41,7 @@ function tokenData(data,previous){
  return {access:data.access_token,refresh:data.refresh_token||previous?.refresh||null,expires:Date.now()+Math.min(7200,data.expires_in)*1000};
 }
 export async function spotifyAuth({action,op,store,session,env,key,origin,fetcher=fetch}){
- const id=clientId(env),k=keys(session);
+ const id=clientId(env,origin),k=keys(session);
  if(!id)return invalid('spotify_not_configured',503);
  if(action==='spotify.auth.start'){
   const state=randomBytes(32).toString('base64url'),verifier=randomBytes(48).toString('base64url');

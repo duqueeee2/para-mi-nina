@@ -2,7 +2,11 @@ import {createHash,randomBytes} from 'node:crypto';
 import {USERS,verifyPassword,issueSession,readSession,sessionCookie,clearSessionCookie} from './couple-session.mjs';
 import {spotifyStatus,spotifyAuth,clearSpotify} from './spotify-auth.mjs';
 
-const HOST='deploy-preview-2--mi-mujeer.netlify.app';
+const DEPLOYMENTS=Object.freeze({
+ 'deploy-preview-2--mi-mujeer.netlify.app':{prefix:'COUPLE_PREVIEW_',name:'couple-preview-pr2-v1'},
+ 'mi-mujeer.netlify.app':{prefix:'COUPLE_PRODUCTION_',name:'couple-production-v1'}
+});
+function deployment(url){return url.protocol==='https:'&&Object.hasOwn(DEPLOYMENTS,url.hostname)?DEPLOYMENTS[url.hostname]:null;}
 const HASH=/^[a-f0-9]{32}:[a-f0-9]{128}$/;
 const KEY=/^[A-Za-z0-9_-]{43}$/;
 const ID=/^[a-f0-9-]{36}$/;
@@ -13,12 +17,13 @@ const json=(data,status=200,extra={})=>new Response(JSON.stringify(data),{status
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const cookie=req=>req.headers.get('cookie')?.split(';').map(x=>x.trim()).find(x=>x.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);
 export function accountModeRequested(url,env=process.env){
- return url.protocol==='https:'&&url.hostname===HOST&&['COUPLE_PREVIEW_SESSION_KEY','COUPLE_PREVIEW_DUQUE_HASH','COUPLE_PREVIEW_AMOR_HASH'].some(k=>env[k]!==undefined);
+ const d=deployment(url);
+ return !!d&&['SESSION_KEY','DUQUE_HASH','AMOR_HASH'].some(k=>env[d.prefix+k]!==undefined);
 }
 export function accountConfig(url,env=process.env){
- if(url.protocol!=='https:'||url.hostname!==HOST)return null;
- const key=env.COUPLE_PREVIEW_SESSION_KEY,duque=env.COUPLE_PREVIEW_DUQUE_HASH,amor=env.COUPLE_PREVIEW_AMOR_HASH;
- return KEY.test(key??'')&&HASH.test(duque??'')&&HASH.test(amor??'')&&duque!==amor?{key,hashes:{Duque0508:duque,AmorMio:amor},name:'couple-preview-pr2-v1'}:null;
+ const d=deployment(url);if(!d)return null;
+ const key=env[d.prefix+'SESSION_KEY'],duque=env[d.prefix+'DUQUE_HASH'],amor=env[d.prefix+'AMOR_HASH'];
+ return KEY.test(key??'')&&HASH.test(duque??'')&&HASH.test(amor??'')&&duque!==amor?{key,hashes:{Duque0508:duque,AmorMio:amor},name:d.name}:null;
 }
 async function parse(req,max=MAX_BODY){
  if(!req.headers.get('content-type')?.startsWith('application/json')||Number(req.headers.get('content-length'))>max||!req.body)return null;
@@ -101,6 +106,8 @@ export function createCoupleHandler({getStore,env=process.env,spotifyFetch=fetch
    if(!['GET','POST'].includes(req.method))return json({error:'method'},405);
    if(req.method==='POST'&&req.headers.get('origin')!==url.origin)return json({error:'origin'},403);
    const store=storeFor(getStore,config),action=url.searchParams.get('action');
+   const seed=url.hostname==='mi-mujeer.netlify.app'&&playlistValid(env.COUPLE_PRODUCTION_SPOTIFY_PLAYLIST_ID)?env.COUPLE_PRODUCTION_SPOTIFY_PLAYLIST_ID:null;
+   const initialState=()=>({...blank(),...(seed?{spotifyPlaylist:seed}:{})});
    if(req.method==='POST'&&action==='login'){
     const op=await parse(req,4096);if(!op||!USERS.includes(op.user)||typeof op.password!=='string'||op.password.length<12||op.password.length>256)return json({error:'credentials'},401);
     // A shared per-account attempt budget survives concurrent serverless invocations.
@@ -131,8 +138,8 @@ export function createCoupleHandler({getStore,env=process.env,spotifyFetch=fetch
     return json(result.data,result.status??200);
    }
    if(req.method==='GET'){
-    const state=(await get(store,'social-v1'))?.data??blank();
-    if(action==='spotify')return json({...spotifyState(state,user),...await spotifyStatus(store,hash(cookie(req)),env,config.key)});
+    const state=(await get(store,'social-v1'))?.data??initialState();
+    if(action==='spotify')return json({...spotifyState(state,user),...await spotifyStatus(store,hash(cookie(req)),env,config.key,url.origin)});
     if(action==='menu'){const profile=state.profiles[user];return json({user,name:profile.name,photo:profile.photo,unread:state.messages.filter(m=>m.from!==user&&m.seq>state.read[user]).length});}
     const id=url.searchParams.get('media');
     if(id){
@@ -142,8 +149,8 @@ export function createCoupleHandler({getStore,env=process.env,spotifyFetch=fetch
     return json(summary(state,user));
    }
    const op=await parse(req);
-   const result=await change(store,'social-v1',blank,s=>operation(s,op,user));
-   return result.error?json({error:result.error},result.status):json(op?.type==='spotify.set'?{...result.data,...await spotifyStatus(store,hash(cookie(req)),env,config.key)}:result.data);
+   const result=await change(store,'social-v1',initialState,s=>operation(s,op,user));
+   return result.error?json({error:result.error},result.status):json(op?.type==='spotify.set'?{...result.data,...await spotifyStatus(store,hash(cookie(req)),env,config.key,url.origin)}:result.data);
   }catch{return json({error:'server'},500);}
  };
 }
