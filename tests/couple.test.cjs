@@ -171,3 +171,87 @@ test('PIN de cuatro cifras solo para AmorMio en producción, con límite y revoc
  assert.equal((await login('AmorMio','0002')).status,401);
  assert.equal((await login('AmorMio',nextPin)).status,429);
 });
+
+test('Spotify: autorización del administrador recordada en producción, aislada de AmorMio y preview',async()=>{
+ const {hashPassword}=await import('../netlify/lib/couple-session.mjs');
+ const live='https://mi-mujeer.netlify.app',seed='Q'.repeat(22);
+ const adminPw='prod-fake-duque-spotify',amorPw='prod-fake-amor-spotify';
+ const calls=[];
+ const spotifyFetch=async(url,opts)=>{
+  assert.equal(url,'https://accounts.spotify.com/api/token');
+  const body=Object.fromEntries(opts.body);calls.push(body);
+  return new Response(JSON.stringify(body.grant_type==='refresh_token'?
+   {access_token:'fake-renewed-owner-access',refresh_token:'fake-owner-refresh-new',expires_in:3600}:
+   {access_token:'fake-owner-access',refresh_token:'fake-owner-refresh',expires_in:1}),{status:200});
+ };
+ const {req,login,f}=await setup({spotifyFetch,env:{
+  COUPLE_PRODUCTION_SESSION_KEY:randomBytes(32).toString('base64url'),
+  COUPLE_PRODUCTION_DUQUE_HASH:await hashPassword(adminPw),
+  COUPLE_PRODUCTION_AMOR_HASH:await hashPassword(amorPw),
+  COUPLE_PRODUCTION_SPOTIFY_CLIENT_ID:'b'.repeat(32),COUPLE_PREVIEW_SPOTIFY_CLIENT_ID:'a'.repeat(32),
+  COUPLE_PRODUCTION_SPOTIFY_PLAYLIST_ID:seed
+ }});
+ const prod=(op=null,cookie='',q='')=>req(op,cookie,q,live,live);
+ const enter=async(user,password)=>{const r=await prod({user,password},'','?action=login');assert.equal(r.status,200);return r.headers.get('set-cookie').split(';')[0];};
+ const a=await enter('Duque0508',adminPw),b=await enter('AmorMio',amorPw),a2=await enter('Duque0508',adminPw);
+ const status=async cookie=>(await prod(null,cookie,'?action=spotify')).json();
+ assert.deepEqual(await status(a),{user:'Duque0508',playlistId:seed,spotifyAuth:{available:true,linked:false,persistent:true}});
+ const start=await (await prod({},a,'?action=spotify.auth.start')).json();
+ const op={code:'synthetic-owner-code',state:new URL(start.url).searchParams.get('state')};
+ assert.equal((await prod(op,b,'?action=spotify.auth.finish')).status,403);
+ assert.equal((await prod(op,a2,'?action=spotify.auth.finish')).status,403);
+ assert.equal((await prod(op,a,'?action=spotify.auth.finish')).status,200);
+ assert.equal((await status(a2)).spotifyAuth.linked,true);
+ assert.deepEqual(await status(b),{user:'AmorMio',playlistId:seed,spotifyAuth:{available:true,linked:false}});
+ assert.equal((await prod({},b,'?action=spotify.auth.token')).status,401);
+ assert.equal((await prod({},'','?action=spotify.auth.token')).status,401);
+ const preview=await login('Duque0508');
+ assert.equal((await(await req(null,preview,'?action=spotify')).json()).spotifyAuth.linked,false);
+ assert.equal((await prod({},a,'?action=logout')).status,200);
+ assert.equal((await prod({},a,'?action=spotify.auth.token')).status,401);
+ const a3=await enter('Duque0508',adminPw);
+ assert.equal((await status(a3)).spotifyAuth.linked,true);
+ assert.deepEqual(await (await prod({},a3,'?action=spotify.auth.token')).json(),{accessToken:'fake-renewed-owner-access'});
+ assert.equal(calls[1].grant_type,'refresh_token');
+ assert.equal((await prod({},b,'?action=logout')).status,200);
+ assert.equal((await status(a2)).spotifyAuth.linked,true);
+ const pending=await (await prod({},a2,'?action=spotify.auth.start')).json();
+ assert.equal((await prod({},a3,'?action=spotify.auth.disconnect')).status,200);
+ assert.equal((await status(a2)).spotifyAuth.linked,false);
+ assert.equal((await prod({},a2,'?action=spotify.auth.token')).status,401);
+ assert.equal((await prod({code:'stale-code',state:new URL(pending.url).searchParams.get('state')},a2,'?action=spotify.auth.finish')).status,409);
+ assert.equal((await status(a3)).spotifyAuth.linked,false);
+ assert.doesNotMatch(JSON.stringify([...f.records.values()]),/fake-owner-access|fake-owner-refresh|fake-renewed-owner-access/);
+});
+
+test('Spotify: migra una autorización previa del administrador y no se restaura al desconectar',async()=>{
+ const {hashPassword}=await import('../netlify/lib/couple-session.mjs');
+ const {spotifyAuth}=await import('../netlify/lib/spotify-auth.mjs');
+ const {createHash}=require('node:crypto');
+ const live='https://mi-mujeer.netlify.app',password='synthetic-owner-password';
+ const spotifyFetch=async()=>new Response(JSON.stringify({access_token:'legacy-fake-access',refresh_token:'legacy-fake-refresh',expires_in:3600}),{status:200});
+ const {req,f,env}=await setup({spotifyFetch,env:{
+  COUPLE_PRODUCTION_SESSION_KEY:randomBytes(32).toString('base64url'),
+  COUPLE_PRODUCTION_DUQUE_HASH:await hashPassword(password),
+  COUPLE_PRODUCTION_AMOR_HASH:await hashPassword('synthetic-amor-password'),
+  COUPLE_PRODUCTION_SPOTIFY_CLIENT_ID:'b'.repeat(32)
+ }});
+ const prod=(op=null,cookie='',q='')=>req(op,cookie,q,live,live);
+ const login=async()=>{const r=await prod({user:'Duque0508',password},'','?action=login');return r.headers.get('set-cookie').split(';')[0];};
+ const a=await login(),b=await login();
+ // Legacy-implementation fixture: links previously lived on a session scope.
+ const legacy=async cookie=>{
+  const session=createHash('sha256').update(cookie.split('=')[1]).digest('hex');
+  const context={store:f.getStore({name:'couple-production-v1'}),session,env,key:env.COUPLE_PRODUCTION_SESSION_KEY,origin:live,fetcher:spotifyFetch};
+  const start=await spotifyAuth({...context,action:'spotify.auth.start'});
+  const state=new URL(start.data.url).searchParams.get('state');
+  assert.deepEqual(await spotifyAuth({...context,action:'spotify.auth.finish',op:{code:'legacy-code',state}}),{data:{linked:true}});
+ };
+ await legacy(a);await legacy(b);
+ assert.equal((await(await prod(null,a,'?action=spotify')).json()).spotifyAuth.linked,true);
+ assert.equal((await(await prod(null,b,'?action=spotify')).json()).spotifyAuth.linked,true);
+ assert.equal((await prod({},a,'?action=spotify.auth.disconnect')).status,200);
+ assert.equal((await(await prod(null,b,'?action=spotify')).json()).spotifyAuth.linked,false);
+ assert.equal((await prod({},b,'?action=spotify.auth.token')).status,401);
+ assert.doesNotMatch(JSON.stringify([...f.records.values()]),/legacy-fake-access|legacy-fake-refresh/);
+});
